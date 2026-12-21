@@ -1,0 +1,10 @@
+{
+  "artifact": "wmb",
+  "description": "Reduced PRACLeak experiment E1 from 24 November 2026: one blocking core, two no-wait cores and a flush-only core",
+  "generator": "experiments/e1/gen_traces.py",
+  "seed": 1,
+  "workload_dir": "experiments/e1/traces",
+  "workloads": ["observer.trace", "aggressor.trace", "probe.trace", "flush.trace"],
+  "configurations": ["Z_baseline", "A_abo", "E_abo_debug", "B_tbrfm_correctkey", "C_tbrfm_artifactkey", "A2_abo", "E2_abo_debug", "A4_abo", "E4_abo_debug"],
+  "timeout_seconds": 180
+}

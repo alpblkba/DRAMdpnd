@@ -16,27 +16,63 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import evidence
 from evidence import EvidenceError, analyze, discover, load_metadata, native_statistics, run_path, safe_file, sha256, verify
 
 from workspace import IMAGE, SOURCES, call, image_id, readiness, source_revision
 
-def execute(name, relative_output=False):
+def load_experiment(name, reference):
+    """Resolve EXPERIMENT/CONFIGURATION under experiments/ into a configuration, workloads and timeout."""
+    import re
+    match = re.fullmatch(r"([A-Za-z0-9_-]+)/([A-Za-z0-9_-]+)", reference)
+    if not match:
+        raise EvidenceError("experiment must be EXPERIMENT/CONFIGURATION, such as e1/A_abo")
+    definition_path = ROOT / "experiments" / match[1] / "experiment.json"
+    try:
+        definition = json.loads(definition_path.read_text())
+    except (OSError, json.JSONDecodeError) as error:
+        raise EvidenceError(f"experiment definition unreadable: {error}") from error
+    if definition.get("artifact") != name:
+        raise EvidenceError(f"experiment {match[1]} runs on {definition.get('artifact')}, not {name}")
+    if match[2] not in definition.get("configurations", []):
+        raise EvidenceError(f"configuration {match[2]} is not part of experiment {match[1]}")
+    timeout = definition.get("timeout_seconds", 60)
+    if not isinstance(timeout, int) or isinstance(timeout, bool) or not 1 <= timeout <= 3600:
+        raise EvidenceError("timeout_seconds must be an integer from 1 to 3600")
+    source = ROOT / definition["workload_dir"]
+    missing = [item for item in definition["workloads"] if not (source / item).is_file()]
+    if missing:
+        raise EvidenceError(f"workloads missing in {definition['workload_dir']}: {', '.join(missing)}; run {definition['generator']} first")
+    generator = ROOT / definition["generator"]
+    record = {"name": match[1], "configuration": match[2], "definition_file": str(definition_path.relative_to(ROOT)), "definition_sha256": sha256(definition_path), "generator": definition["generator"], "generator_sha256": sha256(generator), "seed": definition.get("seed"), "timeout_seconds": timeout}
+    return f"experiments/{match[1]}/{match[2]}.yaml", source, definition["workloads"], timeout, record
+
+
+def execute(name, relative_output=False, experiment=None):
     if (ROOT / "runs").is_symlink() or (ROOT / "runs" / name).is_symlink():
         print(f"{name}: run directory must not be a symbolic link", file=sys.stderr)
         return 2
+    spec = SOURCES[name]
+    config_source, workload_source, workloads, timeout, experiment_record = ROOT / spec["config"], ROOT / "experiments", spec["workloads"], 60, None
+    if experiment:
+        try:
+            config_source, workload_source, workloads, timeout, experiment_record = load_experiment(name, experiment)
+        except EvidenceError as error:
+            print(f"{name}: {error}", file=sys.stderr)
+            return 2
+        config_source = ROOT / config_source
     image = image_id()
     problem = readiness(name, image)
     if problem:
         print(f"{name}: {problem}", file=sys.stderr)
         return 2
-    spec = SOURCES[name]
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run = ROOT / "runs" / name / f"{stamp}-{uuid.uuid4().hex[:6]}"
     run.mkdir(parents=True)
     config_name = "config.py" if name == "ramulator" else "config.yaml"
-    shutil.copy2(ROOT / spec["config"], run / config_name)
-    for workload in spec["workloads"]:
-        shutil.copy2(ROOT / "experiments" / workload, run / workload)
+    shutil.copy2(config_source, run / config_name)
+    for workload in workloads:
+        shutil.copy2(workload_source / workload, run / workload)
     binary = ROOT / spec["binary"]
     source = ROOT / spec["checkout"]
     command = [
@@ -48,7 +84,7 @@ def execute(name, relative_output=False):
     ]
     if name == "ramulator":
         command += ["-e", "PYTHONPATH=/workspace/external/ramulator2/python", "-e", "LD_LIBRARY_PATH=/workspace/external/ramulator2"]
-    command += [image, "timeout", "60s"]
+    command += [image, "timeout", f"{timeout}s"]
     command += ["python3", config_name] if name == "ramulator" else [f"/workspace/{spec['binary']}", "-f", config_name]
     compiler = call("docker", "run", "--pull", "never", "--rm", "--network", "none", image, "g++", "-dumpfullversion")
     cmake = call("docker", "run", "--pull", "never", "--rm", "--network", "none", image, "cmake", "--version")
@@ -70,8 +106,10 @@ def execute(name, relative_output=False):
         "nested_dependencies": dependencies,
         "simulator_executable": spec["binary"],
         "simulator_sha256": sha256(binary),
-        "configuration": {"file": config_name, "sha256": sha256(run / config_name), "source_file": spec["config"], "transformation": "byte-for-byte copy", "resolved_runtime_config": None},
-        "workloads": [{"file": item, "sha256": sha256(run / item)} for item in spec["workloads"]],
+        "configuration": {"file": config_name, "sha256": sha256(run / config_name), "source_file": str(config_source.relative_to(ROOT)), "transformation": "byte-for-byte copy", "resolved_runtime_config": None},
+        "workloads": [{"file": item, "sha256": sha256(run / item)} for item in workloads],
+        "timeout_seconds": timeout,
+        "experiment": experiment_record,
         "command": command,
         "host": {"system": platform.system(), "architecture": platform.machine()},
         "environment": {"kind": "Docker Linux ARM64", "image": IMAGE, "image_id": image},
@@ -103,7 +141,7 @@ def execute(name, relative_output=False):
     completed = datetime.now(timezone.utc)
     files = sorted(str(path.relative_to(run)) for path in run.rglob("*") if path.is_file())
     traces = [path for path in files if path.endswith(".ram2bin") or path.startswith("commands/trace.ch")]
-    outputs = [item for item in files if item not in {config_name, *spec["workloads"], "metadata.json"}]
+    outputs = [item for item in files if item not in {config_name, *workloads, "metadata.json"}]
     hashes = {item: sha256(run / item) for item in outputs}
     manifest = "".join(f"{digest}  {path}\n" for path, digest in sorted(hashes.items()))
     (run / "outputs.sha256.tmp").write_text(manifest)
@@ -213,7 +251,15 @@ def verify_run(run):
 def doctor():
     print(f"Host: {platform.system()} {platform.machine()} ({platform.platform()})")
     print(f"Python: {platform.python_version()}")
-    print(f"Disk free: {shutil.disk_usage(ROOT).free // (1024 ** 3)} GiB")
+    free = shutil.disk_usage(ROOT).free
+    print(f"Disk free: {free // (1024 ** 3)} GiB" + ("; warning: below 10 GiB, runs and the event cache may fail to write" if free < 10 * 1024 ** 3 else ""))
+    cache = evidence.EVENT_CACHE
+    entries = [item for item in cache.iterdir() if item.is_file()] if cache.is_dir() else []
+    try:
+        budget = f"{evidence.cache_budget() / 1024 ** 2:.0f} MiB"
+    except EvidenceError as error:
+        budget = f"invalid ({error})"
+    print(f"Event cache: {len(entries)} entries, {sum(item.stat().st_size for item in entries) / 1024 ** 2:.1f} MiB of a {budget} budget, least recently used entries evicted first; DRAMDPND_EVENT_CACHE_BYTES overrides ({cache.relative_to(ROOT)})")
     for tool, arguments in (("git", ["--version"]), ("cmake", ["--version"]), ("c++", ["--version"]), ("node", ["--version"]), ("npm", ["--version"])):
         path = shutil.which(tool)
         result = call(path, *arguments) if path else None
@@ -224,10 +270,97 @@ def doctor():
         print(f"{name}: {readiness(name, image) or 'ready'}")
 
 
+def compare_runs(arguments):
+    import argparse
+    from compare import compare, summary, to_json
+    parser = argparse.ArgumentParser(prog="dramdpnd compare", description="Compare two recorded runs under the comparison contract.")
+    parser.add_argument("run_a")
+    parser.add_argument("run_b")
+    parser.add_argument("--json", action="store_true", help="print the comparison record as JSON")
+    parser.add_argument("--intervention", action="append", metavar="PATH", help="declare a deliberately changed path, such as config/MemorySystem/DRAM/timing/preset; repeat for several; 'none' declares no intervention")
+    parser.add_argument("--warmup", type=int, metavar="CYCLES", help="declare the warm-up end in controller cycles")
+    parser.add_argument("--context", type=int, default=3, metavar="N", help="records shown before and after a divergence (default 3)")
+    parser.add_argument("--limitation", action="append", default=[], metavar="TEXT", help="declare a known limitation; repeat for several")
+    parser.add_argument("--episodes", action="store_true", help="add episode, interruption, recovery and request-level results per run")
+    parser.add_argument("--no-cache", action="store_true", help="parse every native trace again and neither read nor write the derived event cache")
+    options = parser.parse_args(arguments)
+    evidence.CACHE["enabled"] = not options.no_cache
+    if options.context < 0 or (options.warmup is not None and options.warmup < 0):
+        parser.error("--context and --warmup must be nonnegative")
+    intervention = None if options.intervention is None else [] if options.intervention == ["none"] else options.intervention
+    if intervention and "none" in intervention:
+        parser.error("--intervention none cannot be combined with other paths")
+    try:
+        result = compare(run_path(options.run_a), run_path(options.run_b), intervention, options.warmup, options.context, options.limitation, options.episodes)
+    except EvidenceError as error:
+        print(f"compare: refused; {error}", file=sys.stderr)
+        return 2
+    print(to_json(result) if options.json else summary(result), end="")
+    return 0
+
+
+def abo_runs(arguments):
+    import argparse
+    import abo_analysis
+    from compare import cache_line
+    parser = argparse.ArgumentParser(prog="dramdpnd abo", description="ABO recovery analyses of a PRACLeak run with PRAC debug output.")
+    parser.add_argument("run")
+    parser.add_argument("--tail", metavar="BASE_RUN", help="list requests above BASE_RUN's maximum latency with the ABO episode they overlap")
+    parser.add_argument("--requests", metavar="RUN", help="run whose request log is examined with --tail (default: RUN)")
+    parser.add_argument("--no-cache", action="store_true", help="parse every native trace again and neither read nor write the derived event cache")
+    parser.add_argument("--json", action="store_true")
+    options = parser.parse_args(arguments)
+    evidence.CACHE.update(enabled=not options.no_cache, reads=[])
+    try:
+        run = run_path(options.run)
+        result = abo_analysis.summary(run)
+        if options.tail:
+            requests = run_path(options.requests) if options.requests else run
+            result["tail"] = abo_analysis.tail(run_path(options.tail), requests, run)
+        result["cache"] = evidence.cache_report()
+    except EvidenceError as error:
+        print(f"abo: refused; {error}", file=sys.stderr)
+        return 2
+    if options.json:
+        print(json.dumps(result, indent=2, sort_keys=True, default=str))
+    else:
+        print(abo_analysis.text(result), end="")
+        if "tail" in result:
+            print(abo_analysis.tail_text(result["tail"]), end="")
+        print(cache_line(result["cache"]))
+    return 0
+
+
+def align_runs(arguments):
+    import argparse
+    import abo_analysis
+    from compare import cache_line
+    parser = argparse.ArgumentParser(prog="dramdpnd align", description="Align one core's requests of two runs by stimulus.")
+    parser.add_argument("run_a")
+    parser.add_argument("run_b")
+    parser.add_argument("--core", default="probe.trace")
+    parser.add_argument("--no-cache", action="store_true", help="parse every native trace again and neither read nor write the derived event cache")
+    parser.add_argument("--json", action="store_true")
+    options = parser.parse_args(arguments)
+    evidence.CACHE.update(enabled=not options.no_cache, reads=[])
+    try:
+        result = abo_analysis.probe_alignment(run_path(options.run_a), run_path(options.run_b), options.core)
+    except EvidenceError as error:
+        print(f"align: refused; {error}", file=sys.stderr)
+        return 2
+    result.pop("records_a"), result.pop("records_b")
+    result["cache"] = evidence.cache_report()
+    print(json.dumps(result, indent=2, sort_keys=True) if options.json else abo_analysis.alignment_text(result) + cache_line(result["cache"]), end="\n")
+    return 0
+
+
 def help_text():
     print("Usage: dramdpnd {chronus|qprac|wmb|ramulator|status|doctor|runs|ui|help}")
     print("       dramdpnd {inspect|verify|analyze|perfetto|figures} RUN_ID")
+    print("       dramdpnd compare RUN_A RUN_B [--json] [--intervention PATH] [--warmup CYCLES] [--context N] [--episodes] [--no-cache]")
     print("       dramdpnd analyze RUN_ID --summary; dramdpnd ARTIFACT --relative")
+    print("       dramdpnd ARTIFACT --experiment EXPERIMENT/CONFIGURATION [--relative]")
+    print("       dramdpnd abo RUN_ID [--tail BASE_RUN] [--requests RUN_ID] [--json] [--no-cache]; dramdpnd align RUN_A RUN_B [--core NAME] [--json] [--no-cache]")
     print("       dramdpnd ui --no-open")
     print("       dramdpnd ramulator ramviz")
     print("Artifact commands run one bounded ordinary workload. Existing runs are never overwritten.")
@@ -316,6 +449,12 @@ def main(argv):
         except EvidenceError as error:
             print(f"{argv[0]}: {error}", file=sys.stderr)
             return 2
+    if argv[0] == "compare":
+        return compare_runs(argv[1:])
+    if argv[0] == "abo":
+        return abo_runs(argv[1:])
+    if argv[0] == "align":
+        return align_runs(argv[1:])
     if argv == ["ramulator", "ramviz"]:
         return ramviz()
     if argv[0] in SOURCES and len(argv) == 2 and argv[1] in {"ramviz", "perfetto"}:
@@ -324,6 +463,8 @@ def main(argv):
         return 2
     if argv[0] in SOURCES and (len(argv) == 1 or (len(argv) == 2 and argv[1] == "--relative")):
         return execute(argv[0], len(argv) == 2)
+    if argv[0] in SOURCES and len(argv) in (3, 4) and argv[1] == "--experiment" and argv[3:] in ([], ["--relative"]):
+        return execute(argv[0], len(argv) == 4, argv[2])
     help_text()
     return 2
 

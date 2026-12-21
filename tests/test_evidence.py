@@ -1,6 +1,7 @@
 """Synthetic format fixtures test inspection code, not simulator behavior."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -11,6 +12,8 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tests"))
+import test_suite_isolation  # noqa: E402,F401  the suite uses a temporary event cache
 import evidence
 
 
@@ -45,7 +48,7 @@ class EvidenceTests(unittest.TestCase):
 
     def test_bank_share_is_unavailable_without_bank_coordinates(self):
         event = {"cycle": 1, "command": "REF", "address": (-1, -1, -1, -1), "source": "commands/trace.ch0"}
-        with patch.object(evidence, "events", side_effect=lambda *_: iter([event])):
+        with patch.object(evidence, "events", side_effect=lambda *_, **__: iter([event])):
             result = evidence.analyze(self.run)
         self.assertEqual(result["bank_addressed_commands"], 0)
         self.assertEqual(result["measurements"]["logical_bank_command_share"], {})
@@ -204,10 +207,33 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(trace["traceEvents"][1]["cat"], "activation")
         self.assertEqual(trace["traceEvents"][1]["args"]["source_file"], "commands/trace.ch0")
         event = {"cycle": 2, "command": "REFab", "address": (0, 0, -1, -1, -1, -1), "source": "commands/trace.ch0", "source_line": 2}
-        with patch.object(perfetto_export, "ROOT", Path(self.temp.name)), patch.object(perfetto_export, "events", side_effect=lambda *_: iter([event])):
+        with patch.object(perfetto_export, "ROOT", Path(self.temp.name)), patch.object(perfetto_export, "events", side_effect=lambda *_, **__: iter([event])):
             alternate = json.loads(perfetto_export.export(self.run).read_text())
         self.assertIn("Bank group unspecified / Bank unspecified", alternate["traceEvents"][0]["args"]["name"])
         self.assertEqual(alternate["traceEvents"][1]["cat"], "refresh command")
+
+    def test_event_cache_evicts_least_recently_used_entries_within_its_budget(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            saved, evidence.EVENT_CACHE = evidence.EVENT_CACHE, root
+            try:
+                names = [letter * 64 for letter in "abc"]
+                for age, name in enumerate(names):
+                    (root / name).write_bytes(b"x" * 100)
+                    os.utime(root / name, ns=(age * 10 ** 9, age * 10 ** 9))
+                (root / "notes.txt").write_bytes(b"y" * 1000)  # not a cache entry name: never removed
+                self.assertEqual(evidence.evict(keep=root / names[0], budget=150), [names[1], names[2]])
+                self.assertEqual(sorted(path.name for path in root.iterdir()), [names[0], "notes.txt"])
+            finally:
+                evidence.EVENT_CACHE = saved
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("DRAMDPND_EVENT_CACHE_BYTES", None)
+            self.assertEqual(evidence.cache_budget(), 1024 ** 3)
+            os.environ["DRAMDPND_EVENT_CACHE_BYTES"] = "2048"
+            self.assertEqual(evidence.cache_budget(), 2048)
+            os.environ["DRAMDPND_EVENT_CACHE_BYTES"] = "1 GiB"
+            with self.assertRaises(evidence.EvidenceError):
+                evidence.cache_budget()
 
 
 if __name__ == "__main__":

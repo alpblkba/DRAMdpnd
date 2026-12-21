@@ -8,6 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tests"))
+import test_suite_isolation  # noqa: E402,F401  the suite uses a temporary event cache
 from check_release import asset_valid, markdown_targets
 
 

@@ -40,6 +40,7 @@ The four backends have been run on macOS ARM64 using a Linux ARM64 Docker enviro
 ./bin/dramdpnd runs
 ./bin/dramdpnd verify RUN_ID
 ./bin/dramdpnd analyze RUN_ID --summary
+./bin/dramdpnd compare RUN_A RUN_B
 ./bin/dramdpnd ui
 ```
 
@@ -50,6 +51,10 @@ Replace `RUN_ID` with the identifier printed by a run. Use `qprac`, `chronus` or
 ![Inspecting run evidence and generating figures](docs/assets/analysis.gif)
 
 Use `./bin/dramdpnd figures RUN_ID` to generate SVG, PDF, PNG and CSV outputs with the optional plotting environment. Use `./bin/dramdpnd ramulator ramviz` to open a validated upstream trace or `./bin/dramdpnd perfetto RUN_ID` to export issued-command observations. The default `analyze RUN_ID` output is JSON.
+
+Use `./bin/dramdpnd compare RUN_A RUN_B` to compare two recorded runs. It reports configuration differences, command counts, where two command streams first diverge and whether each result is controlled or exploratory under the comparison contract. It does not explain why two runs differ. See [comparing runs](docs/comparison.md).
+
+Use `./bin/dramdpnd abo RUN_ID` on a PRACLeak run recorded with PRAC debug output to derive ABO recovery episodes, their relation to all-bank refresh and a conditional queue accounting of the recovery commands. `--tail BASE_RUN --requests RUN_ID` associates the requests above a baseline's maximum latency with the episodes they overlap. `./bin/dramdpnd align RUN_A RUN_B` aligns one core's requests by stimulus where the run verifies the stimulus mapping. These relations are derived or associated, never causal. `compare`, `abo` and `align` reuse a derived event cache in `runs/event-cache/`, capped at 1 GiB, and `--no-cache` parses every native trace again. The [semantic contracts](docs/contracts/README.md) define the episodes, measures and comparison rules these commands implement, and they remain drafts.
 
 ## Architecture
 

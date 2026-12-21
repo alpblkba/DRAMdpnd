@@ -1,9 +1,12 @@
 """Read and validate native evidence without changing a simulator run."""
 
 import hashlib
+import inspect
 import json
+import os
 import re
 import struct
+import sys
 from collections import Counter
 from decimal import Decimal
 from pathlib import Path
@@ -100,7 +103,9 @@ def load_metadata(run):
     return data, None
 
 
-def text_events(run, artifact):
+def text_events(run, artifact, cache=None):
+    """Parsed text command records. cache=None follows CACHE["enabled"]; verify() passes False and always parses the native trace."""
+    use_cache = CACHE["enabled"] if cache is None else cache
     traces = sorted((run / "commands").glob("trace.ch*"))
     if not traces:
         raise EvidenceError("native text command trace is absent")
@@ -109,27 +114,110 @@ def text_events(run, artifact):
         if not match or trace.is_symlink():
             raise EvidenceError(f"unexpected trace path: {trace.name}")
         trace = safe_file(run, str(trace.relative_to(run)))
-        channel = int(match.group(1))
-        previous = -1
-        seen = 0
-        with trace.open(encoding="utf-8") as source:
-            for line_number, line in enumerate(source, 1):
-                parts = [part.strip() for part in line.rstrip("\r\n").split(",")]
-                expected = 9 if artifact == "wmb" else 8
-                if len(parts) != expected or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", parts[1]):
-                    raise EvidenceError(f"{trace.relative_to(run)}:{line_number}: invalid field count or command")
-                try:
-                    cycle = int(parts[0])
-                    address = tuple(int(item) for item in parts[2:])
-                except ValueError as error:
-                    raise EvidenceError(f"{trace.relative_to(run)}:{line_number}: invalid integer") from error
-                if cycle < 0 or cycle < previous or address[0] != channel:
-                    raise EvidenceError(f"{trace.relative_to(run)}:{line_number}: cycle order or channel mismatch")
-                previous = cycle
-                seen += 1
-                yield {"cycle": cycle, "command": parts[1], "address": address[:6], "reconstructed_address": address[6] if artifact == "wmb" else None, "source": str(trace.relative_to(run)), "source_line": line_number}
-        if seen == 0:
-            raise EvidenceError(f"{trace.relative_to(run)}: empty command trace")
+        source = str(trace.relative_to(run))
+        if not use_cache:
+            yield from _text_trace(run, trace, int(match.group(1)), artifact)
+            continue
+        # Derived cache: the name keys trace content, artifact and parser source; the header repeats them with the payload hash, so a stale or corrupt entry is rebuilt.
+        header = {"artifact": artifact, "trace_sha256": sha256(trace), "parser_sha256": TEXT_PARSER_HASH}
+        cached = EVENT_CACHE / hashlib.sha256(f"{artifact}\0{header['trace_sha256']}\0{TEXT_PARSER_HASH}".encode()).hexdigest()
+        rows, reason = None, "absent"
+        try:
+            stored, payload = cached.read_bytes().split(b"\n", 1)
+            stored = json.loads(stored)
+            if {key: stored.get(key) for key in header} != header or stored.get("payload_sha256") != hashlib.sha256(payload).hexdigest():
+                reason = "header or payload hash mismatch"
+            else:
+                rows = json.loads(payload)
+        except (OSError, ValueError, AttributeError):
+            reason = "absent" if not cached.exists() else "unreadable"
+        if rows is not None:
+            CACHE["reads"].append({"entry": cached.name, "trace": f"{run.name}/{source}", "status": "hit"})
+            os.utime(cached)
+            yield from ({"cycle": row[0], "command": row[1], "address": tuple(row[2]), "reconstructed_address": row[3], "source": source, "source_line": row[4]} for row in rows)
+            continue
+        if reason != "absent":
+            print(f"warning: event cache entry {cached.name} discarded ({reason}); parsing {run.name}/{source} again", file=sys.stderr)
+        CACHE["reads"].append({"entry": cached.name, "trace": f"{run.name}/{source}", "status": "rebuilt" if reason != "absent" else "miss", **({"reason": reason} if reason != "absent" else {})})
+        rows = []
+        for event in _text_trace(run, trace, int(match.group(1)), artifact):
+            rows.append([event["cycle"], event["command"], event["address"], event["reconstructed_address"], event["source_line"]])
+            yield event
+        payload = json.dumps(rows, separators=(",", ":")).encode()
+        EVENT_CACHE.mkdir(parents=True, exist_ok=True)
+        temporary = cached.with_suffix(".tmp")
+        temporary.write_bytes(json.dumps(header | {"payload_sha256": hashlib.sha256(payload).hexdigest()}).encode() + b"\n" + payload)
+        temporary.replace(cached)
+        evict(keep=cached)
+
+
+def cache_report():
+    """Cache use since the last report, for an analysis output; entries read twice are listed once."""
+    reads, CACHE["reads"] = CACHE["reads"], []
+    unique = list({json.dumps(item, sort_keys=True): item for item in reads}.values())
+    return {"enabled": CACHE["enabled"], "entries": unique, "trust": "a payload hash detects corruption and staleness, not deliberate rewriting of payload and hash; evidence results use --no-cache"}
+
+
+def single_channel(commands, analysis):
+    """Refuse commands from more than one channel where an analysis keys resources by rank or flat bank, which carry no channel."""
+    channels = sorted({record["address"][0] for record in commands})
+    if len(channels) > 1:
+        raise EvidenceError(f"{analysis} is defined for one channel; the commands span channels {channels}")
+    return commands
+
+
+def _text_trace(run, trace, channel, artifact):
+    previous = -1
+    seen = 0
+    with trace.open(encoding="utf-8") as source:
+        for line_number, line in enumerate(source, 1):
+            parts = [part.strip() for part in line.rstrip("\r\n").split(",")]
+            expected = 9 if artifact == "wmb" else 8
+            if len(parts) != expected or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", parts[1]):
+                raise EvidenceError(f"{trace.relative_to(run)}:{line_number}: invalid field count or command")
+            try:
+                cycle = int(parts[0])
+                address = tuple(int(item) for item in parts[2:])
+            except ValueError as error:
+                raise EvidenceError(f"{trace.relative_to(run)}:{line_number}: invalid integer") from error
+            if cycle < 0 or cycle < previous or address[0] != channel:
+                raise EvidenceError(f"{trace.relative_to(run)}:{line_number}: cycle order or channel mismatch")
+            previous = cycle
+            seen += 1
+            yield {"cycle": cycle, "command": parts[1], "address": address[:6], "reconstructed_address": address[6] if artifact == "wmb" else None, "source": str(trace.relative_to(run)), "source_line": line_number}
+    if seen == 0:
+        raise EvidenceError(f"{trace.relative_to(run)}: empty command trace")
+
+
+EVENT_CACHE = ROOT / "runs" / "event-cache"
+CACHE_BUDGET = 1024 ** 3
+
+
+def cache_budget():
+    """Event cache budget in bytes: DRAMDPND_EVENT_CACHE_BYTES, else 1 GiB; a value that is not a byte count is refused."""
+    raw = os.environ.get("DRAMDPND_EVENT_CACHE_BYTES")
+    if raw is None:
+        return CACHE_BUDGET
+    if not re.fullmatch(r"\d+", raw):
+        raise EvidenceError(f"DRAMDPND_EVENT_CACHE_BYTES must be a byte count, not {raw!r}")
+    return int(raw)
+
+
+def evict(keep=None, budget=None):
+    """Remove least recently used cache entries (a hit touches its entry) until the cache fits its budget; `keep` and files not named like an entry stay."""
+    budget = cache_budget() if budget is None else budget
+    entries = sorted((path for path in EVENT_CACHE.iterdir() if path.is_file() and re.fullmatch(r"[0-9a-f]{64}", path.name)), key=lambda path: path.stat().st_mtime_ns) if EVENT_CACHE.is_dir() else []
+    total, removed = sum(path.stat().st_size for path in entries), []
+    for path in entries:
+        if total <= budget:
+            break
+        if path != keep:
+            total -= path.stat().st_size
+            path.unlink()
+            removed.append(path.name)
+    return removed
+CACHE = {"enabled": True, "reads": []}
+TEXT_PARSER_HASH = hashlib.sha256(inspect.getsource(_text_trace).encode()).hexdigest()
 
 
 def _cstrings(data, offset, count):
@@ -195,7 +283,7 @@ def binary_events(run, relative):
             raise EvidenceError(f"{relative}: header count {count} differs from {seen} events")
 
 
-def events(run, artifact):
+def events(run, artifact, cache=None):
     if artifact == "ramulator":
         traces = sorted(run.glob("*.ram2bin"))
         if not traces:
@@ -208,7 +296,7 @@ def events(run, artifact):
                     raise EvidenceError("RAM2BIN traces disagree on tCK_ps")
                 yield event
     else:
-        yield from text_events(run, artifact)
+        yield from text_events(run, artifact, cache)
 
 
 def native_statistics(run, artifact):
@@ -265,7 +353,7 @@ def verify(run):
             issues.append(str(error))
     try:
         native_statistics(run, run.parent.name)
-        count = sum(1 for _ in events(run, run.parent.name))
+        count = sum(1 for _ in events(run, run.parent.name, cache=False))
         if count == 0:
             issues.append("native trace contains no commands")
     except (EvidenceError, OSError, UnicodeError, struct.error) as error:

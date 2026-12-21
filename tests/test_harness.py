@@ -1,6 +1,7 @@
-"""Local integration smoke test; requires the prepared ARM64 Docker workbench."""
+"""Local integration smoke test; requires the prepared ARM64 Docker workbench and DRAMDPND_INTEGRATION=1, since each test writes a new run record under runs/."""
 
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -9,11 +10,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tests"))
+import test_suite_isolation  # noqa: E402,F401  the suite uses a temporary event cache
 import evidence
 
 
 class HarnessSmoke(unittest.TestCase):
     def run_artifact(self, artifact):
+        if os.environ.get("DRAMDPND_INTEGRATION") != "1":
+            self.skipTest("Docker integration runs only with DRAMDPND_INTEGRATION=1 (scripts/check_release.py --integration)")
         try:
             image = subprocess.run(["docker", "image", "inspect", "ramulator2-ramulator2:latest"], capture_output=True, timeout=5)
         except (OSError, subprocess.TimeoutExpired):

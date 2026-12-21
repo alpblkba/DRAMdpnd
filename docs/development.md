@@ -6,7 +6,7 @@ Run these checks from the repository root after changing execution, evidence pro
 ./scripts/check_release.py
 ```
 
-The offline check runs the evidence and release tests, CLI diagnostics, Markdown link checks, figure manifest checks, asset checks and ignore-boundary checks. It does not build simulators or require recording tools. Docker integration and demo regeneration are reported as `NOT_TESTED` unless requested.
+The offline check runs the whole test suite as `python3 -m unittest discover -s tests` runs it, with the event cache in a temporary directory and a final test that fails if `runs/event-cache/` changed. The Docker harness tests skip unless `--integration` sets `DRAMDPND_INTEGRATION=1`, since each of them writes a new run record. The check also runs CLI diagnostics, Markdown link checks, figure manifest checks, asset checks and ignore-boundary checks. It does not build simulators or require recording tools. Docker integration and demo regeneration are reported as `NOT_TESTED` unless requested.
 
 With the local simulator and recording environments prepared, run:
 

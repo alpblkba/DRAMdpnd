@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -28,8 +29,8 @@ def asset_valid(path):
     return header[:6] in (b"GIF87a", b"GIF89a") if path.suffix == ".gif" else header == b"\x89PNG\r\n\x1a\n"
 
 
-def run(*args):
-    result = subprocess.run(args, cwd=ROOT, check=False)
+def run(*args, env=None):
+    result = subprocess.run(args, cwd=ROOT, check=False, env=env)
     if result.returncode:
         raise RuntimeError(f"{' '.join(map(str, args))} exited {result.returncode}")
 
@@ -40,8 +41,8 @@ def main():
     parser.add_argument("--demos", action="store_true", help="regenerate terminal and browser demonstration GIFs")
     args = parser.parse_args()
     problems = []
-    run(sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_evidence.py", "-q")
-    run(sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_release.py", "-q")
+    # The whole suite, as `python3 -m unittest discover -s tests` runs it; the Docker harness tests skip unless --integration sets DRAMDPND_INTEGRATION.
+    run(sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q")
     for command in (("help",), ("doctor",), ("status",)):
         run(ROOT / "bin/dramdpnd", *command)
     invalid = subprocess.run([ROOT / "bin/dramdpnd", "not-a-command"], cwd=ROOT, capture_output=True, text=True, check=False)
@@ -57,7 +58,7 @@ def main():
             problems.append("browser recorder JavaScript syntax failed: " + browser_syntax.stderr.strip())
     else:
         print("Workbench JavaScript syntax: NOT_TESTED (Node unavailable)")
-    docs = [ROOT / "README.md", ROOT / "THIRD_PARTY.md", *(ROOT / "docs").glob("*.md")]
+    docs = [ROOT / "README.md", ROOT / "THIRD_PARTY.md", *(ROOT / "docs").glob("*.md"), *(ROOT / "docs/contracts").glob("*.md")]
     docs = [path for path in docs if not path.name.startswith("development-report")]
     readme = (ROOT / "README.md").read_text()
     if not readme.startswith("# DRAMdpnd = DRAM dependability platform\n"):
@@ -77,7 +78,7 @@ def main():
         if pin not in (ROOT / "THIRD_PARTY.md").read_text():
             problems.append(f"missing third-party pin: {pin}")
     ignored = (ROOT / ".gitignore").read_text().splitlines()
-    for pattern in ("/external/", "/runs/", "/.venv/", "/STYLE.md", "/project-charter-v1.md", "/claude-coarchitect-report-2026-11-24.md"):
+    for pattern in ("/external/", "/runs/", "/.venv/", "/STYLE.md", "/project-charter-v1.md", "/project-charter-v2.md", "/dramdpnd-design-v0.2.md", "/claude-coarchitect-report-2026-11-24.md"):
         if pattern not in ignored:
             problems.append(f"missing ignore rule: {pattern}")
     license_file = ROOT / "LICENSE"
@@ -110,7 +111,7 @@ def main():
                 problems.append(f"figure manifest malformed: {folder.relative_to(ROOT)} ({error})")
     print(f"Figure manifests: {checked} checked, {legacy} older records without hashes")
     if args.integration:
-        result = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_harness.py", "-v"], cwd=ROOT, capture_output=True, text=True, check=False)
+        result = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_harness.py", "-v"], cwd=ROOT, capture_output=True, text=True, check=False, env=os.environ | {"DRAMDPND_INTEGRATION": "1"})
         print(result.stdout + result.stderr)
         if result.returncode or "skipped=" in result.stderr:
             problems.append("Docker integration failed or skipped; see test output")
