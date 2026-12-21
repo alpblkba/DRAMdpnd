@@ -116,3 +116,7 @@ __pycache__/
 .env
 .env.*
 .DS_Store
+
+# Rule register
+!/rules/
+!/rules/*.toml
