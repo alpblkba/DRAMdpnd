@@ -30,6 +30,10 @@
 !/experiments/ordinary.trace
 !/experiments/idle.trace
 !/experiments/perfetto-example.json
+!/experiments/e1/
+!/experiments/e1/*.py
+!/experiments/e1/*.yaml
+!/experiments/e1/*.json
 
 # Demonstration sources
 !/demos/
@@ -45,6 +49,9 @@
 !/docs/workbench.md
 !/docs/figures.md
 !/docs/development.md
+!/docs/comparison.md
+!/docs/contracts/
+!/docs/contracts/*.md
 
 # Documentation assets
 !/docs/assets/
@@ -66,6 +73,8 @@
 /Self-Docs/
 /STYLE.md
 /project-charter-v1.md
+/project-charter-v2.md
+/dramdpnd-design-v0.2.md
 /claude-coarchitect-report-2026-11-24.md
 /claude-coarchitect-report-*.md
 /prac_side_effects.png
