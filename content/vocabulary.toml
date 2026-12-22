@@ -1,0 +1,235 @@
+# Plain-language vocabulary for the values a view model emits (docs/contracts/view-model.md).
+# One table per axis, one entry per value: the technical label, the plain label and a one-sentence explanation.
+# An entry with review = "draft" has not been reviewed by the maintainer.
+version = "0.1"
+
+[axis.capsule_status]
+VALID = { technical = "VALID", plain = "Sealed evidence intact", explanation = "Every sealed file matched the manifest when the check ran.", review = "draft" }
+INVALID = { technical = "INVALID", plain = "Sealed evidence failed its integrity check", explanation = "At least one sealed file or run identity did not match, so the capsule is not used.", review = "draft" }
+
+[axis.evidence_status]
+VALID = { technical = "VALID", plain = "Run record intact", explanation = "The recorded simulator output matched its hashes; this says nothing about the accuracy of the simulator.", review = "draft" }
+UNVERIFIED = { technical = "UNVERIFIED", plain = "Older record, not verified", explanation = "The run was recorded before output hashes existed.", review = "draft" }
+INVALID = { technical = "INVALID", plain = "Run record failed its integrity check", explanation = "The recorded files do not match their hashes, so the run is not used for a measurement.", review = "draft" }
+INCOMPLETE = { technical = "INCOMPLETE", plain = "Run did not finish recording", explanation = "The execution stopped before its evidence was finalized.", review = "draft" }
+UNSUPPORTED = { technical = "UNSUPPORTED", plain = "Unknown source revision", explanation = "The simulator revision is not one whose trace format was validated.", review = "draft" }
+
+[axis.native_verification]
+verified = { technical = "verified", plain = "Checked against the original simulator output", explanation = "The original output was on the machine that made this record and gave the sealed identity.", review = "draft" }
+unavailable = { technical = "unavailable", plain = "Original simulator output not on that machine", explanation = "The stored outputs were checked against the seal only.", review = "draft" }
+failed = { technical = "failed", plain = "Original output differs from the sealed record", explanation = "The original output no longer gives the sealed identity, so the capsule is not used.", review = "draft" }
+
+[axis.documentation]
+complete = { technical = "complete", plain = "Author's notes: written", explanation = "The author's notes are written outside the seal and do not change the evidence.", review = "draft" }
+incomplete = { technical = "incomplete", plain = "Author's notes: not yet written", explanation = "The intent or the findings are missing; the evidence is unaffected.", review = "draft" }
+malformed = { technical = "malformed", plain = "Author's notes: unreadable", explanation = "The notes file could not be read; the evidence is unaffected.", review = "draft" }
+
+[axis.basis]
+checked = { technical = "checked", plain = "Checked by DRAMdpnd", explanation = "The condition was compared in the recorded evidence of both runs.", review = "draft" }
+declared = { technical = "declared", plain = "Stated by the author, not checked", explanation = "The condition rests on a statement by the author.", review = "draft" }
+unknown = { technical = "unknown", plain = "Not established", explanation = "Neither the recorded evidence nor a statement by the author settles the condition.", review = "draft" }
+
+[axis.assessment]
+satisfied = { technical = "satisfied", plain = "Holds", explanation = "The condition holds between the two runs.", review = "draft" }
+violated = { technical = "violated", plain = "Does not hold", explanation = "The two runs differ in this condition.", review = "draft" }
+inconclusive = { technical = "inconclusive", plain = "Could not be decided", explanation = "The available evidence does not decide whether the condition holds.", review = "draft" }
+not_applicable = { technical = "not_applicable", plain = "Does not apply", explanation = "The condition carries information and is not something that can hold or not hold.", review = "draft" }
+
+[axis.status]
+observed = { technical = "observed", plain = "Observed", explanation = "The value was computed from recorded events.", review = "draft" }
+not_observed = { technical = "not_observed", plain = "Did not occur in this window", explanation = "The window was watched and the event did not occur; this is not zero risk.", review = "draft" }
+inconclusive = { technical = "inconclusive", plain = "Could not be determined", explanation = "The evidence exists but does not decide a value.", review = "draft" }
+not_modeled = { technical = "not_modeled", plain = "Not computed", explanation = "The value was not computed; the reason class says what was missing.", review = "draft" }
+
+[axis.reason_class]
+capability_absent = { technical = "capability_absent", plain = "This simulator does not expose the event", explanation = "Neither the simulator nor its reader records what the measure needs.", review = "draft" }
+parameter_missing = { technical = "parameter_missing", plain = "Needs an analysis parameter", explanation = "An analysis parameter was not supplied; no new simulation is needed, but the original simulator output must be available.", review = "draft" }
+evidence_insufficient = { technical = "evidence_insufficient", plain = "The evidence does not decide it", explanation = "The recorded events exist but do not settle the value.", review = "draft" }
+data_unavailable = { technical = "data_unavailable", plain = "Evidence not on that machine", explanation = "The evidence exists elsewhere and was not available when this page was made.", review = "draft" }
+not_applicable = { technical = "not_applicable", plain = "Does not apply here", explanation = "The question has no meaning in this scope.", review = "draft" }
+unclassified = { technical = "unclassified", plain = "Reason not classified", explanation = "The recorded reason is shown word for word because no class is assigned to it.", review = "draft" }
+
+[axis.provenance]
+sealed_capsule = { technical = "sealed_capsule", plain = "From the sealed capsule", explanation = "The value equals the capsule output it cites.", review = "draft" }
+reconstructed_native = { technical = "reconstructed_native", plain = "Recomputed, not sealed", explanation = "The value was recomputed from the original simulator output when the page was made.", review = "draft" }
+schematic = { technical = "schematic", plain = "Schematic", explanation = "A teaching drawing that carries no measured number.", review = "draft" }
+
+[axis.evidence_class]
+simulation = { technical = "simulation", plain = "Simulated", explanation = "The number comes from a simulator run.", review = "draft" }
+fault_injection = { technical = "fault_injection", plain = "From fault injection", explanation = "The number comes from a run with a deliberately injected fault.", review = "draft" }
+analytic = { technical = "analytic", plain = "From an analytic model", explanation = "The number comes from a calculation without a run.", review = "draft" }
+cited_reference = { technical = "cited_reference", plain = "From a cited source", explanation = "The number is quoted from a publication.", review = "draft" }
+config_derived = { technical = "config_derived", plain = "From the configuration", explanation = "The number is a setting of the run and was not measured.", review = "draft" }
+assumption = { technical = "assumption", plain = "Assumed", explanation = "The number is an assumption that no source here establishes.", review = "draft" }
+
+[axis.parameter_class]
+P0 = { technical = "P0", plain = "Analysis parameter", explanation = "Changing this re-analyses the recorded evidence; no new simulation is needed, but the original simulator output must be available.", review = "draft" }
+P1 = { technical = "P1", plain = "Simulation parameter", explanation = "Changing this needs new simulation runs.", review = "draft" }
+
+[axis.claim_level]
+controlled = { technical = "controlled", plain = "Like-for-like comparison", explanation = "Every condition this measure depends on holds between the two runs.", review = "draft" }
+exploratory = { technical = "exploratory", plain = "Informal comparison", explanation = "At least one condition this measure depends on does not hold or is not established.", review = "draft" }
+
+[axis.verification]
+verified = { technical = "verified", plain = "Checked against its source", explanation = "The rule's statement was checked against its primary source at a recorded revision.", review = "draft" }
+derived = { technical = "derived", plain = "Derived from other rules", explanation = "The rule follows from other registered rules or from first principles.", review = "draft" }
+pending = { technical = "pending", plain = "Not yet checked against its source", explanation = "The rule's statement has not been checked against its primary source.", review = "draft" }
+not_in_source = { technical = "not_in_source", plain = "Not found in the cited source", explanation = "The cited source was read and does not contain the statement.", review = "draft" }
+conflicting = { technical = "conflicting", plain = "Sources disagree", explanation = "Two sources state the rule differently.", review = "draft" }
+
+[axis.statement_kind]
+background = { technical = "background", plain = "Background", explanation = "Knowledge from the literature that does not come from this evidence.", review = "draft" }
+observation = { technical = "observation", plain = "Observation", explanation = "A direct report of recorded values.", review = "draft" }
+derived = { technical = "derived", plain = "Derived", explanation = "A defined calculation over recorded values.", review = "draft" }
+interpretation = { technical = "interpretation", plain = "Interpretation", explanation = "A reading of the values that goes beyond reporting them.", review = "draft" }
+limitation = { technical = "limitation", plain = "Limitation", explanation = "What the recorded evidence cannot show.", review = "draft" }
+
+[axis.origin]
+sealed_observation = { technical = "sealed_observation", plain = "Sealed in the capsule", explanation = "The content is covered by the capsule's manifest hashes.", review = "draft" }
+author_annotation = { technical = "author_annotation", plain = "Author's notes, outside the seal", explanation = "The notes are written by a person after sealing and may change.", review = "draft" }
+generation_check = { technical = "generation_check", plain = "Recorded when this page was made", explanation = "The check ran once on the machine that made this page and is not repeated when the page opens.", review = "draft" }
+presentation_content = { technical = "presentation_content", plain = "Added for presentation, outside the seal", explanation = "Labels, definitions and the current rule register come from the repository and not from the capsule.", review = "draft" }
+
+[axis.relation]
+observed = { technical = "observed", plain = "Recorded directly", explanation = "The boundary is an event in the recorded output.", review = "draft" }
+derived = { technical = "derived", plain = "Computed from recorded events", explanation = "The boundary is computed by a stated rule and is not an event of its own.", review = "draft" }
+associated = { technical = "associated", plain = "Overlaps in time", explanation = "Two things overlap in time; the overlap states no direction of influence.", review = "draft" }
+
+[axis.renderer_state]
+current = { technical = "current", plain = "Renderer matches its sources", explanation = "The recorded input hashes of the renderer bundle matched the source files when the page was made.", review = "draft" }
+stale = { technical = "stale", plain = "Renderer is older than its sources", explanation = "The renderer sources changed after the bundle was built, so this page may not show the newest layout.", review = "draft" }
+
+[axis.equality]
+identical = { technical = "identical", plain = "Identical", explanation = "Every recorded value is equal in the two runs.", review = "draft" }
+different = { technical = "different", plain = "Different", explanation = "At least one recorded value differs between the two runs.", review = "draft" }
+not_recorded = { technical = "not_recorded", plain = "Not recorded", explanation = "The pair contract holds no value to compare.", review = "draft" }
+
+[axis.statistic]
+min = { technical = "min", plain = "Shortest", explanation = "The smallest value in the population.", review = "draft" }
+median = { technical = "median", plain = "Median", explanation = "The middle value of the sorted population under the measure's quantile rule.", review = "draft" }
+mean = { technical = "mean", plain = "Mean", explanation = "The arithmetic mean of the population.", review = "draft" }
+max = { technical = "max", plain = "Longest", explanation = "The largest value in the population.", review = "draft" }
+count = { technical = "count", plain = "Episodes", explanation = "The number of episodes in the population.", review = "draft" }
+
+[axis.unit]
+cycle = { technical = "controller cycles", plain = "controller cycles", explanation = "Clock cycles of the simulated memory controller.", review = "draft" }
+episode = { technical = "episodes", plain = "episodes", explanation = "A count of episodes.", review = "draft" }
+storm = { technical = "storms", plain = "storms", explanation = "A count of storms.", review = "draft" }
+row = { technical = "rows", plain = "rows", explanation = "A count of distinct DRAM rows.", review = "draft" }
+operation = { technical = "operations", plain = "operations", explanation = "A count of maintenance operations.", review = "draft" }
+activation = { technical = "activations", plain = "activations", explanation = "A count of row activations.", review = "draft" }
+operation_per_alert = { technical = "RFM per ABO per rank", plain = "operations per alert per rank", explanation = "The number of maintenance operations the controller issues to each rank after one alert.", review = "draft" }
+configured_value = { technical = "configured value", plain = "configured value", explanation = "A setting of the run without a registered unit.", review = "draft" }
+
+[axis.contract_field]
+intervention = { technical = "intervention", plain = "Only the intended setting was changed", explanation = "The configuration difference between the runs is exactly the declared change.", review = "draft" }
+controlled_variables = { technical = "controlled_variables", plain = "Everything else was held constant", explanation = "No recorded setting, workload or simulator identity differs beyond the declared change.", review = "draft" }
+workload_equivalence = { technical = "workload_equivalence", plain = "Both runs completed the same work", explanation = "The input programs and the work completed by each core are compared separately.", review = "draft" }
+observation_window = { technical = "observation_window", plain = "Both runs were watched over a stated window", explanation = "The start of measurement, after any warm-up, is known for both runs.", review = "draft" }
+observation_equivalence = { technical = "observation_equivalence", plain = "Both runs were recorded the same way", explanation = "The recorder, trace format and parser are the same for the events a measure uses.", review = "draft" }
+measurement_equivalence = { technical = "measurement_equivalence", plain = "Both runs were measured by the same definitions", explanation = "The definition hashes are equal for both runs.", review = "draft" }
+termination_condition = { technical = "termination_condition", plain = "Both runs ended by the same rule", explanation = "The rule that stops a run was the same and was reached in both.", review = "draft" }
+known_limitations = { technical = "known_limitations", plain = "Known limits of the record", explanation = "Limits that apply to both runs whatever the other conditions are.", review = "draft" }
+
+[axis.boundary]
+alert = { technical = "alert", plain = "alert", explanation = "The device asks the controller for maintenance.", review = "draft" }
+recovery_start = { technical = "recovery_start", plain = "start of recovery", explanation = "The mechanism enters its recovery state.", review = "draft" }
+backoff_start = { technical = "backoff_start", plain = "start of the back-off", explanation = "The controller issues its first recovery precharge; the mapping to that command is provisional.", review = "draft" }
+derived_end = { technical = "derived_end", plain = "end of the last maintenance operation", explanation = "The end is computed from the channel's last recovery operation and its duration.", review = "draft" }
+derived_end_rank = { technical = "derived_end_rank", plain = "end of the rank's last maintenance operation", explanation = "The end is computed from the rank's last recovery operation and its duration.", review = "draft" }
+backoff_end = { technical = "backoff_end", plain = "issue of the last maintenance operation", explanation = "The controller leaves its recovery state when it issues the last recovery operation.", review = "draft" }
+delay_end = { technical = "delay_end", plain = "return to normal operation", explanation = "The mechanism leaves the delay that follows recovery.", review = "draft" }
+
+[axis.population]
+episodes_by_backoff_start = { technical = "abo_recovery episodes whose back-off start lies in the window", plain = "every recovery episode with a known start in the window", explanation = "Episodes with an ambiguous or missing start and episodes cut off by the end of the run are excluded and counted.", review = "draft" }
+episodes_by_alert = { technical = "abo_recovery episodes whose alert lies in the window", plain = "every recovery episode with an alert in the window", explanation = "Episodes cut off by the end of the run are excluded and counted.", review = "draft" }
+clean_episodes = { technical = "clean abo_recovery episodes of the boundary pair", plain = "recovery episodes free of overlapping refresh and other maintenance", explanation = "An episode is clean when no refresh and no maintenance operation of another episode is busy during its interval.", review = "draft" }
+complete_storms = { technical = "complete abo_storm groups", plain = "every storm that ended inside the run", explanation = "Storms cut off by the end of the run are excluded and counted.", review = "draft" }
+stimulus_bank = { technical = "the single bank of the stimulus", plain = "the one bank the stimulus addresses", explanation = "The bank comes from the stimulus through the address mapping and not from the trace.", review = "draft" }
+run_configuration = { technical = "the run's sealed configuration", plain = "this run's configuration", explanation = "A setting applies to the whole run.", review = "draft" }
+
+[axis.window]
+whole_run = { technical = "whole_run", plain = "the whole run", explanation = "Every record of the run is used, whatever warm-up is declared.", review = "draft" }
+warmup_to_end = { technical = "warmup_to_end", plain = "from the end of the warm-up to the end of the run", explanation = "Without a declared warm-up the window starts at cycle 0.", review = "draft" }
+core_logging_prefix = { technical = "core_logging_prefix", plain = "the logged part of one program's requests", explanation = "The population is the requests of one core that the simulator logged.", review = "draft" }
+stimulus = { technical = "stimulus", plain = "the input program files", explanation = "The measure reads the input files, so no time window applies.", review = "draft" }
+declared_input_window = { technical = "declared_input_window", plain = "the declared input window, or the whole run", explanation = "The window is a parameter of the measure's definition.", review = "draft" }
+
+[axis.exclusion]
+ambiguous_start = { technical = "ambiguous_start", plain = "start could not be identified", explanation = "A precharge came before the recovery setup point, so the start of the back-off is ambiguous.", review = "draft" }
+censored = { technical = "censored", plain = "cut off by the end of the run", explanation = "The episode had no end before the run ended.", review = "draft" }
+started_before_window = { technical = "started_before_window", plain = "started before the window", explanation = "The episode began before the window opened.", review = "draft" }
+without_start = { technical = "without_start", plain = "no start recorded", explanation = "The start event is missing from the record.", review = "draft" }
+right_censored = { technical = "right_censored", plain = "cut off by the end of the run", explanation = "The storm had not ended when the run ended.", review = "draft" }
+
+[axis.parameter]
+G = { technical = "G", plain = "storm gap", explanation = "Alerts closer together than this many controller cycles belong to one storm.", review = "draft" }
+G_basis = { technical = "G_basis", plain = "how the storm gap was chosen", explanation = "The value default_tREFI marks a default and not a gap that the author supplied.", review = "draft" }
+W = { technical = "W", plain = "collision window length", explanation = "The window after an alert in which a refresh counts as a collision.", review = "draft" }
+warmup = { technical = "warm-up", plain = "warm-up", explanation = "The cycles at the start of a run that a measure leaves out.", review = "draft" }
+R = { technical = "R", plain = "operations per alert", explanation = "The number of maintenance operations the controller issues to each rank after one alert.", review = "draft" }
+workload = { technical = "workload", plain = "input programs", explanation = "The input files that drive the simulated cores.", review = "draft" }
+pair = { technical = "boundary pair", plain = "start and end", explanation = "The start and end events that bound the measured interval.", review = "draft" }
+scope = { technical = "scope", plain = "scope", explanation = "The part of the memory system whose events are used.", review = "draft" }
+core = { technical = "core", plain = "input program", explanation = "The input program the measure follows.", review = "draft" }
+window = { technical = "window", plain = "input window", explanation = "The interval of the run the measure reads.", review = "draft" }
+
+[axis.column]
+abo_count = { technical = "abo_count", plain = "Alerts", explanation = "Recovery episodes in the storm.", review = "draft" }
+N_cross = { technical = "N_cross", plain = "Rows that reached the threshold", explanation = "Distinct rows with a threshold crossing, assigned to the storm by time interval.", review = "draft" }
+N_tgt = { technical = "N_tgt", plain = "Rows that received maintenance", explanation = "Distinct rows targeted by a maintenance operation in the bank.", review = "draft" }
+M_ops = { technical = "M_ops", plain = "Maintenance operations", explanation = "Targeted maintenance operations in the bank.", review = "draft" }
+M_rep = { technical = "M_rep", plain = "Repeated operations", explanation = "Maintenance operations beyond the first on each targeted row.", review = "draft" }
+below_threshold = { technical = "below_threshold", plain = "Operations below the threshold", explanation = "Maintenance operations whose target held a counter below the alert threshold.", review = "draft" }
+threshold = { technical = "threshold", plain = "Alert threshold", explanation = "The counter value at which the simulated device raises an alert.", review = "draft" }
+N_stim = { technical = "N_stim", plain = "Rows in the stimulus", explanation = "Distinct rows that the input program addresses in the bank.", review = "draft" }
+clean = { technical = "clean", plain = "Clean episodes", explanation = "Episodes whose interval overlaps no refresh and no maintenance operation of another episode.", review = "draft" }
+
+[axis.measure]
+alert_latency = { technical = "alert_latency", plain = "Time from an alert", explanation = "From the device's alert to the end of maintenance or to normal operation.", review = "draft" }
+recovery_latency = { technical = "recovery_latency", plain = "Maintenance pause", explanation = "From the controller's first recovery command to the end of the last maintenance operation, or to its issue.", review = "draft" }
+request_latency = { technical = "request_latency", plain = "Request waiting time", explanation = "How long one program's memory requests took; the population is requests and not alerts.", review = "draft" }
+interruption = { technical = "interruption", plain = "Service interruption", explanation = "The share of the window in which a rank is busy with refresh or maintenance.", review = "draft" }
+rfm_overlap = { technical = "rfm_overlap", plain = "Requests that overlap maintenance", explanation = "The share of logged requests whose lifetime overlaps a maintenance operation.", review = "draft" }
+command_alignment = { technical = "command_alignment", plain = "First difference in the command streams", explanation = "How far the two command streams are equal before they first differ.", review = "draft" }
+command_counts = { technical = "command_counts", plain = "Number of commands by type", explanation = "Recorded commands per command type.", review = "draft" }
+command_type_distribution = { technical = "command_type_distribution", plain = "Share of commands by type", explanation = "Each command type as a share of all recorded commands.", review = "draft" }
+resource_counts = { technical = "resource_counts", plain = "Number of commands by location", explanation = "Recorded commands per channel, rank, bank group and bank.", review = "draft" }
+episode_counts = { technical = "episode_counts", plain = "Number of episodes", explanation = "Refresh and maintenance episodes per run.", review = "draft" }
+abo_delay = { technical = "abo_delay", plain = "Delay after recovery", explanation = "Activations and elapsed cycles between the last maintenance operation and normal operation.", review = "draft" }
+act_row_containment = { technical = "act_row_containment", plain = "Activated rows lie in the stimulus", explanation = "Whether the rows activated in the bank are rows of the stimulus.", review = "draft" }
+bank_exclusivity = { technical = "bank_exclusivity", plain = "Only the stimulus uses the bank", explanation = "Whether another input program addresses the same bank.", review = "draft" }
+mapping_support = { technical = "mapping_support", plain = "Address mapping is known", explanation = "Whether the address mapping of the run is one that DRAMdpnd reproduces.", review = "draft" }
+mitigation_work = { technical = "mitigation_work", plain = "Maintenance work per storm", explanation = "How many rows reached the threshold and how many operations were spent on them.", review = "draft" }
+ordered_input = { technical = "ordered_input", plain = "Order of the activated rows", explanation = "Whether the stimulus rows are activated in one repeating order.", review = "draft" }
+rank_offsets = { technical = "rank_offsets", plain = "Offset between ranks in recovery", explanation = "How far each rank's first recovery command lags the first rank's.", review = "draft" }
+recovery_classification = { technical = "recovery_classification", plain = "Maintenance pause of clean episodes", explanation = "The maintenance pause of episodes that overlap no refresh and no other episode's maintenance.", review = "draft" }
+refab_rank_offset = { technical = "refab_rank_offset", plain = "Offset between ranks in refresh", explanation = "How far each rank's refresh commands lag the first rank's.", review = "draft" }
+refresh_collision = { technical = "refresh_collision", plain = "Refresh inside a window after an alert", explanation = "Whether a refresh falls inside a chosen window after each alert.", review = "draft" }
+refresh_phase = { technical = "refresh_phase", plain = "Time from the last refresh to an alert", explanation = "How long before each alert the rank was last refreshed.", review = "draft" }
+stimulus_rows = { technical = "stimulus_rows", plain = "Rows in the stimulus", explanation = "The distinct rows the input program addresses in each bank.", review = "draft" }
+storms = { technical = "storms", plain = "Grouping of alerts into storms", explanation = "Alerts that follow each other closely are grouped into one storm.", review = "draft" }
+
+[axis.output]
+"recovery_latency.derived_end" = { technical = "recovery_latency, backoff_start to derived_end, channel", plain = "Maintenance pause", explanation = "From the controller's first recovery command to the end of the last maintenance operation.", review = "draft" }
+"recovery_latency.derived_end_rank0" = { technical = "recovery_latency, backoff_start to derived_end_rank0, rank 0", plain = "Maintenance pause, rank 0", explanation = "From the controller's first recovery command to the end of rank 0's last maintenance operation.", review = "draft" }
+"recovery_latency.derived_end_rank1" = { technical = "recovery_latency, backoff_start to derived_end_rank1, rank 1", plain = "Maintenance pause, rank 1", explanation = "From the controller's first recovery command to the end of rank 1's last maintenance operation.", review = "draft" }
+"recovery_latency.backoff_end" = { technical = "recovery_latency, backoff_start to backoff_end, channel", plain = "Maintenance pause up to the last issue", explanation = "From the controller's first recovery command to the issue of the last maintenance operation.", review = "draft" }
+"alert_latency.alert_to_derived_end" = { technical = "alert_latency, alert to derived_end, channel", plain = "Time from alert to end of maintenance", explanation = "From the device's alert to the end of the last maintenance operation.", review = "draft" }
+"alert_latency.alert_to_delay_end" = { technical = "alert_latency, alert to delay_end, channel", plain = "Time from alert to normal operation", explanation = "From the device's alert to the end of the delay that follows recovery.", review = "draft" }
+"recovery_classification.derived_end" = { technical = "recovery_classification, backoff_start to derived_end, channel", plain = "Maintenance pause of clean episodes", explanation = "The maintenance pause of episodes that overlap no refresh and no other episode's maintenance.", review = "draft" }
+"recovery_classification.derived_end_rank0" = { technical = "recovery_classification, backoff_start to derived_end_rank0, rank 0", plain = "Maintenance pause of clean episodes, rank 0", explanation = "The clean set is decided from rank 0's commands only.", review = "draft" }
+"recovery_classification.derived_end_rank1" = { technical = "recovery_classification, backoff_start to derived_end_rank1, rank 1", plain = "Maintenance pause of clean episodes, rank 1", explanation = "The clean set is decided from rank 1's commands only.", review = "draft" }
+"recovery_classification.backoff_end" = { technical = "recovery_classification, backoff_start to backoff_end, channel", plain = "Maintenance pause of clean episodes up to the last issue", explanation = "The interval ends at the issue of the last maintenance operation.", review = "draft" }
+"mitigation_work.per_storm" = { technical = "mitigation_work, per storm", plain = "Maintenance work per storm", explanation = "How many rows reached the threshold in each storm and how many operations were spent on them.", review = "draft" }
+"mitigation_work.stimulus" = { technical = "stimulus_rows", plain = "Rows in the stimulus", explanation = "The distinct rows the input program addresses in each bank.", review = "draft" }
+"mitigation_work.act_row_containment" = { technical = "act_row_containment", plain = "Activated rows lie in the stimulus", explanation = "Whether the rows activated in the bank are rows of the stimulus.", review = "draft" }
+"mitigation_work.ordered_input" = { technical = "ordered_input", plain = "Order of the activated rows", explanation = "Whether the stimulus rows are activated in one repeating order.", review = "draft" }
+"mitigation_work.bank_exclusivity" = { technical = "bank_exclusivity", plain = "Only the stimulus uses the bank", explanation = "Whether another input program addresses the same bank.", review = "draft" }
+"mitigation_work.mapping_support" = { technical = "mapping_support", plain = "Address mapping is known", explanation = "Whether the address mapping of the run is one that DRAMdpnd reproduces.", review = "draft" }
+abo_delay = { technical = "abo_delay", plain = "Delay after recovery", explanation = "Activations and elapsed cycles between the last maintenance operation and normal operation.", review = "draft" }
+rank_offsets = { technical = "rank_offsets", plain = "Offset between ranks in recovery", explanation = "How far each rank's first recovery command lags the first rank's.", review = "draft" }
+refab_rank_offset = { technical = "refab_rank_offset", plain = "Offset between ranks in refresh", explanation = "How far each rank's refresh commands lag the first rank's.", review = "draft" }
+refresh_collision = { technical = "refresh_collision", plain = "Refresh inside a window after an alert", explanation = "Whether a refresh falls inside a chosen window after each alert.", review = "draft" }
+refresh_phase = { technical = "refresh_phase", plain = "Time from the last refresh to an alert", explanation = "How long before each alert the rank was last refreshed.", review = "draft" }
+storms = { technical = "abo_storm", plain = "Grouping of alerts into storms", explanation = "Alerts that follow each other closely are grouped into one storm.", review = "draft" }

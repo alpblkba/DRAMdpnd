@@ -1,0 +1,5545 @@
+{
+ "view_model_version": "0.1",
+ "generated_at": "2026-01-02T00:00:00+00:00",
+ "generator": {
+  "revision": null,
+  "working_tree_differs": true
+ },
+ "sources": {
+  "capsule": {
+   "origin": "sealed_observation",
+   "name": "synthetic-fixture",
+   "capsule_id": "synthetic-capsule",
+   "format_version": "synthetic",
+   "manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+   "created_at": "2026-01-01T00:00:00+00:00",
+   "directory": "synthetic/directory"
+  },
+  "register_at_capsule_time": {
+   "origin": "sealed_observation",
+   "file": "synthetic/register.toml",
+   "version": 1,
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000008"
+  },
+  "register_current": {
+   "origin": "presentation_content",
+   "file": "synthetic/register.toml",
+   "version": 2,
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000009",
+   "differs_from_capsule_time": true,
+   "rules": [
+    {
+     "verification": "pending",
+     "count": 3
+    }
+   ]
+  },
+  "content": [
+   {
+    "origin": "presentation_content",
+    "file": "synthetic/content.toml",
+    "version": "0.0",
+    "sha256": "000000000000000000000000000000000000000000000000000000000000000a"
+   }
+  ],
+  "renderer": null
+ },
+ "check": {
+  "origin": "generation_check",
+  "status": "VALID",
+  "documentation": "complete",
+  "native_verification": [
+   {
+    "run_id": "synthetic-run-w",
+    "state": "verified"
+   },
+   {
+    "run_id": "synthetic-run-x",
+    "state": "unavailable"
+   },
+   {
+    "run_id": "synthetic-run-y",
+    "state": "unavailable"
+   },
+   {
+    "run_id": "synthetic-run-z",
+    "state": "unavailable"
+   }
+  ],
+  "limitations": [
+   "Synthetic check limitation."
+  ],
+  "checked_at": "2026-01-02T00:00:00+00:00",
+  "platform": "Synthetic platform"
+ },
+ "annotations": {
+  "origin": "author_annotation",
+  "present": true,
+  "documentation": "complete",
+  "sha256": "000000000000000000000000000000000000000000000000000000000000000b",
+  "intent": "Synthetic intent.",
+  "findings": "Synthetic findings."
+ },
+ "runs": [
+  {
+   "run_id": "synthetic-run-w",
+   "configuration": "synthetic_config_10",
+   "experiment": "synthetic_experiment",
+   "artifact": "synthetic_artifact",
+   "simulator_revision": "synthetic-revision",
+   "evidence_status": "VALID",
+   "started_at": "2026-01-01T00:00:00+00:00",
+   "directory": null,
+   "stimuli": [
+    {
+     "file": "synthetic.input",
+     "sha256": "000000000000000000000000000000000000000000000000000000000000004d"
+    }
+   ],
+   "settings": [
+    {
+     "id": "synthetic-run-w/synthetic/path/knob/value/synthetic_population/plain",
+     "key": {
+      "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+      "scope": "run",
+      "runs": [
+       "synthetic-run-w"
+      ],
+      "output_key": "synthetic/path/knob",
+      "instance_sha256": null,
+      "field": "value",
+      "population": "synthetic_population",
+      "display": "plain"
+     },
+     "kind": "setting",
+     "label": {
+      "name": "synthetic_knob",
+      "plain": "synthetic knob",
+      "technical": "synthetic/path/knob",
+      "terms": []
+     },
+     "value": 10,
+     "unit": "synthetic_step",
+     "denominator": null,
+     "display": {
+      "primary": "10",
+      "secondary": null,
+      "conversion": null,
+      "note": null
+     },
+     "scope": {
+      "population": "synthetic_population",
+      "window": "synthetic_window",
+      "resource": "synthetic resource",
+      "n": null,
+      "excluded": []
+     },
+     "status": "observed",
+     "reason": null,
+     "provenance": "sealed_capsule",
+     "evidence_class": "config_derived",
+     "parameter_class": "P1",
+     "source": {
+      "file": "configuration/synthetic-run-w.json",
+      "key": "synthetic/path/knob",
+      "run_id": "synthetic-run-w"
+     }
+    }
+   ]
+  },
+  {
+   "run_id": "synthetic-run-x",
+   "configuration": "synthetic_config_25",
+   "experiment": "synthetic_experiment",
+   "artifact": "synthetic_artifact",
+   "simulator_revision": "synthetic-revision",
+   "evidence_status": "VALID",
+   "started_at": "2026-01-01T00:00:00+00:00",
+   "directory": null,
+   "stimuli": [
+    {
+     "file": "synthetic.input",
+     "sha256": "000000000000000000000000000000000000000000000000000000000000004d"
+    }
+   ],
+   "settings": [
+    {
+     "id": "synthetic-run-x/synthetic/path/knob/value/synthetic_population/plain",
+     "key": {
+      "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+      "scope": "run",
+      "runs": [
+       "synthetic-run-x"
+      ],
+      "output_key": "synthetic/path/knob",
+      "instance_sha256": null,
+      "field": "value",
+      "population": "synthetic_population",
+      "display": "plain"
+     },
+     "kind": "setting",
+     "label": {
+      "name": "synthetic_knob",
+      "plain": "synthetic knob",
+      "technical": "synthetic/path/knob",
+      "terms": []
+     },
+     "value": 25,
+     "unit": "synthetic_step",
+     "denominator": null,
+     "display": {
+      "primary": "25",
+      "secondary": null,
+      "conversion": null,
+      "note": null
+     },
+     "scope": {
+      "population": "synthetic_population",
+      "window": "synthetic_window",
+      "resource": "synthetic resource",
+      "n": null,
+      "excluded": []
+     },
+     "status": "observed",
+     "reason": null,
+     "provenance": "sealed_capsule",
+     "evidence_class": "config_derived",
+     "parameter_class": "P1",
+     "source": {
+      "file": "configuration/synthetic-run-x.json",
+      "key": "synthetic/path/knob",
+      "run_id": "synthetic-run-x"
+     }
+    }
+   ]
+  },
+  {
+   "run_id": "synthetic-run-y",
+   "configuration": "synthetic_config_40",
+   "experiment": "synthetic_experiment",
+   "artifact": "synthetic_artifact",
+   "simulator_revision": "synthetic-revision",
+   "evidence_status": "VALID",
+   "started_at": "2026-01-01T00:00:00+00:00",
+   "directory": null,
+   "stimuli": [
+    {
+     "file": "synthetic.input",
+     "sha256": "000000000000000000000000000000000000000000000000000000000000004d"
+    }
+   ],
+   "settings": [
+    {
+     "id": "synthetic-run-y/synthetic/path/knob/value/synthetic_population/plain",
+     "key": {
+      "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+      "scope": "run",
+      "runs": [
+       "synthetic-run-y"
+      ],
+      "output_key": "synthetic/path/knob",
+      "instance_sha256": null,
+      "field": "value",
+      "population": "synthetic_population",
+      "display": "plain"
+     },
+     "kind": "setting",
+     "label": {
+      "name": "synthetic_knob",
+      "plain": "synthetic knob",
+      "technical": "synthetic/path/knob",
+      "terms": []
+     },
+     "value": 40,
+     "unit": "synthetic_step",
+     "denominator": null,
+     "display": {
+      "primary": "40",
+      "secondary": null,
+      "conversion": null,
+      "note": null
+     },
+     "scope": {
+      "population": "synthetic_population",
+      "window": "synthetic_window",
+      "resource": "synthetic resource",
+      "n": null,
+      "excluded": []
+     },
+     "status": "observed",
+     "reason": null,
+     "provenance": "sealed_capsule",
+     "evidence_class": "config_derived",
+     "parameter_class": "P1",
+     "source": {
+      "file": "configuration/synthetic-run-y.json",
+      "key": "synthetic/path/knob",
+      "run_id": "synthetic-run-y"
+     }
+    }
+   ]
+  },
+  {
+   "run_id": "synthetic-run-z",
+   "configuration": "synthetic_config_90",
+   "experiment": "synthetic_experiment",
+   "artifact": "synthetic_artifact",
+   "simulator_revision": "synthetic-revision",
+   "evidence_status": "VALID",
+   "started_at": "2026-01-01T00:00:00+00:00",
+   "directory": null,
+   "stimuli": [
+    {
+     "file": "synthetic.input",
+     "sha256": "000000000000000000000000000000000000000000000000000000000000004d"
+    }
+   ],
+   "settings": [
+    {
+     "id": "synthetic-run-z/synthetic/path/knob/value/synthetic_population/plain",
+     "key": {
+      "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+      "scope": "run",
+      "runs": [
+       "synthetic-run-z"
+      ],
+      "output_key": "synthetic/path/knob",
+      "instance_sha256": null,
+      "field": "value",
+      "population": "synthetic_population",
+      "display": "plain"
+     },
+     "kind": "setting",
+     "label": {
+      "name": "synthetic_knob",
+      "plain": "synthetic knob",
+      "technical": "synthetic/path/knob",
+      "terms": []
+     },
+     "value": 90,
+     "unit": "synthetic_step",
+     "denominator": null,
+     "display": {
+      "primary": "90",
+      "secondary": null,
+      "conversion": null,
+      "note": null
+     },
+     "scope": {
+      "population": "synthetic_population",
+      "window": "synthetic_window",
+      "resource": "synthetic resource",
+      "n": null,
+      "excluded": []
+     },
+     "status": "observed",
+     "reason": null,
+     "provenance": "sealed_capsule",
+     "evidence_class": "config_derived",
+     "parameter_class": "P1",
+     "source": {
+      "file": "configuration/synthetic-run-z.json",
+      "key": "synthetic/path/knob",
+      "run_id": "synthetic-run-z"
+     }
+    }
+   ]
+  }
+ ],
+ "comparisons": [
+  {
+   "id": "synthetic-run-w:synthetic-run-x",
+   "a": "synthetic-run-w",
+   "b": "synthetic-run-x",
+   "configuration_a": "synthetic_config_10",
+   "configuration_b": "synthetic_config_25",
+   "contract_version": "0.0",
+   "source": {
+    "file": "pairs/synthetic-run-w__synthetic-run-x.json",
+    "key": "contract",
+    "run_id": null
+   },
+   "intervention": [
+    "synthetic/path/knob"
+   ],
+   "fields": [
+    {
+     "field": "intervention",
+     "basis": "checked",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "controlled_variables",
+     "basis": "declared",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "workload_equivalence",
+     "basis": "checked",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "observation_window",
+     "basis": "unknown",
+     "assessment": "inconclusive",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "observation_equivalence",
+     "basis": "checked",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "measurement_equivalence",
+     "basis": "checked",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "termination_condition",
+     "basis": "checked",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "known_limitations",
+     "basis": "checked",
+     "assessment": "not_applicable",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    }
+   ],
+   "inputs": {
+    "equality": "identical",
+    "meaning": "SHA-256 of each input program",
+    "rows": [
+     {
+      "name": "synthetic.input",
+      "a": "000000000000000000000000000000000000000000000000000000000000004d",
+      "b": "000000000000000000000000000000000000000000000000000000000000004d"
+     }
+    ]
+   },
+   "completed_work": {
+    "equality": "identical",
+    "meaning": "synthetic completed work",
+    "rows": [
+     {
+      "name": "synthetic_core",
+      "a": 100,
+      "b": 100
+     }
+    ]
+   },
+   "accepted_requests": {
+    "equality": "not_recorded",
+    "meaning": "",
+    "rows": []
+   },
+   "validity": [
+    {
+     "measure": "synthetic_alpha",
+     "name": "synthetic_alpha",
+     "table": "measures",
+     "claim_level": "controlled",
+     "version": "0.0",
+     "window": "synthetic_window",
+     "scope": null,
+     "relation": null,
+     "depends_on": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "checked": [
+      "intervention",
+      "termination_condition"
+     ],
+     "declared": [
+      "controlled_variables"
+     ],
+     "blocking": [],
+     "other_reasons": []
+    },
+    {
+     "measure": "synthetic_beta",
+     "name": "synthetic_beta",
+     "table": "measures",
+     "claim_level": "controlled",
+     "version": "0.0",
+     "window": "synthetic_window",
+     "scope": null,
+     "relation": null,
+     "depends_on": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "checked": [
+      "intervention",
+      "termination_condition"
+     ],
+     "declared": [
+      "controlled_variables"
+     ],
+     "blocking": [],
+     "other_reasons": []
+    },
+    {
+     "measure": "synthetic_gamma",
+     "name": "synthetic_gamma[part]",
+     "table": "measures",
+     "claim_level": "controlled",
+     "version": "0.0",
+     "window": "synthetic_window",
+     "scope": null,
+     "relation": "associated",
+     "depends_on": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "checked": [
+      "intervention",
+      "termination_condition"
+     ],
+     "declared": [
+      "controlled_variables"
+     ],
+     "blocking": [],
+     "other_reasons": []
+    }
+   ],
+   "known_limitations": [
+    "Synthetic limitation of a pair."
+   ]
+  },
+  {
+   "id": "synthetic-run-x:synthetic-run-z",
+   "a": "synthetic-run-x",
+   "b": "synthetic-run-z",
+   "configuration_a": "synthetic_config_25",
+   "configuration_b": "synthetic_config_90",
+   "contract_version": "0.0",
+   "source": {
+    "file": "pairs/synthetic-run-x__synthetic-run-z.json",
+    "key": "contract",
+    "run_id": null
+   },
+   "intervention": [
+    "synthetic/path/knob"
+   ],
+   "fields": [
+    {
+     "field": "intervention",
+     "basis": "checked",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "controlled_variables",
+     "basis": "checked",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "workload_equivalence",
+     "basis": "checked",
+     "assessment": "violated",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "observation_window",
+     "basis": "unknown",
+     "assessment": "inconclusive",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "observation_equivalence",
+     "basis": "checked",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "measurement_equivalence",
+     "basis": "checked",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "termination_condition",
+     "basis": "checked",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "known_limitations",
+     "basis": "checked",
+     "assessment": "not_applicable",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    }
+   ],
+   "inputs": {
+    "equality": "identical",
+    "meaning": "SHA-256 of each input program",
+    "rows": [
+     {
+      "name": "synthetic.input",
+      "a": "000000000000000000000000000000000000000000000000000000000000004d",
+      "b": "000000000000000000000000000000000000000000000000000000000000004d"
+     }
+    ]
+   },
+   "completed_work": {
+    "equality": "different",
+    "meaning": "synthetic completed work",
+    "rows": [
+     {
+      "name": "synthetic_core",
+      "a": 101,
+      "b": 103
+     }
+    ]
+   },
+   "accepted_requests": {
+    "equality": "not_recorded",
+    "meaning": "",
+    "rows": []
+   },
+   "validity": [
+    {
+     "measure": "synthetic_alpha",
+     "name": "synthetic_alpha",
+     "table": "measures",
+     "claim_level": "exploratory",
+     "version": "0.0",
+     "window": "synthetic_window",
+     "scope": null,
+     "relation": null,
+     "depends_on": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition",
+      "workload_equivalence"
+     ],
+     "checked": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "declared": [],
+     "blocking": [
+      {
+       "field": "workload_equivalence",
+       "basis": "checked",
+       "assessment": "violated"
+      }
+     ],
+     "other_reasons": []
+    },
+    {
+     "measure": "synthetic_beta",
+     "name": "synthetic_beta",
+     "table": "measures",
+     "claim_level": "controlled",
+     "version": "0.0",
+     "window": "synthetic_window",
+     "scope": null,
+     "relation": null,
+     "depends_on": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "checked": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "declared": [],
+     "blocking": [],
+     "other_reasons": []
+    },
+    {
+     "measure": "synthetic_gamma",
+     "name": "synthetic_gamma[part]",
+     "table": "measures",
+     "claim_level": "controlled",
+     "version": "0.0",
+     "window": "synthetic_window",
+     "scope": null,
+     "relation": "associated",
+     "depends_on": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "checked": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "declared": [],
+     "blocking": [],
+     "other_reasons": []
+    }
+   ],
+   "known_limitations": [
+    "Synthetic limitation of a pair."
+   ]
+  },
+  {
+   "id": "synthetic-run-y:synthetic-run-z",
+   "a": "synthetic-run-y",
+   "b": "synthetic-run-z",
+   "configuration_a": "synthetic_config_40",
+   "configuration_b": "synthetic_config_90",
+   "contract_version": "0.0",
+   "source": {
+    "file": "pairs/synthetic-run-y__synthetic-run-z.json",
+    "key": "contract",
+    "run_id": null
+   },
+   "intervention": [
+    "synthetic/path/knob"
+   ],
+   "fields": [
+    {
+     "field": "intervention",
+     "basis": "checked",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "controlled_variables",
+     "basis": "checked",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "workload_equivalence",
+     "basis": "checked",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "observation_window",
+     "basis": "unknown",
+     "assessment": "inconclusive",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "observation_equivalence",
+     "basis": "checked",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "measurement_equivalence",
+     "basis": "checked",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "termination_condition",
+     "basis": "checked",
+     "assessment": "satisfied",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    },
+    {
+     "field": "known_limitations",
+     "basis": "checked",
+     "assessment": "not_applicable",
+     "note": "synthetic note",
+     "evidence": [
+      {
+       "label": "Synthetic evidence",
+       "values": [
+        "synthetic value"
+       ]
+      }
+     ]
+    }
+   ],
+   "inputs": {
+    "equality": "identical",
+    "meaning": "SHA-256 of each input program",
+    "rows": [
+     {
+      "name": "synthetic.input",
+      "a": "000000000000000000000000000000000000000000000000000000000000004d",
+      "b": "000000000000000000000000000000000000000000000000000000000000004d"
+     }
+    ]
+   },
+   "completed_work": {
+    "equality": "identical",
+    "meaning": "synthetic completed work",
+    "rows": [
+     {
+      "name": "synthetic_core",
+      "a": 102,
+      "b": 102
+     }
+    ]
+   },
+   "accepted_requests": {
+    "equality": "not_recorded",
+    "meaning": "",
+    "rows": []
+   },
+   "validity": [
+    {
+     "measure": "synthetic_alpha",
+     "name": "synthetic_alpha",
+     "table": "measures",
+     "claim_level": "controlled",
+     "version": "0.0",
+     "window": "synthetic_window",
+     "scope": null,
+     "relation": null,
+     "depends_on": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "checked": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "declared": [],
+     "blocking": [],
+     "other_reasons": []
+    },
+    {
+     "measure": "synthetic_beta",
+     "name": "synthetic_beta",
+     "table": "measures",
+     "claim_level": "controlled",
+     "version": "0.0",
+     "window": "synthetic_window",
+     "scope": null,
+     "relation": null,
+     "depends_on": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "checked": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "declared": [],
+     "blocking": [],
+     "other_reasons": []
+    },
+    {
+     "measure": "synthetic_gamma",
+     "name": "synthetic_gamma[part]",
+     "table": "measures",
+     "claim_level": "controlled",
+     "version": "0.0",
+     "window": "synthetic_window",
+     "scope": null,
+     "relation": "associated",
+     "depends_on": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "checked": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "declared": [],
+     "blocking": [],
+     "other_reasons": []
+    }
+   ],
+   "known_limitations": [
+    "Synthetic limitation of a pair."
+   ]
+  }
+ ],
+ "coverage": {
+  "runs": [
+   "synthetic-run-w",
+   "synthetic-run-x",
+   "synthetic-run-y",
+   "synthetic-run-z"
+  ],
+  "pairs": [
+   {
+    "a": "synthetic-run-w",
+    "b": "synthetic-run-x",
+    "comparison": "synthetic-run-w:synthetic-run-x",
+    "statement": "Comparison contract stored for synthetic_config_10 and synthetic_config_25"
+   },
+   {
+    "a": "synthetic-run-w",
+    "b": "synthetic-run-y",
+    "comparison": null,
+    "statement": "No comparison contract for synthetic_config_10 and synthetic_config_40"
+   },
+   {
+    "a": "synthetic-run-w",
+    "b": "synthetic-run-z",
+    "comparison": null,
+    "statement": "No comparison contract for synthetic_config_10 and synthetic_config_90"
+   },
+   {
+    "a": "synthetic-run-x",
+    "b": "synthetic-run-y",
+    "comparison": null,
+    "statement": "No comparison contract for synthetic_config_25 and synthetic_config_40"
+   },
+   {
+    "a": "synthetic-run-x",
+    "b": "synthetic-run-z",
+    "comparison": "synthetic-run-x:synthetic-run-z",
+    "statement": "Comparison contract stored for synthetic_config_25 and synthetic_config_90"
+   },
+   {
+    "a": "synthetic-run-y",
+    "b": "synthetic-run-z",
+    "comparison": "synthetic-run-y:synthetic-run-z",
+    "statement": "Comparison contract stored for synthetic_config_40 and synthetic_config_90"
+   }
+  ]
+ },
+ "measures": [
+  {
+   "output_key": "synthetic_alpha.first",
+   "family": "synthetic_alpha",
+   "plain": "Synthetic alpha, first",
+   "technical": "synthetic_alpha.first",
+   "explanation": "An invented output.",
+   "terms": [
+    "synthetic_term"
+   ],
+   "definition": {
+    "name": "synthetic_alpha",
+    "version": "0.0",
+    "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+    "component_sha256": "0000000000000000000000000000000000000000000000000000000000000005",
+    "text": [
+     {
+      "name": "value",
+      "text": "synthetic definition text"
+     }
+    ],
+    "note": null
+   },
+   "parameters": [],
+   "boundaries": {
+    "start": {
+     "name": "synthetic_open",
+     "boundary": "synthetic_open",
+     "relation": "observed",
+     "text": "synthetic boundary text",
+     "provisional": true
+    },
+    "end": {
+     "name": "synthetic_close",
+     "boundary": "synthetic_close",
+     "relation": "derived",
+     "text": "synthetic boundary text",
+     "provisional": false
+    }
+   },
+   "population": "synthetic_population",
+   "window": "synthetic_window",
+   "per_run": [
+    {
+     "run_id": "synthetic-run-w",
+     "configuration": "synthetic_config_10",
+     "status": "observed",
+     "reason": null,
+     "quantities": [
+      {
+       "id": "synthetic-run-w/synthetic_alpha.first/value.count/synthetic_population/plain",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-w"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.count",
+        "population": "synthetic_population",
+        "display": "plain"
+       },
+       "kind": "count",
+       "label": {
+        "name": "count",
+        "plain": "Episodes",
+        "technical": "synthetic_alpha.first, count",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 41,
+       "unit": "synthetic_item",
+       "denominator": null,
+       "display": {
+        "primary": "41",
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 41,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-w.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-w"
+       }
+      },
+      {
+       "id": "synthetic-run-w/synthetic_alpha.first/value.min/synthetic_population/cycles_ns",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-w"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.min",
+        "population": "synthetic_population",
+        "display": "cycles_ns"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "min",
+        "plain": "Shortest",
+        "technical": "synthetic_alpha.first, min",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 100,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "100 cycles",
+        "secondary": "50.0 ns",
+        "conversion": {
+         "factor_ps": 500,
+         "factor_source": "value.tCK_ps of the same output"
+        },
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 41,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-w.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-w"
+       }
+      },
+      {
+       "id": "synthetic-run-w/synthetic_alpha.first/value.median/synthetic_population/cycles_ns",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-w"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.median",
+        "population": "synthetic_population",
+        "display": "cycles_ns"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "median",
+        "plain": "Median",
+        "technical": "synthetic_alpha.first, median",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 121,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "121 cycles",
+        "secondary": "60.5 ns",
+        "conversion": {
+         "factor_ps": 500,
+         "factor_source": "value.tCK_ps of the same output"
+        },
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 41,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-w.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-w"
+       }
+      },
+      {
+       "id": "synthetic-run-w/synthetic_alpha.first/value.mean/synthetic_population/cycles_ns",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-w"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.mean",
+        "population": "synthetic_population",
+        "display": "cycles_ns"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "mean",
+        "plain": "Mean",
+        "technical": "synthetic_alpha.first, mean",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 130.25,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "130.2 cycles",
+        "secondary": "65.1 ns",
+        "conversion": {
+         "factor_ps": 500,
+         "factor_source": "value.tCK_ps of the same output"
+        },
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 41,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-w.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-w"
+       }
+      },
+      {
+       "id": "synthetic-run-w/synthetic_alpha.first/value.max/synthetic_population/cycles_ns",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-w"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.max",
+        "population": "synthetic_population",
+        "display": "cycles_ns"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "max",
+        "plain": "Longest",
+        "technical": "synthetic_alpha.first, max",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 300,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "300 cycles",
+        "secondary": "150.0 ns",
+        "conversion": {
+         "factor_ps": 500,
+         "factor_source": "value.tCK_ps of the same output"
+        },
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 41,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-w.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-w"
+       }
+      }
+     ],
+     "records": null
+    },
+    {
+     "run_id": "synthetic-run-x",
+     "configuration": "synthetic_config_25",
+     "status": "observed",
+     "reason": null,
+     "quantities": [
+      {
+       "id": "synthetic-run-x/synthetic_alpha.first/value.count/synthetic_population/plain",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-x"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.count",
+        "population": "synthetic_population",
+        "display": "plain"
+       },
+       "kind": "count",
+       "label": {
+        "name": "count",
+        "plain": "Episodes",
+        "technical": "synthetic_alpha.first, count",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 42,
+       "unit": "synthetic_item",
+       "denominator": null,
+       "display": {
+        "primary": "42",
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 42,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-x.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-x"
+       }
+      },
+      {
+       "id": "synthetic-run-x/synthetic_alpha.first/value.min/synthetic_population/cycles_ns",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-x"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.min",
+        "population": "synthetic_population",
+        "display": "cycles_ns"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "min",
+        "plain": "Shortest",
+        "technical": "synthetic_alpha.first, min",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 200,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "200 cycles",
+        "secondary": "100.0 ns",
+        "conversion": {
+         "factor_ps": 500,
+         "factor_source": "value.tCK_ps of the same output"
+        },
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 42,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-x.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-x"
+       }
+      },
+      {
+       "id": "synthetic-run-x/synthetic_alpha.first/value.median/synthetic_population/cycles_ns",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-x"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.median",
+        "population": "synthetic_population",
+        "display": "cycles_ns"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "median",
+        "plain": "Median",
+        "technical": "synthetic_alpha.first, median",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 241,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "241 cycles",
+        "secondary": "120.5 ns",
+        "conversion": {
+         "factor_ps": 500,
+         "factor_source": "value.tCK_ps of the same output"
+        },
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 42,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-x.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-x"
+       }
+      },
+      {
+       "id": "synthetic-run-x/synthetic_alpha.first/value.mean/synthetic_population/cycles_ns",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-x"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.mean",
+        "population": "synthetic_population",
+        "display": "cycles_ns"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "mean",
+        "plain": "Mean",
+        "technical": "synthetic_alpha.first, mean",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 260.5,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "260.5 cycles",
+        "secondary": "130.2 ns",
+        "conversion": {
+         "factor_ps": 500,
+         "factor_source": "value.tCK_ps of the same output"
+        },
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 42,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-x.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-x"
+       }
+      },
+      {
+       "id": "synthetic-run-x/synthetic_alpha.first/value.max/synthetic_population/cycles_ns",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-x"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.max",
+        "population": "synthetic_population",
+        "display": "cycles_ns"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "max",
+        "plain": "Longest",
+        "technical": "synthetic_alpha.first, max",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 600,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "600 cycles",
+        "secondary": "300.0 ns",
+        "conversion": {
+         "factor_ps": 500,
+         "factor_source": "value.tCK_ps of the same output"
+        },
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 42,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-x.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-x"
+       }
+      }
+     ],
+     "records": null
+    },
+    {
+     "run_id": "synthetic-run-y",
+     "configuration": "synthetic_config_40",
+     "status": "inconclusive",
+     "reason": {
+      "reason_class": "unclassified",
+      "text": "synthetic reason that no table lists",
+      "engine_recorded": true
+     },
+     "quantities": [
+      {
+       "id": "synthetic-run-y/synthetic_alpha.first/value.count/synthetic_population/plain",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-y"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.count",
+        "population": "synthetic_population",
+        "display": "plain"
+       },
+       "kind": "count",
+       "label": {
+        "name": "count",
+        "plain": "Episodes",
+        "technical": "synthetic_alpha.first, count",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": null,
+       "unit": "synthetic_item",
+       "denominator": null,
+       "display": {
+        "primary": null,
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": null,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "inconclusive",
+       "reason": {
+        "reason_class": "unclassified",
+        "text": "synthetic reason that no table lists",
+        "engine_recorded": true
+       },
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-y.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-y"
+       }
+      },
+      {
+       "id": "synthetic-run-y/synthetic_alpha.first/value.min/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-y"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.min",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "min",
+        "plain": "Shortest",
+        "technical": "synthetic_alpha.first, min",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": null,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": null,
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": null,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "inconclusive",
+       "reason": {
+        "reason_class": "unclassified",
+        "text": "synthetic reason that no table lists",
+        "engine_recorded": true
+       },
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-y.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-y"
+       }
+      },
+      {
+       "id": "synthetic-run-y/synthetic_alpha.first/value.median/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-y"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.median",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "median",
+        "plain": "Median",
+        "technical": "synthetic_alpha.first, median",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": null,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": null,
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": null,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "inconclusive",
+       "reason": {
+        "reason_class": "unclassified",
+        "text": "synthetic reason that no table lists",
+        "engine_recorded": true
+       },
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-y.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-y"
+       }
+      },
+      {
+       "id": "synthetic-run-y/synthetic_alpha.first/value.mean/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-y"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.mean",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "mean",
+        "plain": "Mean",
+        "technical": "synthetic_alpha.first, mean",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": null,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": null,
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": null,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "inconclusive",
+       "reason": {
+        "reason_class": "unclassified",
+        "text": "synthetic reason that no table lists",
+        "engine_recorded": true
+       },
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-y.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-y"
+       }
+      },
+      {
+       "id": "synthetic-run-y/synthetic_alpha.first/value.max/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-y"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.max",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "max",
+        "plain": "Longest",
+        "technical": "synthetic_alpha.first, max",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": null,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": null,
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": null,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "inconclusive",
+       "reason": {
+        "reason_class": "unclassified",
+        "text": "synthetic reason that no table lists",
+        "engine_recorded": true
+       },
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-y.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-y"
+       }
+      }
+     ],
+     "records": null
+    },
+    {
+     "run_id": "synthetic-run-z",
+     "configuration": "synthetic_config_90",
+     "status": "observed",
+     "reason": null,
+     "quantities": [
+      {
+       "id": "synthetic-run-z/synthetic_alpha.first/value.count/synthetic_population/plain",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-z"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.count",
+        "population": "synthetic_population",
+        "display": "plain"
+       },
+       "kind": "count",
+       "label": {
+        "name": "count",
+        "plain": "Episodes",
+        "technical": "synthetic_alpha.first, count",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 44,
+       "unit": "synthetic_item",
+       "denominator": null,
+       "display": {
+        "primary": "44",
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 44,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-z.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-z"
+       }
+      },
+      {
+       "id": "synthetic-run-z/synthetic_alpha.first/value.min/synthetic_population/cycles_ns",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-z"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.min",
+        "population": "synthetic_population",
+        "display": "cycles_ns"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "min",
+        "plain": "Shortest",
+        "technical": "synthetic_alpha.first, min",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 400,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "400 cycles",
+        "secondary": "200.0 ns",
+        "conversion": {
+         "factor_ps": 500,
+         "factor_source": "value.tCK_ps of the same output"
+        },
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 44,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-z.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-z"
+       }
+      },
+      {
+       "id": "synthetic-run-z/synthetic_alpha.first/value.median/synthetic_population/cycles_ns",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-z"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.median",
+        "population": "synthetic_population",
+        "display": "cycles_ns"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "median",
+        "plain": "Median",
+        "technical": "synthetic_alpha.first, median",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 481,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "481 cycles",
+        "secondary": "240.5 ns",
+        "conversion": {
+         "factor_ps": 500,
+         "factor_source": "value.tCK_ps of the same output"
+        },
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 44,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-z.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-z"
+       }
+      },
+      {
+       "id": "synthetic-run-z/synthetic_alpha.first/value.mean/synthetic_population/cycles_ns",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-z"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.mean",
+        "population": "synthetic_population",
+        "display": "cycles_ns"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "mean",
+        "plain": "Mean",
+        "technical": "synthetic_alpha.first, mean",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 521.0,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "521.0 cycles",
+        "secondary": "260.5 ns",
+        "conversion": {
+         "factor_ps": 500,
+         "factor_source": "value.tCK_ps of the same output"
+        },
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 44,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-z.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-z"
+       }
+      },
+      {
+       "id": "synthetic-run-z/synthetic_alpha.first/value.max/synthetic_population/cycles_ns",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-z"
+        ],
+        "output_key": "synthetic_alpha.first",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+        "field": "value.max",
+        "population": "synthetic_population",
+        "display": "cycles_ns"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "max",
+        "plain": "Longest",
+        "technical": "synthetic_alpha.first, max",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 1200,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "1200 cycles",
+        "secondary": "600.0 ns",
+        "conversion": {
+         "factor_ps": 500,
+         "factor_source": "value.tCK_ps of the same output"
+        },
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 44,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-z.json",
+        "key": "synthetic_alpha.first",
+        "run_id": "synthetic-run-z"
+       }
+      }
+     ],
+     "records": null
+    }
+   ],
+   "validity": [
+    {
+     "comparison": "synthetic-run-w:synthetic-run-x",
+     "claim_level": "controlled",
+     "blocking": [],
+     "checked": [
+      "intervention",
+      "termination_condition"
+     ],
+     "declared": [
+      "controlled_variables"
+     ],
+     "other_reasons": []
+    },
+    {
+     "comparison": "synthetic-run-x:synthetic-run-z",
+     "claim_level": "exploratory",
+     "blocking": [
+      {
+       "field": "workload_equivalence",
+       "basis": "checked",
+       "assessment": "violated"
+      }
+     ],
+     "checked": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "declared": [],
+     "other_reasons": []
+    },
+    {
+     "comparison": "synthetic-run-y:synthetic-run-z",
+     "claim_level": "controlled",
+     "blocking": [],
+     "checked": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "declared": [],
+     "other_reasons": []
+    }
+   ]
+  },
+  {
+   "output_key": "synthetic_alpha.second",
+   "family": "synthetic_alpha",
+   "plain": "Synthetic alpha, second",
+   "technical": "synthetic_alpha.second",
+   "explanation": "An invented output.",
+   "terms": [
+    "synthetic_term"
+   ],
+   "definition": {
+    "name": "synthetic_alpha",
+    "version": "0.0",
+    "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+    "component_sha256": null,
+    "text": null,
+    "note": "definition text unavailable for this version"
+   },
+   "parameters": [],
+   "boundaries": {
+    "start": {
+     "name": "synthetic_open",
+     "boundary": "synthetic_open",
+     "relation": "observed",
+     "text": "synthetic boundary text",
+     "provisional": true
+    },
+    "end": {
+     "name": "synthetic_close",
+     "boundary": "synthetic_close",
+     "relation": "derived",
+     "text": "synthetic boundary text",
+     "provisional": false
+    }
+   },
+   "population": "synthetic_population",
+   "window": "synthetic_window",
+   "per_run": [
+    {
+     "run_id": "synthetic-run-w",
+     "configuration": "synthetic_config_10",
+     "status": "not_observed",
+     "reason": {
+      "reason_class": "data_unavailable",
+      "text": "synthetic reason: not on this machine",
+      "engine_recorded": true
+     },
+     "quantities": [
+      {
+       "id": "synthetic-run-w/synthetic_alpha.second/value.count/synthetic_population/plain",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-w"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.count",
+        "population": "synthetic_population",
+        "display": "plain"
+       },
+       "kind": "count",
+       "label": {
+        "name": "count",
+        "plain": "Episodes",
+        "technical": "synthetic_alpha.second, count",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": null,
+       "unit": "synthetic_item",
+       "denominator": null,
+       "display": {
+        "primary": null,
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": null,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "not_observed",
+       "reason": {
+        "reason_class": "data_unavailable",
+        "text": "synthetic reason: not on this machine",
+        "engine_recorded": true
+       },
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-w.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-w"
+       }
+      },
+      {
+       "id": "synthetic-run-w/synthetic_alpha.second/value.min/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-w"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.min",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "min",
+        "plain": "Shortest",
+        "technical": "synthetic_alpha.second, min",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": null,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": null,
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": null,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "not_observed",
+       "reason": {
+        "reason_class": "data_unavailable",
+        "text": "synthetic reason: not on this machine",
+        "engine_recorded": true
+       },
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-w.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-w"
+       }
+      },
+      {
+       "id": "synthetic-run-w/synthetic_alpha.second/value.median/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-w"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.median",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "median",
+        "plain": "Median",
+        "technical": "synthetic_alpha.second, median",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": null,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": null,
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": null,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "not_observed",
+       "reason": {
+        "reason_class": "data_unavailable",
+        "text": "synthetic reason: not on this machine",
+        "engine_recorded": true
+       },
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-w.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-w"
+       }
+      },
+      {
+       "id": "synthetic-run-w/synthetic_alpha.second/value.mean/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-w"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.mean",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "mean",
+        "plain": "Mean",
+        "technical": "synthetic_alpha.second, mean",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": null,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": null,
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": null,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "not_observed",
+       "reason": {
+        "reason_class": "data_unavailable",
+        "text": "synthetic reason: not on this machine",
+        "engine_recorded": true
+       },
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-w.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-w"
+       }
+      },
+      {
+       "id": "synthetic-run-w/synthetic_alpha.second/value.max/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-w"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.max",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "max",
+        "plain": "Longest",
+        "technical": "synthetic_alpha.second, max",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": null,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": null,
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": null,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "not_observed",
+       "reason": {
+        "reason_class": "data_unavailable",
+        "text": "synthetic reason: not on this machine",
+        "engine_recorded": true
+       },
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-w.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-w"
+       }
+      }
+     ],
+     "records": null
+    },
+    {
+     "run_id": "synthetic-run-x",
+     "configuration": "synthetic_config_25",
+     "status": "observed",
+     "reason": null,
+     "quantities": [
+      {
+       "id": "synthetic-run-x/synthetic_alpha.second/value.count/synthetic_population/plain",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-x"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.count",
+        "population": "synthetic_population",
+        "display": "plain"
+       },
+       "kind": "count",
+       "label": {
+        "name": "count",
+        "plain": "Episodes",
+        "technical": "synthetic_alpha.second, count",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 42,
+       "unit": "synthetic_item",
+       "denominator": null,
+       "display": {
+        "primary": "42",
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 42,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-x.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-x"
+       }
+      },
+      {
+       "id": "synthetic-run-x/synthetic_alpha.second/value.min/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-x"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.min",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "min",
+        "plain": "Shortest",
+        "technical": "synthetic_alpha.second, min",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 200,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "200 cycles",
+        "secondary": null,
+        "conversion": null,
+        "note": "This output stores no clock period, so it is not converted to nanoseconds."
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 42,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-x.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-x"
+       }
+      },
+      {
+       "id": "synthetic-run-x/synthetic_alpha.second/value.median/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-x"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.median",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "median",
+        "plain": "Median",
+        "technical": "synthetic_alpha.second, median",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 241,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "241 cycles",
+        "secondary": null,
+        "conversion": null,
+        "note": "This output stores no clock period, so it is not converted to nanoseconds."
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 42,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-x.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-x"
+       }
+      },
+      {
+       "id": "synthetic-run-x/synthetic_alpha.second/value.mean/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-x"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.mean",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "mean",
+        "plain": "Mean",
+        "technical": "synthetic_alpha.second, mean",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 260.5,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "260.5 cycles",
+        "secondary": null,
+        "conversion": null,
+        "note": "This output stores no clock period, so it is not converted to nanoseconds."
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 42,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-x.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-x"
+       }
+      },
+      {
+       "id": "synthetic-run-x/synthetic_alpha.second/value.max/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-x"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.max",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "max",
+        "plain": "Longest",
+        "technical": "synthetic_alpha.second, max",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 600,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "600 cycles",
+        "secondary": null,
+        "conversion": null,
+        "note": "This output stores no clock period, so it is not converted to nanoseconds."
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 42,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-x.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-x"
+       }
+      }
+     ],
+     "records": null
+    },
+    {
+     "run_id": "synthetic-run-y",
+     "configuration": "synthetic_config_40",
+     "status": "observed",
+     "reason": null,
+     "quantities": [
+      {
+       "id": "synthetic-run-y/synthetic_alpha.second/value.count/synthetic_population/plain",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-y"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.count",
+        "population": "synthetic_population",
+        "display": "plain"
+       },
+       "kind": "count",
+       "label": {
+        "name": "count",
+        "plain": "Episodes",
+        "technical": "synthetic_alpha.second, count",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 43,
+       "unit": "synthetic_item",
+       "denominator": null,
+       "display": {
+        "primary": "43",
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 43,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-y.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-y"
+       }
+      },
+      {
+       "id": "synthetic-run-y/synthetic_alpha.second/value.min/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-y"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.min",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "min",
+        "plain": "Shortest",
+        "technical": "synthetic_alpha.second, min",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 300,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "300 cycles",
+        "secondary": null,
+        "conversion": null,
+        "note": "This output stores no clock period, so it is not converted to nanoseconds."
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 43,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-y.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-y"
+       }
+      },
+      {
+       "id": "synthetic-run-y/synthetic_alpha.second/value.median/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-y"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.median",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "median",
+        "plain": "Median",
+        "technical": "synthetic_alpha.second, median",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 361,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "361 cycles",
+        "secondary": null,
+        "conversion": null,
+        "note": "This output stores no clock period, so it is not converted to nanoseconds."
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 43,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-y.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-y"
+       }
+      },
+      {
+       "id": "synthetic-run-y/synthetic_alpha.second/value.mean/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-y"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.mean",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "mean",
+        "plain": "Mean",
+        "technical": "synthetic_alpha.second, mean",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 390.75,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "390.8 cycles",
+        "secondary": null,
+        "conversion": null,
+        "note": "This output stores no clock period, so it is not converted to nanoseconds."
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 43,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-y.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-y"
+       }
+      },
+      {
+       "id": "synthetic-run-y/synthetic_alpha.second/value.max/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-y"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.max",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "max",
+        "plain": "Longest",
+        "technical": "synthetic_alpha.second, max",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 900,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "900 cycles",
+        "secondary": null,
+        "conversion": null,
+        "note": "This output stores no clock period, so it is not converted to nanoseconds."
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 43,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-y.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-y"
+       }
+      }
+     ],
+     "records": null
+    },
+    {
+     "run_id": "synthetic-run-z",
+     "configuration": "synthetic_config_90",
+     "status": "observed",
+     "reason": null,
+     "quantities": [
+      {
+       "id": "synthetic-run-z/synthetic_alpha.second/value.count/synthetic_population/plain",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-z"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.count",
+        "population": "synthetic_population",
+        "display": "plain"
+       },
+       "kind": "count",
+       "label": {
+        "name": "count",
+        "plain": "Episodes",
+        "technical": "synthetic_alpha.second, count",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 44,
+       "unit": "synthetic_item",
+       "denominator": null,
+       "display": {
+        "primary": "44",
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 44,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-z.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-z"
+       }
+      },
+      {
+       "id": "synthetic-run-z/synthetic_alpha.second/value.min/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-z"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.min",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "min",
+        "plain": "Shortest",
+        "technical": "synthetic_alpha.second, min",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 400,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "400 cycles",
+        "secondary": null,
+        "conversion": null,
+        "note": "This output stores no clock period, so it is not converted to nanoseconds."
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 44,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-z.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-z"
+       }
+      },
+      {
+       "id": "synthetic-run-z/synthetic_alpha.second/value.median/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-z"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.median",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "median",
+        "plain": "Median",
+        "technical": "synthetic_alpha.second, median",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 481,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "481 cycles",
+        "secondary": null,
+        "conversion": null,
+        "note": "This output stores no clock period, so it is not converted to nanoseconds."
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 44,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-z.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-z"
+       }
+      },
+      {
+       "id": "synthetic-run-z/synthetic_alpha.second/value.mean/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-z"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.mean",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "mean",
+        "plain": "Mean",
+        "technical": "synthetic_alpha.second, mean",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 521.0,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "521.0 cycles",
+        "secondary": null,
+        "conversion": null,
+        "note": "This output stores no clock period, so it is not converted to nanoseconds."
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 44,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-z.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-z"
+       }
+      },
+      {
+       "id": "synthetic-run-z/synthetic_alpha.second/value.max/synthetic_population/cycles",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-z"
+        ],
+        "output_key": "synthetic_alpha.second",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+        "field": "value.max",
+        "population": "synthetic_population",
+        "display": "cycles"
+       },
+       "kind": "duration",
+       "label": {
+        "name": "max",
+        "plain": "Longest",
+        "technical": "synthetic_alpha.second, max",
+        "terms": [
+         "synthetic_term"
+        ]
+       },
+       "value": 1200,
+       "unit": "cycle",
+       "denominator": null,
+       "display": {
+        "primary": "1200 cycles",
+        "secondary": null,
+        "conversion": null,
+        "note": "This output stores no clock period, so it is not converted to nanoseconds."
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 44,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-z.json",
+        "key": "synthetic_alpha.second",
+        "run_id": "synthetic-run-z"
+       }
+      }
+     ],
+     "records": null
+    }
+   ],
+   "validity": [
+    {
+     "comparison": "synthetic-run-w:synthetic-run-x",
+     "claim_level": "controlled",
+     "blocking": [],
+     "checked": [
+      "intervention",
+      "termination_condition"
+     ],
+     "declared": [
+      "controlled_variables"
+     ],
+     "other_reasons": []
+    },
+    {
+     "comparison": "synthetic-run-x:synthetic-run-z",
+     "claim_level": "exploratory",
+     "blocking": [
+      {
+       "field": "workload_equivalence",
+       "basis": "checked",
+       "assessment": "violated"
+      }
+     ],
+     "checked": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "declared": [],
+     "other_reasons": []
+    },
+    {
+     "comparison": "synthetic-run-y:synthetic-run-z",
+     "claim_level": "controlled",
+     "blocking": [],
+     "checked": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "declared": [],
+     "other_reasons": []
+    }
+   ]
+  },
+  {
+   "output_key": "synthetic_beta.list",
+   "family": "synthetic_beta",
+   "plain": "Synthetic beta, list",
+   "technical": "synthetic_beta.list",
+   "explanation": "An invented output.",
+   "terms": [
+    "synthetic_term"
+   ],
+   "definition": {
+    "name": "synthetic_beta",
+    "version": "0.0",
+    "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+    "component_sha256": "0000000000000000000000000000000000000000000000000000000000000005",
+    "text": [
+     {
+      "name": "value",
+      "text": "synthetic definition text"
+     }
+    ],
+    "note": null
+   },
+   "parameters": [
+    {
+     "name": "synthetic_limit",
+     "value": null,
+     "parameter_class": "P0"
+    }
+   ],
+   "boundaries": null,
+   "population": "synthetic_population",
+   "window": "synthetic_window",
+   "per_run": [
+    {
+     "run_id": "synthetic-run-w",
+     "configuration": "synthetic_config_10",
+     "status": "observed",
+     "reason": null,
+     "quantities": [
+      {
+       "id": "synthetic-run-w/synthetic_beta.list/ratio/synthetic_population/plain",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-w"
+        ],
+        "output_key": "synthetic_beta.list",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+        "field": "ratio",
+        "population": "synthetic_population",
+        "display": "plain"
+       },
+       "kind": "ratio",
+       "label": {
+        "name": "synthetic_ratio",
+        "plain": "Share of left items",
+        "technical": "synthetic_beta, ratio",
+        "terms": []
+       },
+       "value": 0.25,
+       "unit": "synthetic_share",
+       "denominator": 120,
+       "display": {
+        "primary": "0.2",
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 30,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-w.json",
+        "key": "synthetic_beta.list",
+        "run_id": "synthetic-run-w"
+       }
+      }
+     ],
+     "records": {
+      "field": "value",
+      "source": {
+       "file": "outputs/synthetic-run-w.json",
+       "key": "synthetic_beta.list",
+       "run_id": "synthetic-run-w"
+      },
+      "columns": [
+       {
+        "name": "synthetic_left",
+        "unit": "synthetic_item"
+       },
+       {
+        "name": "synthetic_right",
+        "unit": "synthetic_item"
+       }
+      ],
+      "rows": [
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        4,
+        5
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        7,
+        8
+       ],
+       [
+        8,
+        9
+       ],
+       [
+        9,
+        10
+       ],
+       [
+        10,
+        11
+       ],
+       [
+        11,
+        12
+       ],
+       [
+        12,
+        13
+       ],
+       [
+        13,
+        14
+       ],
+       [
+        14,
+        15
+       ],
+       [
+        15,
+        16
+       ],
+       [
+        16,
+        17
+       ],
+       [
+        17,
+        18
+       ],
+       [
+        18,
+        19
+       ],
+       [
+        19,
+        20
+       ],
+       [
+        20,
+        21
+       ],
+       [
+        21,
+        22
+       ],
+       [
+        22,
+        23
+       ],
+       [
+        23,
+        24
+       ],
+       [
+        24,
+        25
+       ],
+       [
+        25,
+        26
+       ],
+       [
+        26,
+        27
+       ],
+       [
+        27,
+        28
+       ],
+       [
+        28,
+        29
+       ],
+       [
+        29,
+        30
+       ],
+       [
+        30,
+        31
+       ]
+      ]
+     }
+    },
+    {
+     "run_id": "synthetic-run-x",
+     "configuration": "synthetic_config_25",
+     "status": "observed",
+     "reason": null,
+     "quantities": [
+      {
+       "id": "synthetic-run-x/synthetic_beta.list/ratio/synthetic_population/plain",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-x"
+        ],
+        "output_key": "synthetic_beta.list",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+        "field": "ratio",
+        "population": "synthetic_population",
+        "display": "plain"
+       },
+       "kind": "ratio",
+       "label": {
+        "name": "synthetic_ratio",
+        "plain": "Share of left items",
+        "technical": "synthetic_beta, ratio",
+        "terms": []
+       },
+       "value": 0.5,
+       "unit": "synthetic_share",
+       "denominator": 120,
+       "display": {
+        "primary": "0.5",
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 30,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-x.json",
+        "key": "synthetic_beta.list",
+        "run_id": "synthetic-run-x"
+       }
+      }
+     ],
+     "records": {
+      "field": "value",
+      "source": {
+       "file": "outputs/synthetic-run-x.json",
+       "key": "synthetic_beta.list",
+       "run_id": "synthetic-run-x"
+      },
+      "columns": [
+       {
+        "name": "synthetic_left",
+        "unit": "synthetic_item"
+       },
+       {
+        "name": "synthetic_right",
+        "unit": "synthetic_item"
+       }
+      ],
+      "rows": [
+       [
+        2,
+        3
+       ],
+       [
+        4,
+        4
+       ],
+       [
+        6,
+        5
+       ],
+       [
+        8,
+        6
+       ],
+       [
+        10,
+        7
+       ],
+       [
+        12,
+        8
+       ],
+       [
+        14,
+        9
+       ],
+       [
+        16,
+        10
+       ],
+       [
+        18,
+        11
+       ],
+       [
+        20,
+        12
+       ],
+       [
+        22,
+        13
+       ],
+       [
+        24,
+        14
+       ],
+       [
+        26,
+        15
+       ],
+       [
+        28,
+        16
+       ],
+       [
+        30,
+        17
+       ],
+       [
+        32,
+        18
+       ],
+       [
+        34,
+        19
+       ],
+       [
+        36,
+        20
+       ],
+       [
+        38,
+        21
+       ],
+       [
+        40,
+        22
+       ],
+       [
+        42,
+        23
+       ],
+       [
+        44,
+        24
+       ],
+       [
+        46,
+        25
+       ],
+       [
+        48,
+        26
+       ],
+       [
+        50,
+        27
+       ],
+       [
+        52,
+        28
+       ],
+       [
+        54,
+        29
+       ],
+       [
+        56,
+        30
+       ],
+       [
+        58,
+        31
+       ],
+       [
+        60,
+        32
+       ]
+      ]
+     }
+    },
+    {
+     "run_id": "synthetic-run-y",
+     "configuration": "synthetic_config_40",
+     "status": "observed",
+     "reason": null,
+     "quantities": [
+      {
+       "id": "synthetic-run-y/synthetic_beta.list/ratio/synthetic_population/plain",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-y"
+        ],
+        "output_key": "synthetic_beta.list",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+        "field": "ratio",
+        "population": "synthetic_population",
+        "display": "plain"
+       },
+       "kind": "ratio",
+       "label": {
+        "name": "synthetic_ratio",
+        "plain": "Share of left items",
+        "technical": "synthetic_beta, ratio",
+        "terms": []
+       },
+       "value": 0.75,
+       "unit": "synthetic_share",
+       "denominator": 120,
+       "display": {
+        "primary": "0.8",
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": 30,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "observed",
+       "reason": null,
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-y.json",
+        "key": "synthetic_beta.list",
+        "run_id": "synthetic-run-y"
+       }
+      }
+     ],
+     "records": {
+      "field": "value",
+      "source": {
+       "file": "outputs/synthetic-run-y.json",
+       "key": "synthetic_beta.list",
+       "run_id": "synthetic-run-y"
+      },
+      "columns": [
+       {
+        "name": "synthetic_left",
+        "unit": "synthetic_item"
+       },
+       {
+        "name": "synthetic_right",
+        "unit": "synthetic_item"
+       }
+      ],
+      "rows": [
+       [
+        3,
+        4
+       ],
+       [
+        6,
+        5
+       ],
+       [
+        9,
+        6
+       ],
+       [
+        12,
+        7
+       ],
+       [
+        15,
+        8
+       ],
+       [
+        18,
+        9
+       ],
+       [
+        21,
+        10
+       ],
+       [
+        24,
+        11
+       ],
+       [
+        27,
+        12
+       ],
+       [
+        30,
+        13
+       ],
+       [
+        33,
+        14
+       ],
+       [
+        36,
+        15
+       ],
+       [
+        39,
+        16
+       ],
+       [
+        42,
+        17
+       ],
+       [
+        45,
+        18
+       ],
+       [
+        48,
+        19
+       ],
+       [
+        51,
+        20
+       ],
+       [
+        54,
+        21
+       ],
+       [
+        57,
+        22
+       ],
+       [
+        60,
+        23
+       ],
+       [
+        63,
+        24
+       ],
+       [
+        66,
+        25
+       ],
+       [
+        69,
+        26
+       ],
+       [
+        72,
+        27
+       ],
+       [
+        75,
+        28
+       ],
+       [
+        78,
+        29
+       ],
+       [
+        81,
+        30
+       ],
+       [
+        84,
+        31
+       ],
+       [
+        87,
+        32
+       ],
+       [
+        90,
+        33
+       ]
+      ]
+     }
+    },
+    {
+     "run_id": "synthetic-run-z",
+     "configuration": "synthetic_config_90",
+     "status": "not_modeled",
+     "reason": {
+      "reason_class": "evidence_insufficient",
+      "text": "The engine recorded no reason for this status.",
+      "engine_recorded": false
+     },
+     "quantities": [
+      {
+       "id": "synthetic-run-z/synthetic_beta.list/ratio/synthetic_population/plain",
+       "key": {
+        "capsule_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000abc",
+        "scope": "run",
+        "runs": [
+         "synthetic-run-z"
+        ],
+        "output_key": "synthetic_beta.list",
+        "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+        "field": "ratio",
+        "population": "synthetic_population",
+        "display": "plain"
+       },
+       "kind": "ratio",
+       "label": {
+        "name": "synthetic_ratio",
+        "plain": "Share of left items",
+        "technical": "synthetic_beta, ratio",
+        "terms": []
+       },
+       "value": null,
+       "unit": "synthetic_share",
+       "denominator": 120,
+       "display": {
+        "primary": null,
+        "secondary": null,
+        "conversion": null,
+        "note": null
+       },
+       "scope": {
+        "population": "synthetic_population",
+        "window": "synthetic_window",
+        "resource": "synthetic resource",
+        "n": null,
+        "excluded": [
+         {
+          "exclusion": "synthetic_skip",
+          "count": 3
+         }
+        ]
+       },
+       "status": "not_modeled",
+       "reason": {
+        "reason_class": "evidence_insufficient",
+        "text": "The engine recorded no reason for this status.",
+        "engine_recorded": false
+       },
+       "provenance": "sealed_capsule",
+       "evidence_class": "simulation",
+       "parameter_class": null,
+       "source": {
+        "file": "outputs/synthetic-run-z.json",
+        "key": "synthetic_beta.list",
+        "run_id": "synthetic-run-z"
+       }
+      }
+     ],
+     "records": null
+    }
+   ],
+   "validity": [
+    {
+     "comparison": "synthetic-run-w:synthetic-run-x",
+     "claim_level": "controlled",
+     "blocking": [],
+     "checked": [
+      "intervention",
+      "termination_condition"
+     ],
+     "declared": [
+      "controlled_variables"
+     ],
+     "other_reasons": []
+    },
+    {
+     "comparison": "synthetic-run-x:synthetic-run-z",
+     "claim_level": "controlled",
+     "blocking": [],
+     "checked": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "declared": [],
+     "other_reasons": []
+    },
+    {
+     "comparison": "synthetic-run-y:synthetic-run-z",
+     "claim_level": "controlled",
+     "blocking": [],
+     "checked": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ],
+     "declared": [],
+     "other_reasons": []
+    }
+   ]
+  }
+ ],
+ "charts": [
+  {
+   "id": "summary/synthetic_alpha.first",
+   "measure": "synthetic_alpha.first",
+   "title": "Synthetic alpha, first, stored summary per configuration",
+   "setting_label": "synthetic knob",
+   "unit": "cycle",
+   "series": [
+    {
+     "run_id": "synthetic-run-w",
+     "configuration": "synthetic_config_10",
+     "setting": "synthetic-run-w/synthetic/path/knob/value/synthetic_population/plain",
+     "statistics": [
+      {
+       "statistic": "min",
+       "quantity": "synthetic-run-w/synthetic_alpha.first/value.min/synthetic_population/cycles_ns"
+      },
+      {
+       "statistic": "median",
+       "quantity": "synthetic-run-w/synthetic_alpha.first/value.median/synthetic_population/cycles_ns"
+      },
+      {
+       "statistic": "mean",
+       "quantity": "synthetic-run-w/synthetic_alpha.first/value.mean/synthetic_population/cycles_ns"
+      },
+      {
+       "statistic": "max",
+       "quantity": "synthetic-run-w/synthetic_alpha.first/value.max/synthetic_population/cycles_ns"
+      },
+      {
+       "statistic": "count",
+       "quantity": "synthetic-run-w/synthetic_alpha.first/value.count/synthetic_population/plain"
+      }
+     ]
+    },
+    {
+     "run_id": "synthetic-run-x",
+     "configuration": "synthetic_config_25",
+     "setting": "synthetic-run-x/synthetic/path/knob/value/synthetic_population/plain",
+     "statistics": [
+      {
+       "statistic": "min",
+       "quantity": "synthetic-run-x/synthetic_alpha.first/value.min/synthetic_population/cycles_ns"
+      },
+      {
+       "statistic": "median",
+       "quantity": "synthetic-run-x/synthetic_alpha.first/value.median/synthetic_population/cycles_ns"
+      },
+      {
+       "statistic": "mean",
+       "quantity": "synthetic-run-x/synthetic_alpha.first/value.mean/synthetic_population/cycles_ns"
+      },
+      {
+       "statistic": "max",
+       "quantity": "synthetic-run-x/synthetic_alpha.first/value.max/synthetic_population/cycles_ns"
+      },
+      {
+       "statistic": "count",
+       "quantity": "synthetic-run-x/synthetic_alpha.first/value.count/synthetic_population/plain"
+      }
+     ]
+    },
+    {
+     "run_id": "synthetic-run-y",
+     "configuration": "synthetic_config_40",
+     "setting": "synthetic-run-y/synthetic/path/knob/value/synthetic_population/plain",
+     "statistics": [
+      {
+       "statistic": "min",
+       "quantity": "synthetic-run-y/synthetic_alpha.first/value.min/synthetic_population/cycles"
+      },
+      {
+       "statistic": "median",
+       "quantity": "synthetic-run-y/synthetic_alpha.first/value.median/synthetic_population/cycles"
+      },
+      {
+       "statistic": "mean",
+       "quantity": "synthetic-run-y/synthetic_alpha.first/value.mean/synthetic_population/cycles"
+      },
+      {
+       "statistic": "max",
+       "quantity": "synthetic-run-y/synthetic_alpha.first/value.max/synthetic_population/cycles"
+      },
+      {
+       "statistic": "count",
+       "quantity": "synthetic-run-y/synthetic_alpha.first/value.count/synthetic_population/plain"
+      }
+     ]
+    },
+    {
+     "run_id": "synthetic-run-z",
+     "configuration": "synthetic_config_90",
+     "setting": "synthetic-run-z/synthetic/path/knob/value/synthetic_population/plain",
+     "statistics": [
+      {
+       "statistic": "min",
+       "quantity": "synthetic-run-z/synthetic_alpha.first/value.min/synthetic_population/cycles_ns"
+      },
+      {
+       "statistic": "median",
+       "quantity": "synthetic-run-z/synthetic_alpha.first/value.median/synthetic_population/cycles_ns"
+      },
+      {
+       "statistic": "mean",
+       "quantity": "synthetic-run-z/synthetic_alpha.first/value.mean/synthetic_population/cycles_ns"
+      },
+      {
+       "statistic": "max",
+       "quantity": "synthetic-run-z/synthetic_alpha.first/value.max/synthetic_population/cycles_ns"
+      },
+      {
+       "statistic": "count",
+       "quantity": "synthetic-run-z/synthetic_alpha.first/value.count/synthetic_population/plain"
+      }
+     ]
+    }
+   ],
+   "claim_level": "exploratory",
+   "comparisons": [
+    "synthetic-run-w:synthetic-run-x",
+    "synthetic-run-x:synthetic-run-z",
+    "synthetic-run-y:synthetic-run-z"
+   ],
+   "caption": [
+    "Each panel shows the stored shortest, median, mean and longest value of one run; the values between them are not stored.",
+    "One run per configuration, so no spread between runs is shown.",
+    "No comparison contract for synthetic_config_10 and synthetic_config_40",
+    "No comparison contract for synthetic_config_10 and synthetic_config_90",
+    "No comparison contract for synthetic_config_25 and synthetic_config_40"
+   ]
+  }
+ ],
+ "outputs": [
+  {
+   "run_id": "synthetic-run-w",
+   "output_key": "synthetic_alpha.first",
+   "definition": "synthetic_alpha",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+   "status": "observed",
+   "reason": null,
+   "detail": true,
+   "source": {
+    "file": "outputs/synthetic-run-w.json",
+    "key": "synthetic_alpha.first",
+    "run_id": "synthetic-run-w"
+   }
+  },
+  {
+   "run_id": "synthetic-run-x",
+   "output_key": "synthetic_alpha.first",
+   "definition": "synthetic_alpha",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+   "status": "observed",
+   "reason": null,
+   "detail": true,
+   "source": {
+    "file": "outputs/synthetic-run-x.json",
+    "key": "synthetic_alpha.first",
+    "run_id": "synthetic-run-x"
+   }
+  },
+  {
+   "run_id": "synthetic-run-y",
+   "output_key": "synthetic_alpha.first",
+   "definition": "synthetic_alpha",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+   "status": "inconclusive",
+   "reason": {
+    "reason_class": "unclassified",
+    "text": "synthetic reason that no table lists",
+    "engine_recorded": true
+   },
+   "detail": true,
+   "source": {
+    "file": "outputs/synthetic-run-y.json",
+    "key": "synthetic_alpha.first",
+    "run_id": "synthetic-run-y"
+   }
+  },
+  {
+   "run_id": "synthetic-run-z",
+   "output_key": "synthetic_alpha.first",
+   "definition": "synthetic_alpha",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+   "status": "observed",
+   "reason": null,
+   "detail": true,
+   "source": {
+    "file": "outputs/synthetic-run-z.json",
+    "key": "synthetic_alpha.first",
+    "run_id": "synthetic-run-z"
+   }
+  },
+  {
+   "run_id": "synthetic-run-w",
+   "output_key": "synthetic_alpha.second",
+   "definition": "synthetic_alpha",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+   "status": "not_observed",
+   "reason": {
+    "reason_class": "data_unavailable",
+    "text": "synthetic reason: not on this machine",
+    "engine_recorded": true
+   },
+   "detail": true,
+   "source": {
+    "file": "outputs/synthetic-run-w.json",
+    "key": "synthetic_alpha.second",
+    "run_id": "synthetic-run-w"
+   }
+  },
+  {
+   "run_id": "synthetic-run-x",
+   "output_key": "synthetic_alpha.second",
+   "definition": "synthetic_alpha",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+   "status": "observed",
+   "reason": null,
+   "detail": true,
+   "source": {
+    "file": "outputs/synthetic-run-x.json",
+    "key": "synthetic_alpha.second",
+    "run_id": "synthetic-run-x"
+   }
+  },
+  {
+   "run_id": "synthetic-run-y",
+   "output_key": "synthetic_alpha.second",
+   "definition": "synthetic_alpha",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+   "status": "observed",
+   "reason": null,
+   "detail": true,
+   "source": {
+    "file": "outputs/synthetic-run-y.json",
+    "key": "synthetic_alpha.second",
+    "run_id": "synthetic-run-y"
+   }
+  },
+  {
+   "run_id": "synthetic-run-z",
+   "output_key": "synthetic_alpha.second",
+   "definition": "synthetic_alpha",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+   "status": "observed",
+   "reason": null,
+   "detail": true,
+   "source": {
+    "file": "outputs/synthetic-run-z.json",
+    "key": "synthetic_alpha.second",
+    "run_id": "synthetic-run-z"
+   }
+  },
+  {
+   "run_id": "synthetic-run-w",
+   "output_key": "synthetic_beta.list",
+   "definition": "synthetic_beta",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+   "status": "observed",
+   "reason": null,
+   "detail": true,
+   "source": {
+    "file": "outputs/synthetic-run-w.json",
+    "key": "synthetic_beta.list",
+    "run_id": "synthetic-run-w"
+   }
+  },
+  {
+   "run_id": "synthetic-run-x",
+   "output_key": "synthetic_beta.list",
+   "definition": "synthetic_beta",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+   "status": "observed",
+   "reason": null,
+   "detail": true,
+   "source": {
+    "file": "outputs/synthetic-run-x.json",
+    "key": "synthetic_beta.list",
+    "run_id": "synthetic-run-x"
+   }
+  },
+  {
+   "run_id": "synthetic-run-y",
+   "output_key": "synthetic_beta.list",
+   "definition": "synthetic_beta",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+   "status": "observed",
+   "reason": null,
+   "detail": true,
+   "source": {
+    "file": "outputs/synthetic-run-y.json",
+    "key": "synthetic_beta.list",
+    "run_id": "synthetic-run-y"
+   }
+  },
+  {
+   "run_id": "synthetic-run-z",
+   "output_key": "synthetic_beta.list",
+   "definition": "synthetic_beta",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+   "status": "not_modeled",
+   "reason": {
+    "reason_class": "evidence_insufficient",
+    "text": "The engine recorded no reason for this status.",
+    "engine_recorded": false
+   },
+   "detail": true,
+   "source": {
+    "file": "outputs/synthetic-run-z.json",
+    "key": "synthetic_beta.list",
+    "run_id": "synthetic-run-z"
+   }
+  },
+  {
+   "run_id": "synthetic-run-w",
+   "output_key": "synthetic_gamma",
+   "definition": "synthetic_gamma",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000004",
+   "status": "not_modeled",
+   "reason": {
+    "reason_class": "capability_absent",
+    "text": "synthetic reason: event not exposed",
+    "engine_recorded": true
+   },
+   "detail": false,
+   "source": {
+    "file": "outputs/synthetic-run-w.json",
+    "key": "synthetic_gamma",
+    "run_id": "synthetic-run-w"
+   }
+  },
+  {
+   "run_id": "synthetic-run-x",
+   "output_key": "synthetic_gamma",
+   "definition": "synthetic_gamma",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000004",
+   "status": "not_modeled",
+   "reason": {
+    "reason_class": "capability_absent",
+    "text": "synthetic reason: event not exposed",
+    "engine_recorded": true
+   },
+   "detail": false,
+   "source": {
+    "file": "outputs/synthetic-run-x.json",
+    "key": "synthetic_gamma",
+    "run_id": "synthetic-run-x"
+   }
+  },
+  {
+   "run_id": "synthetic-run-y",
+   "output_key": "synthetic_gamma",
+   "definition": "synthetic_gamma",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000004",
+   "status": "not_modeled",
+   "reason": {
+    "reason_class": "capability_absent",
+    "text": "synthetic reason: event not exposed",
+    "engine_recorded": true
+   },
+   "detail": false,
+   "source": {
+    "file": "outputs/synthetic-run-y.json",
+    "key": "synthetic_gamma",
+    "run_id": "synthetic-run-y"
+   }
+  },
+  {
+   "run_id": "synthetic-run-z",
+   "output_key": "synthetic_gamma",
+   "definition": "synthetic_gamma",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000004",
+   "status": "not_modeled",
+   "reason": {
+    "reason_class": "capability_absent",
+    "text": "synthetic reason: event not exposed",
+    "engine_recorded": true
+   },
+   "detail": false,
+   "source": {
+    "file": "outputs/synthetic-run-z.json",
+    "key": "synthetic_gamma",
+    "run_id": "synthetic-run-z"
+   }
+  }
+ ],
+ "statements": [
+  {
+   "kind": "limitation",
+   "text": "Synthetic limitation of synthetic-run-w.",
+   "scope": "run",
+   "runs": [
+    "synthetic-run-w"
+   ],
+   "source": {
+    "file": "limitations.json",
+    "key": "synthetic-run-w.0",
+    "run_id": null
+   }
+  },
+  {
+   "kind": "limitation",
+   "text": "Synthetic limitation of synthetic-run-x.",
+   "scope": "run",
+   "runs": [
+    "synthetic-run-x"
+   ],
+   "source": {
+    "file": "limitations.json",
+    "key": "synthetic-run-x.0",
+    "run_id": null
+   }
+  },
+  {
+   "kind": "limitation",
+   "text": "Synthetic limitation of synthetic-run-y.",
+   "scope": "run",
+   "runs": [
+    "synthetic-run-y"
+   ],
+   "source": {
+    "file": "limitations.json",
+    "key": "synthetic-run-y.0",
+    "run_id": null
+   }
+  },
+  {
+   "kind": "limitation",
+   "text": "Synthetic limitation of synthetic-run-z.",
+   "scope": "run",
+   "runs": [
+    "synthetic-run-z"
+   ],
+   "source": {
+    "file": "limitations.json",
+    "key": "synthetic-run-z.0",
+    "run_id": null
+   }
+  }
+ ],
+ "expectations": {
+  "message": "No expectation evaluations exist for this capsule yet",
+  "command": "dramdpnd atlas check RECORD --capsule synthetic-fixture/synthetic-capsule"
+ },
+ "handoff": {
+  "commands": [
+   {
+    "command": "dramdpnd capsule check synthetic-fixture/synthetic-capsule",
+    "purpose": "Synthetic purpose",
+    "run_id": null
+   },
+   {
+    "command": "dramdpnd inspect synthetic-run-w",
+    "purpose": "Synthetic purpose",
+    "run_id": "synthetic-run-w"
+   },
+   {
+    "command": "dramdpnd inspect synthetic-run-x",
+    "purpose": "Synthetic purpose",
+    "run_id": "synthetic-run-x"
+   },
+   {
+    "command": "dramdpnd inspect synthetic-run-y",
+    "purpose": "Synthetic purpose",
+    "run_id": "synthetic-run-y"
+   },
+   {
+    "command": "dramdpnd inspect synthetic-run-z",
+    "purpose": "Synthetic purpose",
+    "run_id": "synthetic-run-z"
+   }
+  ],
+  "legacy_page": null
+ },
+ "vocabulary": {
+  "capsule_status": {
+   "VALID": {
+    "technical": "VALID",
+    "plain": "Sealed evidence intact",
+    "explanation": "Every sealed file matched the manifest when the check ran.",
+    "review": "draft"
+   },
+   "INVALID": {
+    "technical": "INVALID",
+    "plain": "Sealed evidence failed its integrity check",
+    "explanation": "At least one sealed file or run identity did not match, so the capsule is not used.",
+    "review": "draft"
+   }
+  },
+  "evidence_status": {
+   "VALID": {
+    "technical": "VALID",
+    "plain": "Run record intact",
+    "explanation": "The recorded simulator output matched its hashes; this says nothing about the accuracy of the simulator.",
+    "review": "draft"
+   },
+   "UNVERIFIED": {
+    "technical": "UNVERIFIED",
+    "plain": "Older record, not verified",
+    "explanation": "The run was recorded before output hashes existed.",
+    "review": "draft"
+   },
+   "INVALID": {
+    "technical": "INVALID",
+    "plain": "Run record failed its integrity check",
+    "explanation": "The recorded files do not match their hashes, so the run is not used for a measurement.",
+    "review": "draft"
+   },
+   "INCOMPLETE": {
+    "technical": "INCOMPLETE",
+    "plain": "Run did not finish recording",
+    "explanation": "The execution stopped before its evidence was finalized.",
+    "review": "draft"
+   },
+   "UNSUPPORTED": {
+    "technical": "UNSUPPORTED",
+    "plain": "Unknown source revision",
+    "explanation": "The simulator revision is not one whose trace format was validated.",
+    "review": "draft"
+   }
+  },
+  "native_verification": {
+   "verified": {
+    "technical": "verified",
+    "plain": "Checked against the original simulator output",
+    "explanation": "The original output was on the machine that made this record and gave the sealed identity.",
+    "review": "draft"
+   },
+   "unavailable": {
+    "technical": "unavailable",
+    "plain": "Original simulator output not on that machine",
+    "explanation": "The stored outputs were checked against the seal only.",
+    "review": "draft"
+   },
+   "failed": {
+    "technical": "failed",
+    "plain": "Original output differs from the sealed record",
+    "explanation": "The original output no longer gives the sealed identity, so the capsule is not used.",
+    "review": "draft"
+   }
+  },
+  "documentation": {
+   "complete": {
+    "technical": "complete",
+    "plain": "Author's notes: written",
+    "explanation": "The author's notes are written outside the seal and do not change the evidence.",
+    "review": "draft"
+   },
+   "incomplete": {
+    "technical": "incomplete",
+    "plain": "Author's notes: not yet written",
+    "explanation": "The intent or the findings are missing; the evidence is unaffected.",
+    "review": "draft"
+   },
+   "malformed": {
+    "technical": "malformed",
+    "plain": "Author's notes: unreadable",
+    "explanation": "The notes file could not be read; the evidence is unaffected.",
+    "review": "draft"
+   }
+  },
+  "basis": {
+   "checked": {
+    "technical": "checked",
+    "plain": "Checked by DRAMdpnd",
+    "explanation": "The condition was compared in the recorded evidence of both runs.",
+    "review": "draft"
+   },
+   "declared": {
+    "technical": "declared",
+    "plain": "Stated by the author, not checked",
+    "explanation": "The condition rests on a statement by the author.",
+    "review": "draft"
+   },
+   "unknown": {
+    "technical": "unknown",
+    "plain": "Not established",
+    "explanation": "Neither the recorded evidence nor a statement by the author settles the condition.",
+    "review": "draft"
+   }
+  },
+  "assessment": {
+   "satisfied": {
+    "technical": "satisfied",
+    "plain": "Holds",
+    "explanation": "The condition holds between the two runs.",
+    "review": "draft"
+   },
+   "violated": {
+    "technical": "violated",
+    "plain": "Does not hold",
+    "explanation": "The two runs differ in this condition.",
+    "review": "draft"
+   },
+   "inconclusive": {
+    "technical": "inconclusive",
+    "plain": "Could not be decided",
+    "explanation": "The available evidence does not decide whether the condition holds.",
+    "review": "draft"
+   },
+   "not_applicable": {
+    "technical": "not_applicable",
+    "plain": "Does not apply",
+    "explanation": "The condition carries information and is not something that can hold or not hold.",
+    "review": "draft"
+   }
+  },
+  "status": {
+   "observed": {
+    "technical": "observed",
+    "plain": "Observed",
+    "explanation": "The value was computed from recorded events.",
+    "review": "draft"
+   },
+   "not_observed": {
+    "technical": "not_observed",
+    "plain": "Did not occur in this window",
+    "explanation": "The window was watched and the event did not occur; this is not zero risk.",
+    "review": "draft"
+   },
+   "inconclusive": {
+    "technical": "inconclusive",
+    "plain": "Could not be determined",
+    "explanation": "The evidence exists but does not decide a value.",
+    "review": "draft"
+   },
+   "not_modeled": {
+    "technical": "not_modeled",
+    "plain": "Not computed",
+    "explanation": "The value was not computed; the reason class says what was missing.",
+    "review": "draft"
+   }
+  },
+  "reason_class": {
+   "capability_absent": {
+    "technical": "capability_absent",
+    "plain": "This simulator does not expose the event",
+    "explanation": "Neither the simulator nor its reader records what the measure needs.",
+    "review": "draft"
+   },
+   "parameter_missing": {
+    "technical": "parameter_missing",
+    "plain": "Needs an analysis parameter",
+    "explanation": "An analysis parameter was not supplied; no new simulation is needed, but the original simulator output must be available.",
+    "review": "draft"
+   },
+   "evidence_insufficient": {
+    "technical": "evidence_insufficient",
+    "plain": "The evidence does not decide it",
+    "explanation": "The recorded events exist but do not settle the value.",
+    "review": "draft"
+   },
+   "data_unavailable": {
+    "technical": "data_unavailable",
+    "plain": "Evidence not on that machine",
+    "explanation": "The evidence exists elsewhere and was not available when this page was made.",
+    "review": "draft"
+   },
+   "not_applicable": {
+    "technical": "not_applicable",
+    "plain": "Does not apply here",
+    "explanation": "The question has no meaning in this scope.",
+    "review": "draft"
+   },
+   "unclassified": {
+    "technical": "unclassified",
+    "plain": "Reason not classified",
+    "explanation": "The recorded reason is shown word for word because no class is assigned to it.",
+    "review": "draft"
+   }
+  },
+  "provenance": {
+   "sealed_capsule": {
+    "technical": "sealed_capsule",
+    "plain": "From the sealed capsule",
+    "explanation": "The value equals the capsule output it cites.",
+    "review": "draft"
+   },
+   "reconstructed_native": {
+    "technical": "reconstructed_native",
+    "plain": "Recomputed, not sealed",
+    "explanation": "The value was recomputed from the original simulator output when the page was made.",
+    "review": "draft"
+   },
+   "schematic": {
+    "technical": "schematic",
+    "plain": "Schematic",
+    "explanation": "A teaching drawing that carries no measured number.",
+    "review": "draft"
+   }
+  },
+  "evidence_class": {
+   "simulation": {
+    "technical": "simulation",
+    "plain": "Simulated",
+    "explanation": "The number comes from a simulator run.",
+    "review": "draft"
+   },
+   "fault_injection": {
+    "technical": "fault_injection",
+    "plain": "From fault injection",
+    "explanation": "The number comes from a run with a deliberately injected fault.",
+    "review": "draft"
+   },
+   "analytic": {
+    "technical": "analytic",
+    "plain": "From an analytic model",
+    "explanation": "The number comes from a calculation without a run.",
+    "review": "draft"
+   },
+   "cited_reference": {
+    "technical": "cited_reference",
+    "plain": "From a cited source",
+    "explanation": "The number is quoted from a publication.",
+    "review": "draft"
+   },
+   "config_derived": {
+    "technical": "config_derived",
+    "plain": "From the configuration",
+    "explanation": "The number is a setting of the run and was not measured.",
+    "review": "draft"
+   },
+   "assumption": {
+    "technical": "assumption",
+    "plain": "Assumed",
+    "explanation": "The number is an assumption that no source here establishes.",
+    "review": "draft"
+   }
+  },
+  "parameter_class": {
+   "P0": {
+    "technical": "P0",
+    "plain": "Analysis parameter",
+    "explanation": "Changing this re-analyses the recorded evidence; no new simulation is needed, but the original simulator output must be available.",
+    "review": "draft"
+   },
+   "P1": {
+    "technical": "P1",
+    "plain": "Simulation parameter",
+    "explanation": "Changing this needs new simulation runs.",
+    "review": "draft"
+   }
+  },
+  "claim_level": {
+   "controlled": {
+    "technical": "controlled",
+    "plain": "Like-for-like comparison",
+    "explanation": "Every condition this measure depends on holds between the two runs.",
+    "review": "draft"
+   },
+   "exploratory": {
+    "technical": "exploratory",
+    "plain": "Informal comparison",
+    "explanation": "At least one condition this measure depends on does not hold or is not established.",
+    "review": "draft"
+   }
+  },
+  "verification": {
+   "verified": {
+    "technical": "verified",
+    "plain": "Checked against its source",
+    "explanation": "The rule's statement was checked against its primary source at a recorded revision.",
+    "review": "draft"
+   },
+   "derived": {
+    "technical": "derived",
+    "plain": "Derived from other rules",
+    "explanation": "The rule follows from other registered rules or from first principles.",
+    "review": "draft"
+   },
+   "pending": {
+    "technical": "pending",
+    "plain": "Not yet checked against its source",
+    "explanation": "The rule's statement has not been checked against its primary source.",
+    "review": "draft"
+   },
+   "not_in_source": {
+    "technical": "not_in_source",
+    "plain": "Not found in the cited source",
+    "explanation": "The cited source was read and does not contain the statement.",
+    "review": "draft"
+   },
+   "conflicting": {
+    "technical": "conflicting",
+    "plain": "Sources disagree",
+    "explanation": "Two sources state the rule differently.",
+    "review": "draft"
+   }
+  },
+  "statement_kind": {
+   "background": {
+    "technical": "background",
+    "plain": "Background",
+    "explanation": "Knowledge from the literature that does not come from this evidence.",
+    "review": "draft"
+   },
+   "observation": {
+    "technical": "observation",
+    "plain": "Observation",
+    "explanation": "A direct report of recorded values.",
+    "review": "draft"
+   },
+   "derived": {
+    "technical": "derived",
+    "plain": "Derived",
+    "explanation": "A defined calculation over recorded values.",
+    "review": "draft"
+   },
+   "interpretation": {
+    "technical": "interpretation",
+    "plain": "Interpretation",
+    "explanation": "A reading of the values that goes beyond reporting them.",
+    "review": "draft"
+   },
+   "limitation": {
+    "technical": "limitation",
+    "plain": "Limitation",
+    "explanation": "What the recorded evidence cannot show.",
+    "review": "draft"
+   }
+  },
+  "origin": {
+   "sealed_observation": {
+    "technical": "sealed_observation",
+    "plain": "Sealed in the capsule",
+    "explanation": "The content is covered by the capsule's manifest hashes.",
+    "review": "draft"
+   },
+   "author_annotation": {
+    "technical": "author_annotation",
+    "plain": "Author's notes, outside the seal",
+    "explanation": "The notes are written by a person after sealing and may change.",
+    "review": "draft"
+   },
+   "generation_check": {
+    "technical": "generation_check",
+    "plain": "Recorded when this page was made",
+    "explanation": "The check ran once on the machine that made this page and is not repeated when the page opens.",
+    "review": "draft"
+   },
+   "presentation_content": {
+    "technical": "presentation_content",
+    "plain": "Added for presentation, outside the seal",
+    "explanation": "Labels, definitions and the current rule register come from the repository and not from the capsule.",
+    "review": "draft"
+   }
+  },
+  "relation": {
+   "observed": {
+    "technical": "observed",
+    "plain": "Recorded directly",
+    "explanation": "The boundary is an event in the recorded output.",
+    "review": "draft"
+   },
+   "derived": {
+    "technical": "derived",
+    "plain": "Computed from recorded events",
+    "explanation": "The boundary is computed by a stated rule and is not an event of its own.",
+    "review": "draft"
+   },
+   "associated": {
+    "technical": "associated",
+    "plain": "Overlaps in time",
+    "explanation": "Two things overlap in time; the overlap states no direction of influence.",
+    "review": "draft"
+   }
+  },
+  "renderer_state": {
+   "current": {
+    "technical": "current",
+    "plain": "Renderer matches its sources",
+    "explanation": "The recorded input hashes of the renderer bundle matched the source files when the page was made.",
+    "review": "draft"
+   },
+   "stale": {
+    "technical": "stale",
+    "plain": "Renderer is older than its sources",
+    "explanation": "The renderer sources changed after the bundle was built, so this page may not show the newest layout.",
+    "review": "draft"
+   }
+  },
+  "equality": {
+   "identical": {
+    "technical": "identical",
+    "plain": "Identical",
+    "explanation": "Every recorded value is equal in the two runs.",
+    "review": "draft"
+   },
+   "different": {
+    "technical": "different",
+    "plain": "Different",
+    "explanation": "At least one recorded value differs between the two runs.",
+    "review": "draft"
+   },
+   "not_recorded": {
+    "technical": "not_recorded",
+    "plain": "Not recorded",
+    "explanation": "The pair contract holds no value to compare.",
+    "review": "draft"
+   }
+  },
+  "statistic": {
+   "min": {
+    "technical": "min",
+    "plain": "Shortest",
+    "explanation": "The smallest value in the population.",
+    "review": "draft"
+   },
+   "median": {
+    "technical": "median",
+    "plain": "Median",
+    "explanation": "The middle value of the sorted population under the measure's quantile rule.",
+    "review": "draft"
+   },
+   "mean": {
+    "technical": "mean",
+    "plain": "Mean",
+    "explanation": "The arithmetic mean of the population.",
+    "review": "draft"
+   },
+   "max": {
+    "technical": "max",
+    "plain": "Longest",
+    "explanation": "The largest value in the population.",
+    "review": "draft"
+   },
+   "count": {
+    "technical": "count",
+    "plain": "Episodes",
+    "explanation": "The number of episodes in the population.",
+    "review": "draft"
+   }
+  },
+  "contract_field": {
+   "intervention": {
+    "technical": "intervention",
+    "plain": "Only the intended setting was changed",
+    "explanation": "The configuration difference between the runs is exactly the declared change.",
+    "review": "draft"
+   },
+   "controlled_variables": {
+    "technical": "controlled_variables",
+    "plain": "Everything else was held constant",
+    "explanation": "No recorded setting, workload or simulator identity differs beyond the declared change.",
+    "review": "draft"
+   },
+   "workload_equivalence": {
+    "technical": "workload_equivalence",
+    "plain": "Both runs completed the same work",
+    "explanation": "The input programs and the work completed by each core are compared separately.",
+    "review": "draft"
+   },
+   "observation_window": {
+    "technical": "observation_window",
+    "plain": "Both runs were watched over a stated window",
+    "explanation": "The start of measurement, after any warm-up, is known for both runs.",
+    "review": "draft"
+   },
+   "observation_equivalence": {
+    "technical": "observation_equivalence",
+    "plain": "Both runs were recorded the same way",
+    "explanation": "The recorder, trace format and parser are the same for the events a measure uses.",
+    "review": "draft"
+   },
+   "measurement_equivalence": {
+    "technical": "measurement_equivalence",
+    "plain": "Both runs were measured by the same definitions",
+    "explanation": "The definition hashes are equal for both runs.",
+    "review": "draft"
+   },
+   "termination_condition": {
+    "technical": "termination_condition",
+    "plain": "Both runs ended by the same rule",
+    "explanation": "The rule that stops a run was the same and was reached in both.",
+    "review": "draft"
+   },
+   "known_limitations": {
+    "technical": "known_limitations",
+    "plain": "Known limits of the record",
+    "explanation": "Limits that apply to both runs whatever the other conditions are.",
+    "review": "draft"
+   }
+  },
+  "unit": {
+   "cycle": {
+    "technical": "controller cycles",
+    "plain": "controller cycles",
+    "explanation": "Clock cycles of the simulated memory controller.",
+    "review": "draft"
+   },
+   "synthetic_item": {
+    "technical": "synthetic items",
+    "plain": "synthetic items",
+    "explanation": "An invented unit.",
+    "review": "draft"
+   },
+   "synthetic_step": {
+    "technical": "synthetic steps",
+    "plain": "synthetic steps",
+    "explanation": "An invented setting unit.",
+    "review": "draft"
+   },
+   "synthetic_share": {
+    "technical": "synthetic share",
+    "plain": "of all synthetic items",
+    "explanation": "An invented ratio.",
+    "review": "draft"
+   }
+  },
+  "population": {
+   "synthetic_population": {
+    "technical": "synthetic population",
+    "plain": "all invented items",
+    "explanation": "Nothing here was measured.",
+    "review": "draft"
+   }
+  },
+  "window": {
+   "synthetic_window": {
+    "technical": "synthetic_window",
+    "plain": "an invented window",
+    "explanation": "Nothing here was measured.",
+    "review": "draft"
+   }
+  },
+  "exclusion": {
+   "synthetic_skip": {
+    "technical": "synthetic_skip",
+    "plain": "invented exclusion",
+    "explanation": "Nothing here was measured.",
+    "review": "draft"
+   }
+  },
+  "parameter": {
+   "synthetic_knob": {
+    "technical": "synthetic_knob",
+    "plain": "synthetic knob",
+    "explanation": "An invented setting.",
+    "review": "draft"
+   },
+   "synthetic_limit": {
+    "technical": "synthetic_limit",
+    "plain": "synthetic limit",
+    "explanation": "An invented analysis parameter.",
+    "review": "draft"
+   }
+  },
+  "boundary": {
+   "synthetic_open": {
+    "technical": "synthetic_open",
+    "plain": "synthetic opening",
+    "explanation": "An invented event.",
+    "review": "draft"
+   },
+   "synthetic_close": {
+    "technical": "synthetic_close",
+    "plain": "synthetic closing",
+    "explanation": "An invented event.",
+    "review": "draft"
+   }
+  },
+  "column": {
+   "synthetic_left": {
+    "technical": "synthetic_left",
+    "plain": "Left items",
+    "explanation": "Invented.",
+    "review": "draft"
+   },
+   "synthetic_right": {
+    "technical": "synthetic_right",
+    "plain": "Right items",
+    "explanation": "Invented.",
+    "review": "draft"
+   },
+   "synthetic_ratio": {
+    "technical": "synthetic_ratio",
+    "plain": "Share of left items",
+    "explanation": "Invented.",
+    "review": "draft"
+   }
+  },
+  "measure": {
+   "synthetic_alpha": {
+    "technical": "synthetic_alpha",
+    "plain": "Synthetic alpha",
+    "explanation": "An invented measure.",
+    "review": "draft"
+   },
+   "synthetic_beta": {
+    "technical": "synthetic_beta",
+    "plain": "Synthetic beta",
+    "explanation": "An invented measure.",
+    "review": "draft"
+   },
+   "synthetic_gamma": {
+    "technical": "synthetic_gamma",
+    "plain": "Synthetic gamma",
+    "explanation": "An invented measure.",
+    "review": "draft"
+   }
+  },
+  "output": {
+   "synthetic_alpha.first": {
+    "technical": "synthetic_alpha.first",
+    "plain": "Synthetic alpha, first",
+    "explanation": "An invented output.",
+    "review": "draft"
+   },
+   "synthetic_alpha.second": {
+    "technical": "synthetic_alpha.second",
+    "plain": "Synthetic alpha, second",
+    "explanation": "An invented output.",
+    "review": "draft"
+   },
+   "synthetic_beta.list": {
+    "technical": "synthetic_beta.list",
+    "plain": "Synthetic beta, list",
+    "explanation": "An invented output.",
+    "review": "draft"
+   },
+   "synthetic_gamma": {
+    "technical": "synthetic_gamma",
+    "plain": "Synthetic gamma",
+    "explanation": "An invented output.",
+    "review": "draft"
+   }
+  }
+ },
+ "glossary": [
+  {
+   "id": "synthetic_term",
+   "technical": "synthetic term",
+   "plain": "synthetic term",
+   "definition": "An invented term.",
+   "rules": [
+    {
+     "rule": "synthetic.rule",
+     "verification": "pending"
+    }
+   ],
+   "review": "draft"
+  },
+  {
+   "id": "controller_cycle",
+   "technical": "controller cycle",
+   "plain": "controller cycle",
+   "definition": "An invented term.",
+   "rules": [],
+   "review": "reviewed"
+  }
+ ]
+}

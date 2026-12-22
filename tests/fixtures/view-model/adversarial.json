@@ -1,0 +1,1204 @@
+{
+ "base": "synthetic.json",
+ "cases": [
+  {
+   "name": "closing script tag",
+   "text": "</script><script>window.pwned=1</script>",
+   "benign_text": "plain synthetic text",
+   "hostile": [
+    {
+     "path": [
+      "runs",
+      0,
+      "configuration"
+     ],
+     "set": "</script><script>window.pwned=1</script>"
+    },
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "</script><script>window.pwned=1</script>"
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": "</script><script>window.pwned=1</script>"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "text"
+     ],
+     "set": "</script><script>window.pwned=1</script>"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "plain"
+     ],
+     "set": "</script><script>window.pwned=1</script>"
+    },
+    {
+     "path": [
+      "glossary",
+      0,
+      "definition"
+     ],
+     "set": "</script><script>window.pwned=1</script>"
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      0,
+      "note"
+     ],
+     "set": "</script><script>window.pwned=1</script>"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "set": "</script><script>window.pwned=1</script>"
+    }
+   ],
+   "benign": [
+    {
+     "path": [
+      "runs",
+      0,
+      "configuration"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "text"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "plain"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "glossary",
+      0,
+      "definition"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      0,
+      "note"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "set": "plain synthetic text"
+    }
+   ]
+  },
+  {
+   "name": "image with a handler",
+   "text": "<img src=x onerror=\"window.pwned=1\">",
+   "benign_text": "plain synthetic text",
+   "hostile": [
+    {
+     "path": [
+      "runs",
+      0,
+      "configuration"
+     ],
+     "set": "<img src=x onerror=\"window.pwned=1\">"
+    },
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "<img src=x onerror=\"window.pwned=1\">"
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": "<img src=x onerror=\"window.pwned=1\">"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "text"
+     ],
+     "set": "<img src=x onerror=\"window.pwned=1\">"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "plain"
+     ],
+     "set": "<img src=x onerror=\"window.pwned=1\">"
+    },
+    {
+     "path": [
+      "glossary",
+      0,
+      "definition"
+     ],
+     "set": "<img src=x onerror=\"window.pwned=1\">"
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      0,
+      "note"
+     ],
+     "set": "<img src=x onerror=\"window.pwned=1\">"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "set": "<img src=x onerror=\"window.pwned=1\">"
+    }
+   ],
+   "benign": [
+    {
+     "path": [
+      "runs",
+      0,
+      "configuration"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "text"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "plain"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "glossary",
+      0,
+      "definition"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      0,
+      "note"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "set": "plain synthetic text"
+    }
+   ]
+  },
+  {
+   "name": "both quotes",
+   "text": "\"'\" onmouseover='window.pwned=1",
+   "benign_text": "plain synthetic text",
+   "hostile": [
+    {
+     "path": [
+      "runs",
+      0,
+      "configuration"
+     ],
+     "set": "\"'\" onmouseover='window.pwned=1"
+    },
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "\"'\" onmouseover='window.pwned=1"
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": "\"'\" onmouseover='window.pwned=1"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "text"
+     ],
+     "set": "\"'\" onmouseover='window.pwned=1"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "plain"
+     ],
+     "set": "\"'\" onmouseover='window.pwned=1"
+    },
+    {
+     "path": [
+      "glossary",
+      0,
+      "definition"
+     ],
+     "set": "\"'\" onmouseover='window.pwned=1"
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      0,
+      "note"
+     ],
+     "set": "\"'\" onmouseover='window.pwned=1"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "set": "\"'\" onmouseover='window.pwned=1"
+    }
+   ],
+   "benign": [
+    {
+     "path": [
+      "runs",
+      0,
+      "configuration"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "text"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "plain"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "glossary",
+      0,
+      "definition"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      0,
+      "note"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "set": "plain synthetic text"
+    }
+   ]
+  },
+  {
+   "name": "ampersands",
+   "text": "&lt;b&gt; & &amp;",
+   "benign_text": "plain synthetic text",
+   "hostile": [
+    {
+     "path": [
+      "runs",
+      0,
+      "configuration"
+     ],
+     "set": "&lt;b&gt; & &amp;"
+    },
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "&lt;b&gt; & &amp;"
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": "&lt;b&gt; & &amp;"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "text"
+     ],
+     "set": "&lt;b&gt; & &amp;"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "plain"
+     ],
+     "set": "&lt;b&gt; & &amp;"
+    },
+    {
+     "path": [
+      "glossary",
+      0,
+      "definition"
+     ],
+     "set": "&lt;b&gt; & &amp;"
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      0,
+      "note"
+     ],
+     "set": "&lt;b&gt; & &amp;"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "set": "&lt;b&gt; & &amp;"
+    }
+   ],
+   "benign": [
+    {
+     "path": [
+      "runs",
+      0,
+      "configuration"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "text"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "plain"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "glossary",
+      0,
+      "definition"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      0,
+      "note"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "set": "plain synthetic text"
+    }
+   ]
+  },
+  {
+   "name": "line separators",
+   "text": "line\u2028sep\u2029end",
+   "benign_text": "plain synthetic text",
+   "hostile": [
+    {
+     "path": [
+      "runs",
+      0,
+      "configuration"
+     ],
+     "set": "line\u2028sep\u2029end"
+    },
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "line\u2028sep\u2029end"
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": "line\u2028sep\u2029end"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "text"
+     ],
+     "set": "line\u2028sep\u2029end"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "plain"
+     ],
+     "set": "line\u2028sep\u2029end"
+    },
+    {
+     "path": [
+      "glossary",
+      0,
+      "definition"
+     ],
+     "set": "line\u2028sep\u2029end"
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      0,
+      "note"
+     ],
+     "set": "line\u2028sep\u2029end"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "set": "line\u2028sep\u2029end"
+    }
+   ],
+   "benign": [
+    {
+     "path": [
+      "runs",
+      0,
+      "configuration"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "text"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "plain"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "glossary",
+      0,
+      "definition"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      0,
+      "note"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "set": "plain synthetic text"
+    }
+   ]
+  },
+  {
+   "name": "right-to-left override",
+   "text": "abc\u202egnp.exe",
+   "benign_text": "plain synthetic text",
+   "hostile": [
+    {
+     "path": [
+      "runs",
+      0,
+      "configuration"
+     ],
+     "set": "abc\u202egnp.exe"
+    },
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "abc\u202egnp.exe"
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": "abc\u202egnp.exe"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "text"
+     ],
+     "set": "abc\u202egnp.exe"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "plain"
+     ],
+     "set": "abc\u202egnp.exe"
+    },
+    {
+     "path": [
+      "glossary",
+      0,
+      "definition"
+     ],
+     "set": "abc\u202egnp.exe"
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      0,
+      "note"
+     ],
+     "set": "abc\u202egnp.exe"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "set": "abc\u202egnp.exe"
+    }
+   ],
+   "benign": [
+    {
+     "path": [
+      "runs",
+      0,
+      "configuration"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "text"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "plain"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "glossary",
+      0,
+      "definition"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      0,
+      "note"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "set": "plain synthetic text"
+    }
+   ]
+  },
+  {
+   "name": "a very long string",
+   "text": "syntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsynthetic",
+   "benign_text": "plain synthetic text",
+   "hostile": [
+    {
+     "path": [
+      "runs",
+      0,
+      "configuration"
+     ],
+     "set": "syntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsynthetic"
+    },
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "syntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsynthetic"
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": "syntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsynthetic"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "text"
+     ],
+     "set": "syntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsynthetic"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "plain"
+     ],
+     "set": "syntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsynthetic"
+    },
+    {
+     "path": [
+      "glossary",
+      0,
+      "definition"
+     ],
+     "set": "syntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsynthetic"
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      0,
+      "note"
+     ],
+     "set": "syntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsynthetic"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "set": "syntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsyntheticsynthetic"
+    }
+   ],
+   "benign": [
+    {
+     "path": [
+      "runs",
+      0,
+      "configuration"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "text"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "plain"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "glossary",
+      0,
+      "definition"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      0,
+      "note"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "set": "plain synthetic text"
+    }
+   ]
+  },
+  {
+   "name": "emoji",
+   "text": "\ud83e\uddea\ud83d\udc69\u200d\ud83d\udd2c",
+   "benign_text": "plain synthetic text",
+   "hostile": [
+    {
+     "path": [
+      "runs",
+      0,
+      "configuration"
+     ],
+     "set": "\ud83e\uddea\ud83d\udc69\u200d\ud83d\udd2c"
+    },
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "\ud83e\uddea\ud83d\udc69\u200d\ud83d\udd2c"
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": "\ud83e\uddea\ud83d\udc69\u200d\ud83d\udd2c"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "text"
+     ],
+     "set": "\ud83e\uddea\ud83d\udc69\u200d\ud83d\udd2c"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "plain"
+     ],
+     "set": "\ud83e\uddea\ud83d\udc69\u200d\ud83d\udd2c"
+    },
+    {
+     "path": [
+      "glossary",
+      0,
+      "definition"
+     ],
+     "set": "\ud83e\uddea\ud83d\udc69\u200d\ud83d\udd2c"
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      0,
+      "note"
+     ],
+     "set": "\ud83e\uddea\ud83d\udc69\u200d\ud83d\udd2c"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "set": "\ud83e\uddea\ud83d\udc69\u200d\ud83d\udd2c"
+    }
+   ],
+   "benign": [
+    {
+     "path": [
+      "runs",
+      0,
+      "configuration"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "text"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "plain"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "glossary",
+      0,
+      "definition"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      0,
+      "note"
+     ],
+     "set": "plain synthetic text"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "set": "plain synthetic text"
+    }
+   ]
+  },
+  {
+   "name": "script address as a link target",
+   "text": "javascript:window.pwned=1",
+   "benign_text": "not a link target",
+   "hostile": [
+    {
+     "path": [
+      "handoff",
+      "legacy_page"
+     ],
+     "set": "javascript:window.pwned=1"
+    }
+   ],
+   "benign": [
+    {
+     "path": [
+      "handoff",
+      "legacy_page"
+     ],
+     "set": "not a link target"
+    }
+   ]
+  }
+ ]
+}

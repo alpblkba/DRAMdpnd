@@ -1,0 +1,819 @@
+{
+ "base": "synthetic.json",
+ "cases": [
+  {
+   "name": "an observed value that is null",
+   "valid": false,
+   "expect": "an observed value needs",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "value"
+     ],
+     "set": null
+    }
+   ]
+  },
+  {
+   "name": "an observed value without a unit",
+   "valid": false,
+   "expect": "an observed value needs",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "unit"
+     ],
+     "set": null
+    }
+   ]
+  },
+  {
+   "name": "an observed value without a population",
+   "valid": false,
+   "expect": "an observed value needs",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "scope",
+      "population"
+     ],
+     "set": ""
+    }
+   ]
+  },
+  {
+   "name": "a duration without n",
+   "valid": false,
+   "expect": "needs its n",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "scope",
+      "n"
+     ],
+     "set": null
+    }
+   ]
+  },
+  {
+   "name": "an inconclusive result with a value",
+   "valid": false,
+   "expect": "carries a value",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "quantities",
+      1,
+      "value"
+     ],
+     "set": 0
+    }
+   ]
+  },
+  {
+   "name": "an inconclusive result with a displayed number",
+   "valid": false,
+   "expect": "carries a value",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "quantities",
+      1,
+      "display",
+      "primary"
+     ],
+     "set": "0 cycles"
+    }
+   ]
+  },
+  {
+   "name": "an inconclusive result without a reason",
+   "valid": false,
+   "expect": "a reason is required",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "quantities",
+      1,
+      "reason"
+     ],
+     "set": null
+    }
+   ]
+  },
+  {
+   "name": "an observed value with a reason",
+   "valid": false,
+   "expect": "a reason is required",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "reason"
+     ],
+     "set": {
+      "reason_class": "unclassified",
+      "text": "synthetic reason that no table lists",
+      "engine_recorded": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "an inconclusive run without a reason",
+   "valid": false,
+   "expect": "needs a reason",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason"
+     ],
+     "set": null
+    }
+   ]
+  },
+  {
+   "name": "a ratio without its denominator",
+   "valid": false,
+   "expect": "needs its denominator",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      2,
+      "per_run",
+      0,
+      "quantities",
+      0,
+      "denominator"
+     ],
+     "set": null
+    }
+   ]
+  },
+  {
+   "name": "a ratio over zero",
+   "valid": false,
+   "expect": "needs its denominator",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      2,
+      "per_run",
+      0,
+      "quantities",
+      0,
+      "denominator"
+     ],
+     "set": 0
+    }
+   ]
+  },
+  {
+   "name": "a schematic item with a number",
+   "valid": false,
+   "expect": "schematic item",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "provenance"
+     ],
+     "set": "schematic"
+    }
+   ]
+  },
+  {
+   "name": "a converted value without its factor",
+   "valid": false,
+   "expect": "needs its factor",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "display",
+      "conversion"
+     ],
+     "set": null
+    }
+   ]
+  },
+  {
+   "name": "a label term outside the glossary",
+   "valid": false,
+   "expect": "not in the glossary",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "label",
+      "terms"
+     ],
+     "set": [
+      "nothing"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a measure term outside the glossary",
+   "valid": false,
+   "expect": "not in the glossary",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "terms"
+     ],
+     "set": [
+      "nothing"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a value without a vocabulary entry",
+   "valid": false,
+   "expect": "vocabulary has no entry",
+   "edits": [
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "inconclusive"
+     ],
+     "remove": true
+    }
+   ]
+  },
+  {
+   "name": "a measure without a vocabulary entry",
+   "valid": false,
+   "expect": "vocabulary has no entry",
+   "edits": [
+    {
+     "path": [
+      "vocabulary",
+      "output",
+      "synthetic_gamma"
+     ],
+     "remove": true
+    }
+   ]
+  },
+  {
+   "name": "a statistic under another's name",
+   "valid": false,
+   "expect": "is labelled",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      2,
+      "label",
+      "plain"
+     ],
+     "set": "Shortest"
+    }
+   ]
+  },
+  {
+   "name": "an id that ignores the run",
+   "valid": false,
+   "expect": "does not follow from its key",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      1,
+      "per_run",
+      1,
+      "quantities",
+      1,
+      "id"
+     ],
+     "set": "synthetic_alpha.second/value.min"
+    }
+   ]
+  },
+  {
+   "name": "a key that names another run",
+   "valid": false,
+   "expect": "does not follow from its key",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "key",
+      "runs"
+     ],
+     "set": [
+      "synthetic-run-x"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a measure that raises its claim level",
+   "valid": false,
+   "expect": "not the pair's validity",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "validity",
+      1,
+      "claim_level"
+     ],
+     "set": "controlled"
+    }
+   ]
+  },
+  {
+   "name": "a measure that leaves a pair out",
+   "valid": false,
+   "expect": "validity is left out",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "validity",
+      0
+     ],
+     "remove": true
+    }
+   ]
+  },
+  {
+   "name": "a pair claim that ignores a blocking condition",
+   "valid": false,
+   "expect": "does not fit its blocking",
+   "edits": [
+    {
+     "path": [
+      "comparisons",
+      1,
+      "validity",
+      0,
+      "claim_level"
+     ],
+     "set": "controlled"
+    },
+    {
+     "path": [
+      "measures",
+      0,
+      "validity",
+      1,
+      "claim_level"
+     ],
+     "set": "controlled"
+    },
+    {
+     "path": [
+      "measures",
+      1,
+      "validity",
+      1,
+      "claim_level"
+     ],
+     "set": "controlled"
+    }
+   ]
+  },
+  {
+   "name": "a chart above its weakest pair",
+   "valid": false,
+   "expect": "not the weakest",
+   "edits": [
+    {
+     "path": [
+      "charts",
+      0,
+      "claim_level"
+     ],
+     "set": "controlled"
+    }
+   ]
+  },
+  {
+   "name": "a declared condition listed as checked",
+   "valid": false,
+   "expect": "declared by the author and listed as checked",
+   "edits": [
+    {
+     "path": [
+      "comparisons",
+      0,
+      "validity",
+      1,
+      "checked"
+     ],
+     "set": [
+      "intervention",
+      "controlled_variables",
+      "termination_condition"
+     ]
+    },
+    {
+     "path": [
+      "comparisons",
+      0,
+      "validity",
+      1,
+      "declared"
+     ],
+     "set": []
+    }
+   ]
+  },
+  {
+   "name": "a condition left out",
+   "valid": false,
+   "expect": "do not add up",
+   "edits": [
+    {
+     "path": [
+      "comparisons",
+      2,
+      "validity",
+      1,
+      "checked"
+     ],
+     "set": [
+      "intervention"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "different work stated as identical",
+   "valid": false,
+   "expect": "its rows show",
+   "edits": [
+    {
+     "path": [
+      "comparisons",
+      1,
+      "completed_work",
+      "equality"
+     ],
+     "set": "identical"
+    }
+   ]
+  },
+  {
+   "name": "one statement for inputs and work",
+   "valid": false,
+   "expect": "merges input programs",
+   "edits": [
+    {
+     "path": [
+      "comparisons",
+      0,
+      "fields",
+      2,
+      "note"
+     ],
+     "set": "Same workload in both runs"
+    }
+   ]
+  },
+  {
+   "name": "a pair missing from coverage",
+   "valid": false,
+   "expect": "does not list every pair",
+   "edits": [
+    {
+     "path": [
+      "coverage",
+      "pairs",
+      0
+     ],
+     "remove": true
+    }
+   ]
+  },
+  {
+   "name": "an uncovered pair shown as covered",
+   "valid": false,
+   "expect": "does not match the stored pairs",
+   "edits": [
+    {
+     "path": [
+      "coverage",
+      "pairs",
+      1,
+      "comparison"
+     ],
+     "set": "synthetic-run-w:synthetic-run-x"
+    }
+   ]
+  },
+  {
+   "name": "an uncovered pair without its statement",
+   "valid": false,
+   "expect": "needs the statement",
+   "edits": [
+    {
+     "path": [
+      "coverage",
+      "pairs",
+      1,
+      "statement"
+     ],
+     "set": "These two are alike"
+    }
+   ]
+  },
+  {
+   "name": "a caption without the uncovered pair",
+   "valid": false,
+   "expect": "caption leaves out",
+   "edits": [
+    {
+     "path": [
+      "charts",
+      0,
+      "caption"
+     ],
+     "set": [
+      "Nothing to add."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "notes marked as sealed",
+   "valid": false,
+   "expect": "origin sealed_observation where author_annotation",
+   "edits": [
+    {
+     "path": [
+      "annotations",
+      "origin"
+     ],
+     "set": "sealed_observation"
+    }
+   ]
+  },
+  {
+   "name": "the check marked as sealed",
+   "valid": false,
+   "expect": "origin sealed_observation where generation_check",
+   "edits": [
+    {
+     "path": [
+      "check",
+      "origin"
+     ],
+     "set": "sealed_observation"
+    }
+   ]
+  },
+  {
+   "name": "content marked as sealed",
+   "valid": false,
+   "expect": "origin sealed_observation where presentation_content",
+   "edits": [
+    {
+     "path": [
+      "sources",
+      "content",
+      0,
+      "origin"
+     ],
+     "set": "sealed_observation"
+    }
+   ]
+  },
+  {
+   "name": "the current register marked as sealed",
+   "valid": false,
+   "expect": "origin sealed_observation where presentation_content",
+   "edits": [
+    {
+     "path": [
+      "sources",
+      "register_current",
+      "origin"
+     ],
+     "set": "sealed_observation"
+    }
+   ]
+  },
+  {
+   "name": "a register difference that is not stated",
+   "valid": false,
+   "expect": "not stated correctly",
+   "edits": [
+    {
+     "path": [
+      "sources",
+      "register_current",
+      "differs_from_capsule_time"
+     ],
+     "set": false
+    }
+   ]
+  },
+  {
+   "name": "absent notes with content",
+   "valid": false,
+   "expect": "absent and still carry",
+   "edits": [
+    {
+     "path": [
+      "annotations",
+      "present"
+     ],
+     "set": false
+    }
+   ]
+  },
+  {
+   "name": "an interpretation statement",
+   "valid": false,
+   "expect": "is not produced by this version",
+   "edits": [
+    {
+     "path": [
+      "statements",
+      0,
+      "kind"
+     ],
+     "set": "interpretation"
+    }
+   ]
+  },
+  {
+   "name": "a causal wording of an association",
+   "valid": false,
+   "expect": "worded as a cause",
+   "edits": [
+    {
+     "path": [
+      "comparisons",
+      0,
+      "validity",
+      2,
+      "scope"
+     ],
+     "set": "requests delayed by the synthetic event"
+    }
+   ]
+  },
+  {
+   "name": "a health value",
+   "valid": false,
+   "expect": "suggests one combined number",
+   "edits": [
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "health"
+     ],
+     "set": {
+      "technical": "observed",
+      "plain": "Observed",
+      "explanation": "The value was computed from recorded events.",
+      "review": "draft"
+     }
+    }
+   ]
+  },
+  {
+   "name": "a home path",
+   "valid": false,
+   "expect": "an absolute path",
+   "edits": [
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "see /opt/synthetic/file"
+    }
+   ]
+  },
+  {
+   "name": "a mount path",
+   "valid": false,
+   "expect": "an absolute path",
+   "edits": [
+    {
+     "path": [
+      "check",
+      "platform"
+     ],
+     "set": "Linux /home/someone"
+    }
+   ]
+  },
+  {
+   "name": "a private path",
+   "valid": false,
+   "expect": "a private path",
+   "edits": [
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "see private/notes.md"
+    }
+   ]
+  },
+  {
+   "name": "a work log",
+   "valid": false,
+   "expect": "a work log",
+   "edits": [
+    {
+     "path": [
+      "statements",
+      0,
+      "text"
+     ],
+     "set": "see the tracelog"
+    }
+   ]
+  }
+ ]
+}

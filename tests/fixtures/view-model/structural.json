@@ -1,0 +1,679 @@
+{
+ "base": "synthetic.json",
+ "cases": [
+  {
+   "name": "the synthetic document",
+   "valid": true,
+   "edits": []
+  },
+  {
+   "name": "no author's notes",
+   "valid": true,
+   "edits": [
+    {
+     "path": [
+      "annotations",
+      "sha256"
+     ],
+     "set": null
+    },
+    {
+     "path": [
+      "annotations",
+      "intent"
+     ],
+     "set": null
+    },
+    {
+     "path": [
+      "annotations",
+      "findings"
+     ],
+     "set": null
+    },
+    {
+     "path": [
+      "annotations",
+      "present"
+     ],
+     "set": false
+    },
+    {
+     "path": [
+      "annotations",
+      "documentation"
+     ],
+     "set": "incomplete"
+    }
+   ]
+  },
+  {
+   "name": "a renderer record",
+   "valid": true,
+   "edits": [
+    {
+     "path": [
+      "sources",
+      "renderer"
+     ],
+     "set": {
+      "origin": "presentation_content",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "css_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "state": "stale"
+     }
+    }
+   ]
+  },
+  {
+   "name": "another version",
+   "valid": false,
+   "expect": "version",
+   "edits": [
+    {
+     "path": [
+      "view_model_version"
+     ],
+     "set": "9.9"
+    }
+   ]
+  },
+  {
+   "name": "no version",
+   "valid": false,
+   "expect": "version",
+   "edits": [
+    {
+     "path": [
+      "view_model_version"
+     ],
+     "remove": true
+    }
+   ]
+  },
+  {
+   "name": "a missing field",
+   "valid": false,
+   "expect": "is missing",
+   "edits": [
+    {
+     "path": [
+      "measures"
+     ],
+     "remove": true
+    }
+   ]
+  },
+  {
+   "name": "a missing nested field",
+   "valid": false,
+   "expect": "is missing",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "provenance"
+     ],
+     "remove": true
+    }
+   ]
+  },
+  {
+   "name": "an unknown field",
+   "valid": false,
+   "expect": "is not a field",
+   "edits": [
+    {
+     "path": [
+      "extra"
+     ],
+     "set": 1
+    }
+   ]
+  },
+  {
+   "name": "an unknown nested field",
+   "valid": false,
+   "expect": "is not a field",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "note"
+     ],
+     "set": "x"
+    }
+   ]
+  },
+  {
+   "name": "a string where a number belongs",
+   "valid": false,
+   "expect": "is not number",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "value"
+     ],
+     "set": "100"
+    }
+   ]
+  },
+  {
+   "name": "true where a number belongs",
+   "valid": false,
+   "expect": "is not number",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "value"
+     ],
+     "set": true
+    }
+   ]
+  },
+  {
+   "name": "a number where a string belongs",
+   "valid": false,
+   "expect": "is not str",
+   "edits": [
+    {
+     "path": [
+      "generated_at"
+     ],
+     "set": 5
+    }
+   ]
+  },
+  {
+   "name": "a fraction where a count belongs",
+   "valid": false,
+   "expect": "is not int",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "scope",
+      "n"
+     ],
+     "set": 1.5
+    }
+   ]
+  },
+  {
+   "name": "a string where a flag belongs",
+   "valid": false,
+   "expect": "is not bool",
+   "edits": [
+    {
+     "path": [
+      "generator",
+      "working_tree_differs"
+     ],
+     "set": "yes"
+    }
+   ]
+  },
+  {
+   "name": "null where a value is required",
+   "valid": false,
+   "expect": "is not str",
+   "edits": [
+    {
+     "path": [
+      "runs",
+      0,
+      "run_id"
+     ],
+     "set": null
+    }
+   ]
+  },
+  {
+   "name": "an object where a list belongs",
+   "valid": false,
+   "expect": "is not a list",
+   "edits": [
+    {
+     "path": [
+      "runs"
+     ],
+     "set": {}
+    }
+   ]
+  },
+  {
+   "name": "a list where an object belongs",
+   "valid": false,
+   "expect": "is not an object",
+   "edits": [
+    {
+     "path": [
+      "check"
+     ],
+     "set": []
+    }
+   ]
+  },
+  {
+   "name": "an unknown status",
+   "valid": false,
+   "expect": "not a known status",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "status"
+     ],
+     "set": "fine"
+    }
+   ]
+  },
+  {
+   "name": "an unknown reason class",
+   "valid": false,
+   "expect": "not a known reason_class",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      2,
+      "reason",
+      "reason_class"
+     ],
+     "set": "lost"
+    }
+   ]
+  },
+  {
+   "name": "an unknown provenance",
+   "valid": false,
+   "expect": "not a known provenance",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "provenance"
+     ],
+     "set": "guess"
+    }
+   ]
+  },
+  {
+   "name": "an unknown claim level",
+   "valid": false,
+   "expect": "not a known claim_level",
+   "edits": [
+    {
+     "path": [
+      "comparisons",
+      0,
+      "validity",
+      0,
+      "claim_level"
+     ],
+     "set": "proven"
+    }
+   ]
+  },
+  {
+   "name": "an unknown statement kind",
+   "valid": false,
+   "expect": "not a known statement_kind",
+   "edits": [
+    {
+     "path": [
+      "statements",
+      0,
+      "kind"
+     ],
+     "set": "opinion"
+    }
+   ]
+  },
+  {
+   "name": "an unknown origin",
+   "valid": false,
+   "expect": "not a known origin",
+   "edits": [
+    {
+     "path": [
+      "check",
+      "origin"
+     ],
+     "set": "seal"
+    }
+   ]
+  },
+  {
+   "name": "an invalid capsule",
+   "valid": false,
+   "expect": "not a known capsule_status",
+   "edits": [
+    {
+     "path": [
+      "check",
+      "status"
+     ],
+     "set": "INVALID"
+    }
+   ]
+  },
+  {
+   "name": "a name that exists on every object as a status",
+   "valid": false,
+   "expect": "not a known status",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      1,
+      "status"
+     ],
+     "set": "constructor"
+    }
+   ]
+  },
+  {
+   "name": "a run listed twice",
+   "valid": false,
+   "expect": "appears twice",
+   "edits": [
+    {
+     "path": [
+      "runs",
+      1,
+      "run_id"
+     ],
+     "set": "synthetic-run-w"
+    }
+   ]
+  },
+  {
+   "name": "a quantity listed twice",
+   "valid": false,
+   "expect": "appears twice",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "per_run",
+      0,
+      "quantities",
+      2,
+      "id"
+     ],
+     "set": "synthetic-run-w/synthetic_alpha.first/value.min/synthetic_population/cycles_ns"
+    }
+   ]
+  },
+  {
+   "name": "no run",
+   "valid": false,
+   "expect": "has no run",
+   "edits": [
+    {
+     "path": [
+      "runs"
+     ],
+     "set": []
+    },
+    {
+     "path": [
+      "comparisons"
+     ],
+     "set": []
+    },
+    {
+     "path": [
+      "measures"
+     ],
+     "set": []
+    },
+    {
+     "path": [
+      "charts"
+     ],
+     "set": []
+    },
+    {
+     "path": [
+      "outputs"
+     ],
+     "set": []
+    },
+    {
+     "path": [
+      "statements"
+     ],
+     "set": []
+    },
+    {
+     "path": [
+      "coverage",
+      "pairs"
+     ],
+     "set": []
+    },
+    {
+     "path": [
+      "coverage",
+      "runs"
+     ],
+     "set": []
+    }
+   ]
+  },
+  {
+   "name": "a comparison with an unknown run",
+   "valid": false,
+   "expect": "unknown run",
+   "edits": [
+    {
+     "path": [
+      "comparisons",
+      0,
+      "a"
+     ],
+     "set": "synthetic-run-q"
+    }
+   ]
+  },
+  {
+   "name": "coverage with an unknown comparison",
+   "valid": false,
+   "expect": "unknown comparison",
+   "edits": [
+    {
+     "path": [
+      "coverage",
+      "pairs",
+      0,
+      "comparison"
+     ],
+     "set": "nothing"
+    }
+   ]
+  },
+  {
+   "name": "coverage with an unknown run",
+   "valid": false,
+   "expect": "coverage names an unknown run",
+   "edits": [
+    {
+     "path": [
+      "coverage",
+      "pairs",
+      0,
+      "a"
+     ],
+     "set": "synthetic-run-q"
+    }
+   ]
+  },
+  {
+   "name": "a measure with an unknown run",
+   "valid": false,
+   "expect": "measure synthetic_beta.list names an unknown run",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      2,
+      "per_run",
+      0,
+      "run_id"
+     ],
+     "set": "synthetic-run-q"
+    }
+   ]
+  },
+  {
+   "name": "a chart with an unknown comparison",
+   "valid": false,
+   "expect": "chart summary/synthetic_alpha.first names an unknown comparison",
+   "edits": [
+    {
+     "path": [
+      "charts",
+      0,
+      "comparisons",
+      0
+     ],
+     "set": "nothing"
+    }
+   ]
+  },
+  {
+   "name": "a chart of an unknown measure",
+   "valid": false,
+   "expect": "unknown measure",
+   "edits": [
+    {
+     "path": [
+      "charts",
+      0,
+      "measure"
+     ],
+     "set": "nothing"
+    }
+   ]
+  },
+  {
+   "name": "a chart with an unknown quantity",
+   "valid": false,
+   "expect": "unknown quantity",
+   "edits": [
+    {
+     "path": [
+      "charts",
+      0,
+      "series",
+      0,
+      "statistics",
+      0,
+      "quantity"
+     ],
+     "set": "nothing"
+    }
+   ]
+  },
+  {
+   "name": "a measure with an unknown comparison",
+   "valid": false,
+   "expect": "unknown comparison",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      0,
+      "validity",
+      0,
+      "comparison"
+     ],
+     "set": "nothing"
+    }
+   ]
+  },
+  {
+   "name": "a record with too few values",
+   "valid": false,
+   "expect": "values for",
+   "edits": [
+    {
+     "path": [
+      "measures",
+      2,
+      "per_run",
+      0,
+      "records",
+      "rows",
+      0
+     ],
+     "set": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a vocabulary entry without a label",
+   "valid": false,
+   "expect": "is missing",
+   "edits": [
+    {
+     "path": [
+      "vocabulary",
+      "status",
+      "observed",
+      "plain"
+     ],
+     "remove": true
+    }
+   ]
+  }
+ ]
+}

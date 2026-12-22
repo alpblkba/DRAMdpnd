@@ -254,7 +254,7 @@ class CompareTests(unittest.TestCase):
             self.assertIn(key, hashes)
 
     def test_version_constants_match_their_contract_documents(self):
-        documents = {"CONTRACT_VERSION": ROOT / "docs/contracts/comparison-contract.md", "FORMAT_VERSION": ROOT / "docs/contracts/capsules.md"}
+        documents = {"CONTRACT_VERSION": ROOT / "docs/contracts/comparison-contract.md", "FORMAT_VERSION": ROOT / "docs/contracts/capsules.md", "VIEW_MODEL_VERSION": ROOT / "docs/contracts/view-model.md"}
         found = {}
         for path in (ROOT / "scripts").glob("*.py"):
             found.update(re.findall(r'^([A-Z_]+_VERSION) = "(\d+\.\d+)"$', path.read_text(), re.M))

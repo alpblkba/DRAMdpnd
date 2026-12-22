@@ -1,0 +1,144 @@
+# Terms used by the view model and its pages (docs/contracts/view-model.md).
+# `rules` names entries of rules/prac.toml; their verification is read from the register when a page is made and is not copied here.
+# An entry with review = "draft" has not been reviewed by the maintainer.
+version = "0.1"
+
+[term.alert]
+technical = "alert (ALERT_n)"
+plain = "alert"
+definition = "A signal with which the memory device asks the controller to make time for maintenance, raised when a row has been activated often. This comes from published descriptions and has not been checked against the DDR5 standard."
+rules = ["prac.alert.assertion", "prac.alert.threshold"]
+review = "draft"
+
+[term.back_off]
+technical = "alert back-off (ABO)"
+plain = "back-off"
+definition = "The controller's reaction to an alert: it stops normal commands, closes the open rows and issues maintenance operations. This comes from published descriptions and has not been checked against the DDR5 standard."
+rules = ["prac.abo.recovery_sequence"]
+review = "draft"
+
+[term.maintenance_operation]
+technical = "refresh management (RFM)"
+plain = "maintenance operation"
+definition = "A command that gives the device time to refresh the neighbours of heavily activated rows. This comes from published descriptions and has not been checked against the DDR5 standard."
+rules = ["prac.rfm.victim_refresh", "prac.abo.rfm_per_abo"]
+review = "draft"
+
+[term.rfmab]
+technical = "RFMab"
+plain = "maintenance operation on all banks"
+definition = "The form of the maintenance operation that occupies every bank of one rank. This comes from published descriptions and has not been checked against the DDR5 standard."
+rules = ["ddr5.rfm.duration_and_spacing"]
+review = "draft"
+
+[term.prea]
+technical = "PREA"
+plain = "precharge of all banks"
+definition = "A command that closes the open rows of a rank before maintenance can start. This comes from published descriptions and has not been checked against the DDR5 standard."
+rules = ["ddr5.prea.to_rfm"]
+review = "draft"
+
+[term.maintenance_pause]
+technical = "recovery latency"
+plain = "maintenance pause"
+definition = "The time from the controller's first recovery command to the end of the last maintenance operation. The end is computed from the operation's issue and its duration in the simulated configuration."
+rules = []
+review = "draft"
+
+[term.recovery_episode]
+technical = "abo_recovery episode"
+plain = "recovery episode"
+definition = "One alert and everything the simulated controller does in response, up to the return to normal operation."
+rules = []
+review = "draft"
+
+[term.storm]
+technical = "ABO storm"
+plain = "storm"
+definition = "A group of alerts in which each follows the previous one by less than a chosen gap. The gap is an analysis parameter and not a property of the device."
+rules = ["analysis.abo_storm"]
+review = "draft"
+
+[term.rank]
+technical = "rank"
+plain = "rank"
+definition = "A group of memory chips that answer one command together. How far ranks can work in parallel during maintenance comes from published descriptions and has not been checked against the DDR5 standard."
+rules = ["ddr5.rank.parallelism"]
+review = "draft"
+
+[term.bank]
+technical = "bank"
+plain = "bank"
+definition = "A part of a rank that can hold one open row at a time."
+rules = []
+review = "draft"
+
+[term.channel]
+technical = "channel"
+plain = "channel"
+definition = "One independent path between the controller and its ranks. Channel scope means that the events of every rank on the path are used."
+rules = []
+review = "draft"
+
+[term.activation]
+technical = "ACT"
+plain = "activation"
+definition = "A command that opens a row so that it can be read or written. Which events a device counts comes from published descriptions and has not been checked against the DDR5 standard."
+rules = ["prac.counter.counted_event"]
+review = "draft"
+
+[term.refresh]
+technical = "REFab"
+plain = "refresh"
+definition = "The periodic command that restores the charge of the rows of a rank. This comes from published descriptions and has not been checked against the DDR5 standard."
+rules = ["ddr5.refresh.timing"]
+review = "draft"
+
+[term.controller_cycle]
+technical = "controller cycle"
+plain = "controller cycle"
+definition = "One clock cycle of the simulated memory controller, the unit in which the simulator records time."
+rules = []
+review = "draft"
+
+[term.tck]
+technical = "tCK"
+plain = "clock period"
+definition = "The length of one controller cycle, recorded with a measure in picoseconds and used to convert its cycles to nanoseconds. How a device converts its own timing parameters comes from published descriptions and has not been checked against the DDR5 standard."
+rules = ["ddr5.timing.rounding"]
+review = "draft"
+
+[term.trfm]
+technical = "tRFM"
+plain = "duration of a maintenance operation"
+definition = "The time one maintenance operation occupies its rank, taken here from the simulated configuration. Its meaning comes from published descriptions and has not been checked against the DDR5 standard."
+rules = ["ddr5.rfm.duration_and_spacing"]
+review = "draft"
+
+[term.capsule]
+technical = "capsule"
+plain = "capsule"
+definition = "A sealed set of files that holds the results of chosen runs, with a manifest that records the hash of every file."
+rules = []
+review = "draft"
+
+[term.comparison_contract]
+technical = "comparison contract"
+plain = "comparison contract"
+definition = "The list of conditions checked for one pair of runs, stored with how each condition was established."
+rules = []
+review = "draft"
+
+[term.claim_level]
+technical = "claim level"
+plain = "kind of comparison"
+definition = "How far a measure can be compared between two runs, decided for each measure from the conditions it depends on."
+rules = []
+review = "draft"
+
+[term.configuration]
+technical = "configuration"
+plain = "configuration"
+definition = "The named set of simulator settings that a run used."
+rules = []
+review = "draft"

@@ -16,6 +16,7 @@ Status: draft. These definitions remain provisional pending technical review. Th
 | [Reference replay](reference-replay.md) | The toyDRAM replay model and the provenance of its rules |
 | [Rule register](rules.md) | Registered rules, their provenance axes, parameter bindings and `rules check` |
 | [Capsules](capsules.md) | Sealed snapshots of run evidence, expectation records, registration and the evaluation order |
+| [View model](view-model.md) | The document a page is drawn from: quantities, evidence boundaries, comparison coverage and validation |
 
 ## How to read a contract
 
@@ -40,6 +41,9 @@ DRAMdpnd keeps several status axes apart. They answer different questions, and a
 | `verification` | One registered rule | `verified`, `derived`, `pending`, `not_in_source`, `conflicting` |
 | `expectation_class` | One evaluated expectation record | `independent`, `implementation_consistency`, `diagnostic` ([capsules](capsules.md)) |
 | `registration` | One expectation record | `retrospective`, `prospective` |
+| `provenance` | One quantity in a view model | `sealed_capsule`, `reconstructed_native`, `schematic` ([view model](view-model.md)) |
+| `reason_class` | One result that is not `observed`, in a view model | `capability_absent`, `parameter_missing`, `evidence_insufficient`, `data_unavailable`, `not_applicable`, `unclassified` |
+| `parameter_class` | One analysis or run parameter | `P0` (re-analysis of recorded evidence), `P1` (new runs) |
 
 `verified` is narrow. It says that a rule's statement was checked against its primary source at the revision recorded in `verified_against`. It does not say that an implementation conforms, that the rule holds for other configurations or revisions, that a measurement is correct or that a mechanism is safe ([rule register](rules.md)).
 

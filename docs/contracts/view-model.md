@@ -1,0 +1,139 @@
+# View model contract
+
+Version: 0.1 (draft). These definitions remain provisional pending technical review.
+
+A view model is one JSON document that holds everything a page about one capsule shows. Python builds it from a sealed [capsule](capsules.md), and a renderer draws it. The document contains stored values, the validity a [comparison contract](comparison-contract.md) gave them, and labels. It adds no measure, and building it computes no difference, ratio or statistic.
+
+`scripts/view_model.py` builds and validates the document. `workbench/src/model/` holds the matching TypeScript types and a decoder.
+
+## Evidence boundaries
+
+A view model generated from a sealed capsule is not itself a sealed capsule. Every part of the document belongs to one of four origins, and `origin` names it where a reader could confuse them.
+
+| `origin` | Content | Covered by the capsule seal |
+| --- | --- | --- |
+| `sealed_observation` | Run identities, stored outputs, pair contracts, limitations and the register identity in the manifest | Yes |
+| `author_annotation` | `annotations.json`, which a person writes beside the seal and may change | No |
+| `generation_check` | The result of `capsule check`, recorded once when the document was made | No |
+| `presentation_content` | Vocabulary, glossary, the renderer and the current rule register | No |
+
+The register at capsule time and the current register keep separate identities. `differs_from_capsule_time` compares their SHA-256 values, and a page shows a difference. The current register never replaces the recorded one.
+
+The check is a record with a time and a platform (operating system and architecture only). A page cannot repeat it, because a browser does not read the files on disk.
+
+## Document
+
+| Field | Content |
+| --- | --- |
+| `view_model_version` | The version of this contract. A reader refuses any other version and names both |
+| `generated_at` | Time of generation, ISO 8601 with a UTC offset |
+| `generator` | DRAMdpnd revision and whether the working tree differed from it |
+| `sources` | Capsule identity and manifest SHA-256, both register identities, the content files with version and SHA-256, and the renderer bundle's SHA-256 values and state (`null` before a page is assembled) |
+| `check` | The recorded capsule check: status, native verification per run, documentation, time and platform |
+| `annotations` | The author's notes, or their absence |
+| `runs` | Identity of each run, its input files and the settings the pairs changed |
+| `comparisons` | One object per stored pair |
+| `coverage` | Every pair of runs in the document and the stored pair that covers it, or none |
+| `measures` | The outputs shown in detail, with their values in every run |
+| `charts` | What a chart draws, as references to quantities |
+| `outputs` | Every stored output of every run with its status and reason, shown in detail or not |
+| `statements` | Sentences with a kind |
+| `expectations` | The message and command shown while no evaluation is rendered |
+| `handoff` | Existing commands that inspect the same evidence, and the relative path of the run-level page when it exists |
+| `vocabulary`, `glossary` | The content package |
+
+An object has exactly the fields its definition names. An unknown field is an error, so a document cannot carry a value that no reader checks.
+
+## Quantity
+
+A quantity is one number with its meaning. Its composite key has these parts: capsule manifest SHA-256, scope (`run`, `pair` or `capsule`), run identities, output key, instance SHA-256, field path inside the output, population and display transform. Two runs that computed an output under the same definition instance share the instance hash, and the run identities keep their keys apart. `id` is a readable form of the key.
+
+`value` holds the stored number and `unit` its unit. An observed quantity has a value, a unit, a population, a displayed form, a provenance and a source. A duration also has `n`, the size of its population. A result with any other status has the value `null` and a reason. `null` never stands for zero.
+
+A run setting is a quantity of kind `setting`. The sealed configuration stores it as text; the quantity holds the whole number that text spells, and its instance hash is `null`. When the [rule register](rules.md) binds the setting for the run's source tree, experiment and configuration, the two values are compared and a disagreement stops generation.
+
+### Statistic labels
+
+`min` is "Shortest", `median` "Median", `mean` "Mean", `max` "Longest" and `count` "Episodes". A statistic never takes another's label, even where their values are equal.
+
+### Display
+
+Cycles are the primary form and nanoseconds the secondary one. The conversion multiplies the stored cycles by the `tCK_ps` of the same output. It uses decimal arithmetic and rounds half to even at one decimal. An output that stores no `tCK_ps` has no nanosecond form, and `display.note` says so. `conversion` records the factor and its source. A renderer prints the displayed form and converts nothing.
+
+## Reasons
+
+`reason` accompanies every status except `observed`. It holds the engine's text and a `reason_class`:
+
+| `reason_class` | Meaning |
+| --- | --- |
+| `capability_absent` | The simulator or its reader does not expose the event |
+| `parameter_missing` | An analysis parameter was not supplied. No new simulation is needed, but the native evidence must be available |
+| `evidence_insufficient` | Events were recorded and do not decide the value |
+| `data_unavailable` | The evidence exists and is not on the generating machine |
+| `not_applicable` | The question has no meaning in this scope |
+| `unclassified` | No class is assigned to the engine's text, which is shown verbatim |
+
+The mapping is an explicit table in `scripts/view_model.py`, keyed by output, status and text. A text that is not in the table is `unclassified`. Where the engine recorded no text, `engine_recorded` is `false` and the reason says that none was recorded.
+
+## Provenance and parameter class
+
+`provenance` says where a view model took a value: `sealed_capsule`, `reconstructed_native` (recomputed from native evidence at generation time) or `schematic` (a teaching drawing without a measured number). Version 0.1 produces only `sealed_capsule`. The kind of evidence behind a number stays on the separate `evidence_class` axis, which is `null` where it is not known. This axis is separate from the provenance classes that the rule register gives a parameter binding.
+
+`parameter_class` separates what a change of a parameter costs. `P0` parameters (the storm gap G, the window W and the warm-up) change by analysing recorded evidence again. `P1` parameters (the operations per alert R and the workload) need new runs.
+
+## Comparison
+
+A comparison is one stored pair. It carries the contract fields with basis, assessment, note and a short summary of the stored evidence, the intervention path, the known limitations verbatim and the validity of each measure.
+
+Validity belongs to a measure within a pair. Each row holds the stored claim level and splits the conditions the measure depends on into three lists: `checked`, `declared` (stated by the author) and `blocking` (not satisfied). Text built from a row names declared conditions apart from checked ones. No comparison or document has a claim level of its own.
+
+`inputs` compares the SHA-256 values of the input programs. `completed_work` compares the instructions each core retired. `accepted_requests` compares the requests the memory system accepted. They are separate objects, because one can be identical while another differs, and no sentence merges them.
+
+`coverage` lists every pair of runs, including those without a stored pair. A view over more than two configurations takes the weakest claim level of its pairs, shows the blocking conditions of each, draws no mark that joins an uncovered pair and says that no comparison contract exists for it.
+
+## Definitions
+
+A definition's text appears only when the current definition has the component hash that the capsule records in `definitions.components`. Otherwise the text is `null` and the note reads "definition text unavailable for this version". The boundaries of a latency measure follow the same rule for the `abo_recovery` episode definition. Each boundary carries its relation (`observed` or `derived`) and whether its mapping is provisional ([episodes](episodes.md)).
+
+## Statements
+
+`kind` is `background`, `observation`, `derived`, `interpretation` or `limitation`. Version 0.1 emits only `limitation`, with the capsule's text verbatim and the runs it limits.
+
+## Content package
+
+`content/vocabulary.toml` holds one entry per axis and value: technical label, plain label and explanation. `content/glossary.toml` holds the terms. Both carry a version, and every entry has a `review` state, `draft` or `reviewed`. A page marks a draft.
+
+A glossary term that describes DDR5 behaviour names its register rules. Their verification is read from the current register at generation time. For a `pending` rule the definition says that it comes from published descriptions and has not been checked against the DDR5 standard.
+
+## Validation
+
+Validation has two layers. Both report every problem they find, and an invalid document is not written.
+
+Document validation checks what the document shows on its own: structure, references between its parts and the invariants below. Capsule binding checks the document against the capsule it cites: every sealed value, status, reason and exclusion, the pair contracts, the limitations, the register at capsule time and every source reference. A generated page passes both. A document that cites no capsule on disk, such as a test fixture, can pass only the first. No field turns binding off.
+
+The TypeScript decoder checks structure and references, not the scientific invariants. Shared fixtures in `tests/fixtures/view-model/` hold both sides to the same decision.
+
+| Invariant | Layer |
+| --- | --- |
+| The version is this contract's version | Document, decoder |
+| Every object has exactly its fields, with known values on every axis | Document, decoder |
+| References inside the document resolve and identities are unique | Document, decoder |
+| An observed quantity is complete; any other status has a `null` value and a reason | Document |
+| A quantity's `id` follows from its composite key | Document |
+| A ratio carries its denominator | Document |
+| A schematic item carries no measured number | Document |
+| Every label term is in the glossary, and every emitted value is in the vocabulary | Document |
+| A measure or chart states exactly the validity of its stored pairs, and the weakest where it covers several | Document |
+| Checked, declared and blocking conditions partition the dependencies, and a declared condition is never listed as checked | Document |
+| Coverage lists every pair of runs, and an uncovered pair is stated | Document |
+| Input programs and completed work are never merged into one statement | Document |
+| Origins are correct, and a register difference is stated | Document |
+| An `associated` relation is not worded as a cause | Document |
+| No field is named score, rating, grade or health | Document |
+| No string holds an absolute path, a home directory, a user or host name, or private records | Document |
+| Sealed values, statuses, reasons, pair contracts and limitations equal the capsule | Binding |
+| Every source reference resolves | Binding |
+
+## Versioning
+
+A change that adds, removes or reinterprets a field increments the version, and a renderer supports exactly one version. Pages are generated files. A page made under an older version is made again from its capsule and not converted.
