@@ -49,7 +49,7 @@ async function open(name, options = {}, hash = "") {
 const routes = (page) => page.evaluate(() => {
   const model = JSON.parse(document.getElementById("view-model").textContent);
   const base = `#/capsule/${model.sources.capsule.name}/${model.sources.capsule.capsule_id}`;
-  return { base, all: ["overview", "comparison", ...model.comparisons.map((item) => `comparison/${item.id}`), "measure", ...model.measures.map((item) => `measure/${item.output_key}`), "evidence", "expectations"] };
+  return { base, all: ["overview", "comparison", ...model.comparisons.map((item) => `comparison/${item.id}`), "measure", ...model.measures.map((item) => `measure/${item.output_key}`), "episode", ...(model.episodes?.runs ?? []).flatMap((row) => row.episodes.map((item) => `episode/${item.id}`)), "evidence", "expectations"] };
 });
 const visit = (page, hash) => page.evaluate((target) => new Promise((resolve) => {
   if (location.hash === target) return resolve();
@@ -135,6 +135,82 @@ for (const name of whole) {
   });
 }
 
+for (const name of whole) {
+  await check(`${name}: selecting a boundary marks it, its command and the way they are linked`, async () => {
+    const { page, close } = await open(name);
+    const { base } = await routes(page);
+    const data = await page.evaluate(() => JSON.parse(document.getElementById("view-model").textContent));
+    const plain = (axis, value) => data.vocabulary[axis][value].plain;
+    let selected = 0;
+    for (const item of data.episodes.runs.flatMap((row) => row.episodes)) {
+      await visit(page, `${base}/episode/${item.id}`);
+      const state = () => page.evaluate(() => ({
+        pressed: [...document.querySelectorAll("button.choice")].flatMap((button, at) => (button.getAttribute("aria-pressed") === "true" ? [at] : [])),
+        glyphs: [...document.querySelectorAll(".glyph.selected")].map((glyph) => glyph.id), guides: [...document.querySelectorAll(".guide.selected")].map((guide) => guide.id),
+        rows: [...document.querySelectorAll("tbody tr.selected")].map((row) => { const box = row.closest(".window").getBoundingClientRect(); const { top, bottom } = row.getBoundingClientRect(); return { text: row.textContent, seen: top < box.bottom && bottom > box.top }; }),
+        message: document.querySelector("[aria-live]").textContent,
+      }));
+      assert.deepEqual(await state(), { pressed: [], glyphs: [], guides: [], rows: [], message: "Select a boundary to mark its command." });
+      assert.equal(await page.locator(".glyph").count(), item.boundaries.length);
+      assert.equal(await page.locator("main strong.tag", { hasText: plain("provenance", "reconstructed_native") }).count(), 2);
+      for (const [at, part] of item.boundaries.entries()) {
+        if (at % 2 === 0) {
+          await page.locator("button.choice").nth(at).focus();
+          await page.keyboard.press("Enter");
+        } else await page.locator(`[id="glyph-${part.id}"] .number`).click();
+        const { pressed, glyphs, guides, rows, message } = await state();
+        assert.deepEqual([pressed, glyphs, guides], [[at], [`glyph-${part.id}`], [`guide-${part.id}`]]);
+        assert.ok(message.includes(plain("boundary", part.boundary)) && message.includes(plain("relation", part.relation)) && message.includes(`cycle ${part.cycle}`), message);
+        assert.equal(message.includes("provisional mapping"), part.provisional, message);
+        const command = item.commands.rows.find((row) => row.id === part.command);
+        assert.equal(rows.length, command === undefined ? 0 : 1, part.id);
+        if (command === undefined) assert.ok(message.includes("No command in the trace is linked"), message);
+        else {
+          assert.ok(message.includes(`${plain("command_link", part.command_link)}: ${command.command} at cycle ${command.cycle}`), message);
+          assert.ok(rows[0].seen && rows[0].text.startsWith(String(command.cycle)) && rows[0].text.includes(`${at + 1}, ${plain("boundary", part.boundary)}${plain("relation", part.relation)}`), rows[0].text);
+        }
+        selected += 1;
+      }
+    }
+    await close();
+    return `${selected} boundaries`;
+  });
+
+  await check(`${name}: overlaps are named as overlaps, and a run that was not recomputed shows its state and no episode`, async () => {
+    const { page, close } = await open(name);
+    const { base } = await routes(page);
+    const data = await page.evaluate(() => JSON.parse(document.getElementById("view-model").textContent));
+    let bands = 0;
+    for (const item of data.episodes.runs.flatMap((row) => row.episodes)) {
+      await visit(page, `${base}/episode/${item.id}`);
+      const labels = await page.locator("svg .band-label").allTextContents();
+      assert.deepEqual(labels.sort(), item.overlaps.map((part) => `overlaps: ${data.vocabulary.overlap[part.kind].plain}`).sort());
+      assert.equal(await page.evaluate(() => document.querySelectorAll("marker, [marker-end], [marker-start]").length), 0);
+      assert.doesNotMatch(await page.textContent("main"), /\b(caus(?:e|es|ed|ing)|delayed by|because of|due to|led to|results? in)\b|[\u2190-\u21ff]/i);
+      bands += labels.length;
+    }
+    await visit(page, `${base}/episode`);
+    for (const [at, row] of data.episodes.runs.entries()) {
+      const shown = page.locator("tbody tr").nth(at);
+      assert.ok((await shown.textContent()).includes(data.vocabulary.reconstruction[row.state].plain));
+      assert.equal(await shown.locator("a").count(), row.episodes.length);
+      for (const definition of row.differing_definitions) assert.ok((await shown.textContent()).includes(definition));
+    }
+    assert.ok((await page.textContent("main")).includes(data.episodes.rule));
+    await close();
+    return `${bands} bands`;
+  });
+}
+
+if (whole.includes("real")) await check("the page of the stored capsule stays within its size budgets", () => {
+  const text = readFileSync(path.join(pages, "real.html"));
+  const model = /id="view-model">(.*?)<\/script>/s.exec(text.toString())[1];
+  const recomputed = JSON.parse(model).episodes.runs.filter((row) => row.state === "available").length;
+  assert.ok(recomputed > 0, "no episode was recomputed, so the size with episodes was not tested");
+  assert.ok(text.length <= 5e6 && Buffer.byteLength(model) <= 3e6, `${text.length} and ${Buffer.byteLength(model)} bytes`);
+  return `page ${text.length} bytes, view model ${Buffer.byteLength(model)} bytes, ${recomputed} runs recomputed`;
+});
+
 await check("address text that names nothing shows the not-found view and creates nothing", async () => {
   const { page, close } = await open("synthetic");
   const { base } = await routes(page);
@@ -210,7 +286,7 @@ await check("a stale renderer shows its banner and a current one does not", asyn
 await check("a document of another version is refused with both versions named", async () => {
   const { page, close } = await open("other-version");
   const text = await page.textContent("main");
-  assert.ok(text.includes("This page cannot be shown") && text.includes("9.9") && text.includes("0.1"), text);
+  assert.ok(text.includes("This page cannot be shown") && text.includes("9.9") && text.includes("0.2"), text);
   assert.equal(await page.locator("nav").count(), 0);
   await close();
 });
@@ -252,10 +328,16 @@ if (shots && whole.includes("real")) {
       for (const name of whole) {
         const { page, close } = await open(name, { viewport: { width, height }, colorScheme });
         const { base, all } = await routes(page);
-        const pick = name === "real" ? all : all.filter((route) => /^(overview|comparison\/|measure\/)/.test(route)).filter((route, at, list) => list.findIndex((other) => other.split("/")[0] === route.split("/")[0]) === at);
+        // One listed as clean and one not listed as clean per run are enough of the episodes.
+        const episodes = await page.evaluate(() => JSON.parse(document.getElementById("view-model").textContent).episodes.runs.flatMap((row) => row.episodes.filter((item, at) => at === 0 || at === row.episodes.length - 1).map((item) => `episode/${item.id}`)));
+        const pick = name === "real" ? all.filter((route) => !route.startsWith("episode/") || episodes.includes(route)) : all.filter((route) => /^(overview|comparison\/|measure\/|episode\/)/.test(route)).filter((route, at, list) => list.findIndex((other) => other.split("/")[0] === route.split("/")[0]) === at);
         for (const route of [...pick, ...(name === "real" ? ["nothing"] : [])]) {
           await visit(page, `${base}/${route}`);
           await page.screenshot({ path: path.join(shots, `${name}-${route.replace(/[^\w.]+/g, "-")}-${colorScheme}-${width}x${height}.png`), fullPage: true });
+          if (route === episodes.at(-1)) {
+            await page.locator("button.choice").nth(-2).click();
+            await page.screenshot({ path: path.join(shots, `${name}-${route.replace(/[^\w.]+/g, "-")}-selected-${colorScheme}-${width}x${height}.png`), fullPage: true });
+          }
         }
         await close();
       }

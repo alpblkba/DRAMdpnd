@@ -41,7 +41,7 @@ DRAMdpnd keeps several status axes apart. They answer different questions, and a
 | `verification` | One registered rule | `verified`, `derived`, `pending`, `not_in_source`, `conflicting` |
 | `expectation_class` | One evaluated expectation record | `independent`, `implementation_consistency`, `diagnostic` ([capsules](capsules.md)) |
 | `registration` | One expectation record | `retrospective`, `prospective` |
-| `provenance` | One quantity in a view model | `sealed_capsule`, `reconstructed_native`, `schematic` ([view model](view-model.md)) |
+| `provenance` | One quantity or one recomputed item in a view model | `sealed_capsule`, `reconstructed_native`, `schematic` ([view model](view-model.md)) |
 | `reason_class` | One result that is not `observed`, in a view model | `capability_absent`, `parameter_missing`, `evidence_insufficient`, `data_unavailable`, `not_applicable`, `unclassified` |
 | `parameter_class` | One analysis or run parameter | `P0` (re-analysis of recorded evidence), `P1` (new runs) |
 

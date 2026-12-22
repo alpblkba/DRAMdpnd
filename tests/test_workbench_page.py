@@ -206,7 +206,7 @@ class Open(unittest.TestCase):
 
 # Every pair of tokens that text or a graphic is drawn with; text needs 4.5:1 and a graphic 3:1.
 TEXT = [(ink, surface) for ink in ("text", "text-secondary", "link") for surface in ("surface", "surface-raised", "surface-sealed")]
-GRAPHIC = [(mark, "surface") for mark in ("series", "axis", "line-strong", "focus")] + [("line-strong", "surface-raised"), ("line-strong", "surface-sealed"), ("focus", "surface-raised"), ("focus", "surface-sealed")]
+GRAPHIC = [(mark, "surface") for mark in ("series", "axis", "line-strong", "focus")] + [("line-strong", "surface-raised"), ("series", "surface-raised"), ("line-strong", "surface-sealed"), ("focus", "surface-raised"), ("focus", "surface-sealed")]
 
 
 def luminance(colour):

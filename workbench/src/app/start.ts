@@ -7,6 +7,7 @@ import type { Route } from "../model/routes.ts";
 import { assertNever } from "../model/types.ts";
 import type { ViewModel } from "../model/types.ts";
 import { comparison } from "../screens/comparison.ts";
+import { episode } from "../screens/episode.ts";
 import { evidence } from "../screens/evidence.ts";
 import { evidenceBar } from "../screens/evidence_bar.ts";
 import { measure } from "../screens/measure.ts";
@@ -28,6 +29,7 @@ function screen(model: ViewModel, route: Route): HTMLElement[] {
     case "overview": return overview(model);
     case "comparison": return comparison(model, route.pair);
     case "measure": return measure(model, route.measure);
+    case "episode": return episode(model, route.episode);
     case "evidence": return evidence(model);
     case "expectations": return expectations(model);
     case "not_found": return notFound(model);
@@ -36,7 +38,7 @@ function screen(model: ViewModel, route: Route): HTMLElement[] {
 }
 
 const VIEWS: readonly (readonly [string, Route])[] = [
-  ["Overview", { view: "overview" }], ["Comparisons", { view: "comparison", pair: null }], ["Measures", { view: "measure", measure: null }], ["Evidence", { view: "evidence" }], ["Expectations", { view: "expectations" }],
+  ["Overview", { view: "overview" }], ["Comparisons", { view: "comparison", pair: null }], ["Measures", { view: "measure", measure: null }], ["Episodes", { view: "episode", episode: null }], ["Evidence", { view: "evidence" }], ["Expectations", { view: "expectations" }],
 ];
 
 function navigation(model: ViewModel, route: Route): HTMLElement {

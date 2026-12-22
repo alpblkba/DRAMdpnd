@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 import test_suite_isolation  # noqa: E402,F401  the suite uses a temporary event cache
 import capsule  # noqa: E402
+import reconstruction  # noqa: E402
 import rules  # noqa: E402
 import view_model  # noqa: E402
 
@@ -53,7 +54,8 @@ class Content(unittest.TestCase):
         measures = compare.MEASURES | compare.EPISODE_MEASURES | compare.REQUEST_MEASURES | compare.ANALYSIS_MEASURES
         self.assertEqual(set(axes["measure"]), set(measures))
         self.assertLessEqual({spec["window"] for spec in measures.values()}, set(axes["window"]))
-        self.assertEqual(set(axes["boundary"]) | {"rfm_issue"}, set(episodes.BOUNDARIES))
+        self.assertEqual(set(axes["boundary"]), set(episodes.BOUNDARIES))
+        self.assertEqual(set(axes["overlap"]), {"refab_busy", "other_rfmab_busy"})
         for _, family, population, window, fields, columns, _ in view_model.DETAILS:
             self.assertIn(family, axes["measure"])
             self.assertIn(population, axes["population"])
@@ -90,7 +92,7 @@ class Content(unittest.TestCase):
 
     def test_details_name_only_glossary_terms(self):
         terms = set(view_model.load_content()["glossary"]["term"])
-        self.assertLessEqual({term for item in view_model.DETAILS for term in item[-1]} | {"controller_cycle"}, terms)
+        self.assertLessEqual({term for item in view_model.DETAILS for term in item[-1]} | {"controller_cycle"} | set(reconstruction.TERMS), terms)
 
 
 class DocumentValidation(unittest.TestCase):

@@ -1,7 +1,7 @@
 // The one place that creates elements. Text is set with textContent, attributes come from an allowlist and a link target has one of two forms.
 import type { Mark } from "../model/mark.ts";
 
-const ATTRIBUTES = ["class", "id", "scope", "role", "tabindex", "lang", "colspan", "open", "aria-label", "aria-labelledby", "aria-current", "aria-hidden", "aria-live"] as const;
+const ATTRIBUTES = ["class", "id", "scope", "role", "tabindex", "lang", "colspan", "open", "aria-label", "aria-labelledby", "aria-current", "aria-pressed", "aria-hidden", "aria-live"] as const;
 const DRAWING = ["class", "viewBox", "width", "height", "x", "y", "x1", "x2", "y1", "y2", "cx", "cy", "r", "d", "text-anchor", "dominant-baseline", "role", "aria-labelledby", "aria-label", "aria-hidden", "id"];
 const ROUTE = /^#\/[^\s]*$/;
 const RELATIVE_FILE = /^(?:\.\.\/)*[\w-][\w.-]*(?:\/[\w-][\w.-]*)*$/;

@@ -5,6 +5,7 @@ export type Route =
   | { view: "overview" }
   | { view: "comparison"; pair: string | null }
   | { view: "measure"; measure: string | null }
+  | { view: "episode"; episode: string | null }
   | { view: "evidence" }
   | { view: "expectations" }
   | { view: "not_found" };
@@ -15,7 +16,7 @@ function encode(part: string): string {
 
 export function href(document: ViewModel, route: Route): string {
   const { name, capsule_id } = document.sources.capsule;
-  const item = route.view === "comparison" ? route.pair : route.view === "measure" ? route.measure : null;
+  const item = route.view === "comparison" ? route.pair : route.view === "measure" ? route.measure : route.view === "episode" ? route.episode : null;
   const view = route.view === "not_found" ? "overview" : route.view;
   return `#/${["capsule", name, capsule_id, view, ...(item === null ? [] : [item])].map(encode).join("/")}`;
 }
@@ -26,6 +27,7 @@ export function parse(document: ViewModel, hash: string): Route {
     { view: "overview" }, { view: "evidence" }, { view: "expectations" },
     { view: "comparison", pair: null }, ...document.comparisons.map((item): Route => ({ view: "comparison", pair: item.id })),
     { view: "measure", measure: null }, ...document.measures.map((item): Route => ({ view: "measure", measure: item.output_key })),
+    { view: "episode", episode: null }, ...(document.episodes?.runs ?? []).flatMap((row) => row.episodes.map((item): Route => ({ view: "episode", episode: item.id }))),
   ];
   const plain = (text: string): string | null => {
     try {

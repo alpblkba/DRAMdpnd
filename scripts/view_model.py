@@ -1,4 +1,4 @@
-"""Build and validate the view model of one sealed capsule (docs/contracts/view-model.md). It reads stored outputs and contracts and computes no measure."""
+"""Build and validate the view model of one sealed capsule (docs/contracts/view-model.md). It reads stored outputs and contracts and computes no measure. The episodes of a few alerts come from scripts/reconstruction.py and are marked as recomputed."""
 import getpass
 import json
 import platform
@@ -13,11 +13,12 @@ from pathlib import Path
 
 import capsule
 import evidence
+import reconstruction
 from evidence import EvidenceError
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
-VIEW_MODEL_VERSION = "0.1"
+VIEW_MODEL_VERSION = "0.2"
 
 
 class ViewModelError(EvidenceError):
@@ -37,6 +38,7 @@ ENUMS = {
     "origin": ("sealed_observation", "author_annotation", "generation_check", "presentation_content"), "relation": ("observed", "derived", "associated"),
     "renderer_state": ("current", "stale"), "equality": ("identical", "different", "not_recorded"), "statistic": ("min", "median", "mean", "max", "count"),
     "contract_field": ("intervention", "controlled_variables", "workload_equivalence", "observation_window", "observation_equivalence", "measurement_equivalence", "termination_condition", "known_limitations"),
+    "reconstruction": ("available", "data_unavailable", "definition_mismatch"), "episode_group": ("clean", "not_clean"), "command_link": ("issue", "computed_from", "same_cycle"),
     "kind": ("duration", "count", "setting", "ratio"), "scope": ("run", "pair", "capsule"), "review": ("draft", "reviewed"),
 }
 # Fields of a document that carry technical identifiers rather than vocabulary values.
@@ -360,6 +362,10 @@ def build(folder, check=None, content=None, renderer=None, page_directory=None, 
     commands = [{"command": f"dramdpnd capsule check {reference}", "purpose": "Checks every sealed file and every run's original output again", "run_id": None}]
     commands += [{"command": f"dramdpnd {verb} {run['run_id']}", "purpose": purpose, "run_id": run["run_id"]} for run in runs for verb, purpose in (("inspect", "Shows the run's recorded identity and files"), ("verify", "Checks the run's recorded files against their hashes"))]
     commands.append({"command": f"dramdpnd open capsule {reference}", "purpose": "Makes this page again", "run_id": None})
+    try:
+        episode_section = reconstruction.section(manifest, check["native_verification"], entries, current)
+    except EvidenceError as error:
+        raise ViewModelError(f"the episodes could not be recomputed: {error}") from error
     state = capsule.repository_state()
     document = {
         "view_model_version": VIEW_MODEL_VERSION, "generated_at": now or datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -374,7 +380,7 @@ def build(folder, check=None, content=None, renderer=None, page_directory=None, 
         "check": {"origin": "generation_check", "status": check["status"], "documentation": check["documentation"], "native_verification": [{"run_id": run, "state": value} for run, value in check["native_verification"].items()], "limitations": check["limitations"],
                   "checked_at": checked_at, "platform": f"{platform.system()} {platform.machine()}"},
         "annotations": {"origin": "author_annotation", "present": notes["annotations_sha256"] is not None, "documentation": notes["documentation"], "sha256": notes["annotations_sha256"], "intent": written.get("intent") or None, "findings": written.get("findings") or None},
-        "runs": runs, "comparisons": comparisons, "coverage": coverage, "measures": measures, "charts": [chart(charted, runs, coverage, vocabulary)] if charted else [], "outputs": inventory, "statements": statements,
+        "runs": runs, "comparisons": comparisons, "coverage": coverage, "measures": measures, "charts": [chart(charted, runs, coverage, vocabulary)] if charted else [], "episodes": episode_section, "outputs": inventory, "statements": statements,
         "expectations": {"message": "No expectation evaluations exist for this capsule yet", "command": f"dramdpnd atlas check RECORD --capsule {reference}"},
         "handoff": {"commands": commands, "legacy_page": "../../index.html" if legacy.is_file() and page.parent.parent == legacy.parent else None},
         "vocabulary": vocabulary,
@@ -409,6 +415,11 @@ QUANTITY = {
 BOUNDARY = {"name": "str", "boundary": "str", "relation": "@relation", "text": "str", "provisional": "bool"}
 SIDES = {"equality": "@equality", "meaning": "str", "rows": [{"name": "str", "a": "scalar?", "b": "scalar?"}]}
 ENTRY = {"technical": "str", "plain": "str", "explanation": "str", "review": "@review"}
+RECONSTRUCTED = {"provenance": "@provenance"}
+EPISODE = {"id": "str", "index": "int", "group": "@episode_group", "start": "int", "end": "int", "lanes": [{"id": "str", "name": "str"}],
+           "boundaries": [{"id": "str", "boundary": "str", "relation": "@relation", "provisional": "bool", "text": "str", "lane": "str", "cycle": "int", "command": "str?", "command_link": "@command_link?"} | RECONSTRUCTED],
+           "overlaps": [{"id": "str", "kind": "str", "relation": "@relation", "lane": "str", "start": "int", "end": "int", "command": "str?"} | RECONSTRUCTED],
+           "commands": {"total": "int", "rows": [{"id": "str", "cycle": "int", "command": "str", "lane": "str", "address": ["str"], "source_file": "str", "source_line": "int"} | RECONSTRUCTED]}} | RECONSTRUCTED
 SCHEMA = {
     "view_model_version": "str", "generated_at": "str", "generator": {"revision": "str?", "working_tree_differs": "bool"},
     "sources": {"capsule": {"origin": "@origin", "name": "str", "capsule_id": "str", "format_version": "str", "manifest_sha256": "str", "created_at": "str", "directory": "str"},
@@ -430,6 +441,8 @@ SCHEMA = {
                   "validity": [{"comparison": "str", "claim_level": "@claim_level", "blocking": BLOCKING, "checked": ["@contract_field"], "declared": ["@contract_field"], "other_reasons": ["str"]}]}],
     "charts": [{"id": "str", "measure": "str", "title": "str", "setting_label": "str?", "unit": "str", "series": [{"run_id": "str", "configuration": "str", "setting": "str?", "statistics": [{"statistic": "@statistic", "quantity": "str"}]}],
                 "claim_level": "@claim_level?", "comparisons": ["str"], "caption": ["str"]}],
+    "episodes": Maybe({"episode_type": "str", "version": "str", "classification": "str", "rule": "str", "per_group": "int", "address_levels": ["str"], "terms": ["str"],
+                       "runs": [{"run_id": "str", "configuration": "str", "state": "@reconstruction", "differing_definitions": ["str"], "durations": [{"name": "str", "cycles": "int", "evidence_class": "@evidence_class", "source": "str"}], "episodes": [EPISODE]}]} | RECONSTRUCTED),
     "outputs": [{"run_id": "str", "output_key": "str", "definition": "str", "version": "str", "instance_sha256": "str", "status": "@status", "reason": REASON, "detail": "bool", "source": SOURCE}],
     "statements": [{"kind": "@statement_kind", "text": "str", "scope": "@scope", "runs": ["str"], "source": SOURCE}],
     "expectations": {"message": "str", "command": "str"}, "handoff": {"commands": [{"command": "str", "purpose": "str", "run_id": "str?"}], "legacy_page": "str?"},
@@ -485,11 +498,66 @@ def reference_problems(document):
             out.append(f"chart {item['id']} names an unknown measure {item['measure']}")
         out += [f"chart {item['id']} names an unknown comparison {name}" for name in item["comparisons"] if name not in compared]
         out += [f"chart {item['id']} names an unknown quantity {name}" for row in item["series"] for name in [row["setting"], *(s["quantity"] for s in row["statistics"])] if name is not None and name not in quantities]
+    for row, item in all_episodes(document):
+        out += [f"episode {item['id']} names an unknown run {row['run_id']}"] if row["run_id"] not in runs else []
+        lanes, commands = [lane["id"] for lane in item["lanes"]], [command["id"] for command in item["commands"]["rows"]]
+        ids = [*lanes, *commands, *(part["id"] for part in item["boundaries"] + item["overlaps"])]
+        out += [f"episode {item['id']}: {value} appears twice" for value, count in Counter(ids).items() if count > 1]
+        out += [f"episode {item['id']}: {part['id']} names an unknown lane {part['lane']}" for part in item["boundaries"] + item["overlaps"] + item["commands"]["rows"] if part["lane"] not in lanes]
+        out += [f"episode {item['id']}: {part['id']} names an unknown command {part['command']}" for part in item["boundaries"] + item["overlaps"] if part["command"] is not None and part["command"] not in commands]
+        out += [f"episode {item['id']}: {command['id']} has {len(command['address'])} address parts for {len(document['episodes']['address_levels'])} levels" for command in item["commands"]["rows"] if len(command["address"]) != len(document["episodes"]["address_levels"])]
+    out += [f"episode {value} appears twice" for value, count in Counter(item["id"] for _, item in all_episodes(document)).items() if count > 1]
     return out
 
 
 def all_quantities(document):
     return [q for run in document["runs"] for q in run["settings"]] + [q for item in document["measures"] for row in item["per_run"] for q in row["quantities"]]
+
+
+def all_episodes(document):
+    """Every reconstructed episode with the run it belongs to."""
+    return [(row, item) for row in (document["episodes"] or {"runs": []})["runs"] for item in row["episodes"]]
+
+
+def episode_problems(document):
+    """The invariants of the reconstructed episodes: marked as recomputed, chosen by the stated rule, and every link consistent with the cycles it joins."""
+    section = document["episodes"]
+    if section is None:
+        return []
+    out = []
+    if [row["run_id"] for row in section["runs"]] != [run["run_id"] for run in document["runs"]]:
+        out.append("the reconstructed episodes do not list every run once")
+    for row in section["runs"]:
+        if (row["state"] == "available") != bool(row["episodes"]) or (row["state"] == "definition_mismatch") != bool(row["differing_definitions"]):
+            out.append(f"episodes of {row['run_id']}: state {row['state']} does not fit what is shown")
+        for group in ENUMS["episode_group"]:
+            indices = [item["index"] for item in row["episodes"] if item["group"] == group]
+            if len(indices) > section["per_group"] or indices != sorted(set(indices)):
+                out.append(f"episodes of {row['run_id']}: the {group} episodes do not follow the stated rule")
+        lengths = {item["cycles"] for item in row["durations"]}
+        for item in row["episodes"]:
+            name, commands = f"episode {item['id']}", {command["id"]: command for command in item["commands"]["rows"]}
+            if item["id"] != f"{row['run_id']}:{item['index']}":
+                out.append(f"{name}: its id does not follow from its run and index")
+            if any(part["cycle"] < item["start"] or part["cycle"] > item["end"] for part in item["boundaries"] + item["commands"]["rows"]) or any(part["start"] > item["end"] or part["end"] <= item["start"] for part in item["overlaps"]):
+                out.append(f"{name}: something lies outside its cycles")
+            if any([part["cycle"] for part in rows] != sorted(part["cycle"] for part in rows) for rows in (item["boundaries"], item["commands"]["rows"])):
+                out.append(f"{name}: boundaries or commands are not in the order of their cycles")
+            if item["commands"]["total"] < len(commands):
+                out.append(f"{name}: shows more commands than it counts")
+            for part in item["boundaries"]:
+                command = commands.get(part["command"])
+                if (command is None) != (part["command_link"] is None) or part["relation"] == "associated" or (part["relation"] == "derived") != (part["command_link"] == "computed_from"):
+                    out.append(f"{name}: the link of {part['id']} does not fit its relation")
+                elif command and (part["cycle"] - command["cycle"] not in lengths if part["command_link"] == "computed_from" else part["cycle"] != command["cycle"]):
+                    out.append(f"{name}: {part['id']} does not fit the cycle of its command")
+            for part in item["overlaps"]:
+                if part["relation"] != "associated":
+                    out.append(f"{name}: {part['id']} is an overlap and has relation {part['relation']}")
+                if part["end"] - part["start"] not in lengths or (part["command"] is not None and commands[part["command"]]["cycle"] != part["start"]):
+                    out.append(f"{name}: {part['id']} does not fit its command and duration")
+    marked = [("the section", section), *((part.get("id", ""), part) for _, item in all_episodes(document) for part in [item, *item["boundaries"], *item["overlaps"], *item["commands"]["rows"]])]
+    return out + [f"reconstructed episodes: {name} is marked {part['provenance']}" for name, part in marked if part["provenance"] != "reconstructed_native"]
 
 
 CAUSAL = re.compile(r"\b(caus(?:e|es|ed|ing)|delayed by|because of|due to|led to|leads to|results? in)\b", re.I)
@@ -596,6 +664,7 @@ def problems(document):
             out.append(f"chart {item['id']}: its claim level is not the weakest of its pairs")
         drawn = {row["run_id"] for row in item["series"]}
         out += [f"chart {item['id']}: its caption leaves out: {pair['statement']}" for pair in covered if pair["comparison"] is None and {pair["a"], pair["b"]} <= drawn and pair["statement"] not in item["caption"]]
+    out += episode_problems(document) + [f"reconstructed episodes: term {term} is not in the glossary" for term in (document["episodes"] or {"terms": []})["terms"] if term not in terms]
     sources = document["sources"]
     expected = [(sources["capsule"], "sealed_observation"), (sources["register_at_capsule_time"], "sealed_observation"), (sources["register_current"], "presentation_content"), (document["check"], "generation_check"), (document["annotations"], "author_annotation"), *((item, "presentation_content") for item in sources["content"])]
     expected += [(sources["renderer"], "presentation_content")] if sources["renderer"] else []
@@ -615,6 +684,7 @@ def problems(document):
     labelled += [("exclusion", row["exclusion"]) for item in all_quantities(document) for row in item["scope"]["excluded"]] + [("output", item["output_key"]) for item in document["outputs"]]
     labelled += [("column", column["name"]) for item in document["measures"] for row in item["per_run"] if row["records"] for column in row["records"]["columns"]]
     labelled += [("parameter", row["name"]) for item in document["measures"] for row in item["parameters"]] + [("boundary", side["boundary"]) for item in document["measures"] if item["boundaries"] for side in item["boundaries"].values()]
+    labelled += [(axis, value) for _, item in all_episodes(document) for axis, value in [*(("boundary", part["boundary"]) for part in item["boundaries"]), *(("overlap", part["kind"]) for part in item["overlaps"])]]
     labelled += [(axis, value) for axis, values in ENUMS.items() if axis not in UNLABELLED for value in values]
     out += [f"vocabulary has no entry for {axis} {value}" for axis, value in dict.fromkeys(labelled) if value not in vocabulary.get(axis, {})]
     return out + privacy_problems(document)
@@ -698,6 +768,13 @@ def binding_problems(document, folder, page_directory):
         record = read(item["source"]["file"])
         if record is not None:
             differ(f"comparison {item['id']}", item, comparison(record, document["runs"]))
+    outputs = {run["run_id"]: read(f"outputs/{run['run_id']}.json") or {} for run in manifest["runs"]}
+    if document["episodes"] is not None:
+        import compare
+        native = {row["run_id"]: row["state"] for row in document["check"]["native_verification"]}
+        out += reconstruction.binding_problems(document["episodes"], manifest, native, outputs, compare.definitions())
+    elif reconstruction.applies(outputs):
+        out.append("the reconstructed episodes are left out")
     notes = read("limitations.json") or {}
     differ("the limitation statements", [(item["source"]["key"], item["text"]) for item in document["statements"]], [(f"{scope}.{index}", text) for scope, texts in notes.items() for index, text in enumerate(texts)])
     out += [f"statement source {item['source']['file']} is not a sealed file" for item in document["statements"] if item["source"]["file"] not in manifest["files"]]

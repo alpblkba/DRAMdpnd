@@ -814,6 +814,538 @@
      "set": "see the tracelog"
     }
    ]
+  },
+  {
+   "name": "an episode marked as sealed",
+   "valid": false,
+   "expect": "is marked sealed_capsule",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "provenance"
+     ],
+     "set": "sealed_capsule"
+    }
+   ]
+  },
+  {
+   "name": "a boundary marked as sealed",
+   "valid": false,
+   "expect": "boundary-2 is marked sealed_capsule",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "boundaries",
+      1,
+      "provenance"
+     ],
+     "set": "sealed_capsule"
+    }
+   ]
+  },
+  {
+   "name": "an overlap marked as schematic",
+   "valid": false,
+   "expect": "overlap-1 is marked schematic",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      2,
+      "overlaps",
+      0,
+      "provenance"
+     ],
+     "set": "schematic"
+    }
+   ]
+  },
+  {
+   "name": "a command marked as sealed",
+   "valid": false,
+   "expect": "line-1 is marked sealed_capsule",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "commands",
+      "rows",
+      0,
+      "provenance"
+     ],
+     "set": "sealed_capsule"
+    }
+   ]
+  },
+  {
+   "name": "the section marked as sealed",
+   "valid": false,
+   "expect": "the section is marked",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "provenance"
+     ],
+     "set": "sealed_capsule"
+    }
+   ]
+  },
+  {
+   "name": "episodes that leave a run out",
+   "valid": false,
+   "expect": "do not list every run",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      1
+     ],
+     "remove": true
+    }
+   ]
+  },
+  {
+   "name": "unavailable evidence with episodes",
+   "valid": false,
+   "expect": "does not fit what is shown",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "state"
+     ],
+     "set": "data_unavailable"
+    }
+   ]
+  },
+  {
+   "name": "a definition mismatch without the definitions",
+   "valid": false,
+   "expect": "does not fit what is shown",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      2,
+      "differing_definitions"
+     ],
+     "set": []
+    }
+   ]
+  },
+  {
+   "name": "more episodes than the rule allows",
+   "valid": false,
+   "expect": "do not follow the stated rule",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "per_group"
+     ],
+     "set": 1
+    }
+   ]
+  },
+  {
+   "name": "episodes out of order",
+   "valid": false,
+   "expect": "do not follow the stated rule",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "index"
+     ],
+     "set": 5
+    },
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "id"
+     ],
+     "set": "synthetic-run-w:5"
+    }
+   ]
+  },
+  {
+   "name": "an episode id that ignores its index",
+   "valid": false,
+   "expect": "its id does not follow",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "index"
+     ],
+     "set": 1
+    }
+   ]
+  },
+  {
+   "name": "a boundary outside the episode",
+   "valid": false,
+   "expect": "lies outside its cycles",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "boundaries",
+      0,
+      "cycle"
+     ],
+     "set": 999
+    }
+   ]
+  },
+  {
+   "name": "an overlap that ends before the episode",
+   "valid": false,
+   "expect": "lies outside its cycles",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      2,
+      "overlaps",
+      1,
+      "start"
+     ],
+     "set": 1900
+    },
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      2,
+      "overlaps",
+      1,
+      "end"
+     ],
+     "set": 1950
+    }
+   ]
+  },
+  {
+   "name": "boundaries out of order",
+   "valid": false,
+   "expect": "not in the order of their cycles",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "boundaries",
+      0,
+      "cycle"
+     ],
+     "set": 1041
+    }
+   ]
+  },
+  {
+   "name": "more commands than counted",
+   "valid": false,
+   "expect": "more commands than it counts",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "commands",
+      "total"
+     ],
+     "set": 3
+    }
+   ]
+  },
+  {
+   "name": "a computed boundary shown as recorded",
+   "valid": false,
+   "expect": "does not fit its relation",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "boundaries",
+      5,
+      "relation"
+     ],
+     "set": "observed"
+    }
+   ]
+  },
+  {
+   "name": "a link without its kind",
+   "valid": false,
+   "expect": "does not fit its relation",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "boundaries",
+      1,
+      "command_link"
+     ],
+     "set": null
+    }
+   ]
+  },
+  {
+   "name": "a boundary marked as an association",
+   "valid": false,
+   "expect": "does not fit its relation",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "boundaries",
+      0,
+      "relation"
+     ],
+     "set": "associated"
+    }
+   ]
+  },
+  {
+   "name": "a boundary at another cycle than its command",
+   "valid": false,
+   "expect": "does not fit the cycle of its command",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "boundaries",
+      1,
+      "cycle"
+     ],
+     "set": 1041
+    }
+   ]
+  },
+  {
+   "name": "a computed boundary with another duration",
+   "valid": false,
+   "expect": "does not fit the cycle of its command",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "boundaries",
+      7,
+      "cycle"
+     ],
+     "set": 1143
+    }
+   ]
+  },
+  {
+   "name": "an overlap shown as derived",
+   "valid": false,
+   "expect": "is an overlap and has relation derived",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      2,
+      "overlaps",
+      0,
+      "relation"
+     ],
+     "set": "derived"
+    }
+   ]
+  },
+  {
+   "name": "an overlap with another duration",
+   "valid": false,
+   "expect": "does not fit its command and duration",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      2,
+      "overlaps",
+      0,
+      "end"
+     ],
+     "set": 2154
+    }
+   ]
+  },
+  {
+   "name": "an overlap away from its command",
+   "valid": false,
+   "expect": "does not fit its command and duration",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      2,
+      "overlaps",
+      0,
+      "command"
+     ],
+     "set": "line-104"
+    }
+   ]
+  },
+  {
+   "name": "an overlap worded as a cause",
+   "valid": false,
+   "expect": "worded as a cause",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      2,
+      "overlaps",
+      0,
+      "kind"
+     ],
+     "set": "caused by synthetic activity"
+    },
+    {
+     "path": [
+      "vocabulary",
+      "overlap"
+     ],
+     "set": {
+      "caused by synthetic activity": {
+       "technical": "synthetic_band",
+       "plain": "synthetic activity",
+       "explanation": "An invented interval.",
+       "review": "draft"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "an overlap kind without a vocabulary entry",
+   "valid": false,
+   "expect": "vocabulary has no entry for overlap",
+   "edits": [
+    {
+     "path": [
+      "vocabulary",
+      "overlap"
+     ],
+     "set": {}
+    }
+   ]
+  },
+  {
+   "name": "an episode boundary without a vocabulary entry",
+   "valid": false,
+   "expect": "vocabulary has no entry for boundary synthetic_step",
+   "edits": [
+    {
+     "path": [
+      "vocabulary",
+      "boundary",
+      "synthetic_step"
+     ],
+     "remove": true
+    }
+   ]
+  },
+  {
+   "name": "an episode term outside the glossary",
+   "valid": false,
+   "expect": "reconstructed episodes: term nothing",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "terms"
+     ],
+     "set": [
+      "nothing"
+     ]
+    }
+   ]
   }
  ]
 }

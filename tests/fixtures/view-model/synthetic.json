@@ -1,5 +1,5 @@
 {
- "view_model_version": "0.1",
+ "view_model_version": "0.2",
  "generated_at": "2026-01-02T00:00:00+00:00",
  "generator": {
   "revision": null,
@@ -59,11 +59,11 @@
    },
    {
     "run_id": "synthetic-run-y",
-    "state": "unavailable"
+    "state": "verified"
    },
    {
     "run_id": "synthetic-run-z",
-    "state": "unavailable"
+    "state": "verified"
    }
   ],
   "limitations": [
@@ -4507,6 +4507,1448 @@
    ]
   }
  ],
+ "episodes": {
+  "episode_type": "synthetic_episode",
+  "version": "0.0",
+  "classification": "synthetic_alpha.first",
+  "rule": "Synthetic rule for choosing episodes.",
+  "per_group": 2,
+  "address_levels": [
+   "synthetic unit",
+   "synthetic part"
+  ],
+  "terms": [
+   "synthetic_term",
+   "controller_cycle"
+  ],
+  "runs": [
+   {
+    "run_id": "synthetic-run-w",
+    "configuration": "synthetic_config_10",
+    "state": "available",
+    "differing_definitions": [],
+    "durations": [
+     {
+      "name": "synthetic_length",
+      "cycles": 80,
+      "evidence_class": "config_derived",
+      "source": "synthetic source"
+     },
+     {
+      "name": "synthetic_busy",
+      "cycles": 50,
+      "evidence_class": "config_derived",
+      "source": "synthetic source"
+     }
+    ],
+    "episodes": [
+     {
+      "id": "synthetic-run-w:0",
+      "index": 0,
+      "group": "clean",
+      "start": 1000,
+      "end": 1200,
+      "lanes": [
+       {
+        "id": "all units",
+        "name": "All units"
+       },
+       {
+        "id": "unit A",
+        "name": "Unit A"
+       },
+       {
+        "id": "unit B",
+        "name": "Unit B"
+       },
+       {
+        "id": "unit C",
+        "name": "Unit C"
+       }
+      ],
+      "boundaries": [
+       {
+        "id": "boundary-1",
+        "boundary": "synthetic_open",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 1000,
+        "command": null,
+        "command_link": null,
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-2",
+        "boundary": "synthetic_open",
+        "relation": "observed",
+        "provisional": true,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 1040,
+        "command": "line-1",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-3",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit A",
+        "cycle": 1060,
+        "command": "line-2",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-4",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit B",
+        "cycle": 1061,
+        "command": "line-3",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-5",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit C",
+        "cycle": 1062,
+        "command": "line-4",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-6",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit A",
+        "cycle": 1140,
+        "command": "line-2",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-7",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit B",
+        "cycle": 1141,
+        "command": "line-3",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-8",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit C",
+        "cycle": 1142,
+        "command": "line-4",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-9",
+        "boundary": "synthetic_close",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 1190,
+        "command": "line-6",
+        "command_link": "same_cycle",
+        "provenance": "reconstructed_native"
+       }
+      ],
+      "overlaps": [],
+      "commands": {
+       "total": 9,
+       "rows": [
+        {
+         "id": "line-1",
+         "cycle": 1040,
+         "command": "SYN_OPEN",
+         "lane": "unit A",
+         "address": [
+          "0",
+          "3"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 1,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-2",
+         "cycle": 1060,
+         "command": "SYN_STEP",
+         "lane": "unit A",
+         "address": [
+          "0",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 2,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-3",
+         "cycle": 1061,
+         "command": "SYN_STEP",
+         "lane": "unit B",
+         "address": [
+          "1",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 3,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-4",
+         "cycle": 1062,
+         "command": "SYN_STEP",
+         "lane": "unit C",
+         "address": [
+          "2",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 4,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-5",
+         "cycle": 1100,
+         "command": "SYN_BUSY",
+         "lane": "unit C",
+         "address": [
+          "2",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 5,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-6",
+         "cycle": 1190,
+         "command": "SYN_OPEN",
+         "lane": "unit B",
+         "address": [
+          "1",
+          "7"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 6,
+         "provenance": "reconstructed_native"
+        }
+       ]
+      },
+      "provenance": "reconstructed_native"
+     },
+     {
+      "id": "synthetic-run-w:2",
+      "index": 2,
+      "group": "clean",
+      "start": 3000,
+      "end": 3200,
+      "lanes": [
+       {
+        "id": "all units",
+        "name": "All units"
+       },
+       {
+        "id": "unit A",
+        "name": "Unit A"
+       },
+       {
+        "id": "unit B",
+        "name": "Unit B"
+       },
+       {
+        "id": "unit C",
+        "name": "Unit C"
+       }
+      ],
+      "boundaries": [
+       {
+        "id": "boundary-1",
+        "boundary": "synthetic_open",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 3000,
+        "command": null,
+        "command_link": null,
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-2",
+        "boundary": "synthetic_open",
+        "relation": "observed",
+        "provisional": true,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 3040,
+        "command": "line-201",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-3",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit A",
+        "cycle": 3065,
+        "command": "line-202",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-4",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit B",
+        "cycle": 3066,
+        "command": "line-203",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-5",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit C",
+        "cycle": 3067,
+        "command": "line-204",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-6",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit A",
+        "cycle": 3145,
+        "command": "line-202",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-7",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit B",
+        "cycle": 3146,
+        "command": "line-203",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-8",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit C",
+        "cycle": 3147,
+        "command": "line-204",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-9",
+        "boundary": "synthetic_close",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 3190,
+        "command": "line-206",
+        "command_link": "same_cycle",
+        "provenance": "reconstructed_native"
+       }
+      ],
+      "overlaps": [],
+      "commands": {
+       "total": 9,
+       "rows": [
+        {
+         "id": "line-201",
+         "cycle": 3040,
+         "command": "SYN_OPEN",
+         "lane": "unit A",
+         "address": [
+          "0",
+          "3"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 201,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-202",
+         "cycle": 3065,
+         "command": "SYN_STEP",
+         "lane": "unit A",
+         "address": [
+          "0",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 202,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-203",
+         "cycle": 3066,
+         "command": "SYN_STEP",
+         "lane": "unit B",
+         "address": [
+          "1",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 203,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-204",
+         "cycle": 3067,
+         "command": "SYN_STEP",
+         "lane": "unit C",
+         "address": [
+          "2",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 204,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-205",
+         "cycle": 3105,
+         "command": "SYN_BUSY",
+         "lane": "unit C",
+         "address": [
+          "2",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 205,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-206",
+         "cycle": 3190,
+         "command": "SYN_OPEN",
+         "lane": "unit B",
+         "address": [
+          "1",
+          "7"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 206,
+         "provenance": "reconstructed_native"
+        }
+       ]
+      },
+      "provenance": "reconstructed_native"
+     },
+     {
+      "id": "synthetic-run-w:1",
+      "index": 1,
+      "group": "not_clean",
+      "start": 2000,
+      "end": 2200,
+      "lanes": [
+       {
+        "id": "all units",
+        "name": "All units"
+       },
+       {
+        "id": "unit A",
+        "name": "Unit A"
+       },
+       {
+        "id": "unit B",
+        "name": "Unit B"
+       },
+       {
+        "id": "unit C",
+        "name": "Unit C"
+       }
+      ],
+      "boundaries": [
+       {
+        "id": "boundary-1",
+        "boundary": "synthetic_open",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 2000,
+        "command": null,
+        "command_link": null,
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-2",
+        "boundary": "synthetic_open",
+        "relation": "observed",
+        "provisional": true,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 2040,
+        "command": "line-101",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-3",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit A",
+        "cycle": 2063,
+        "command": "line-102",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-4",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit B",
+        "cycle": 2064,
+        "command": "line-103",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-5",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit C",
+        "cycle": 2065,
+        "command": "line-104",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-6",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit A",
+        "cycle": 2143,
+        "command": "line-102",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-7",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit B",
+        "cycle": 2144,
+        "command": "line-103",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-8",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit C",
+        "cycle": 2145,
+        "command": "line-104",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-9",
+        "boundary": "synthetic_close",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 2190,
+        "command": "line-106",
+        "command_link": "same_cycle",
+        "provenance": "reconstructed_native"
+       }
+      ],
+      "overlaps": [
+       {
+        "id": "overlap-1",
+        "kind": "synthetic_band",
+        "relation": "associated",
+        "lane": "unit C",
+        "start": 2103,
+        "end": 2153,
+        "command": "line-105",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "overlap-2",
+        "kind": "synthetic_band",
+        "relation": "associated",
+        "lane": "unit A",
+        "start": 1970,
+        "end": 2020,
+        "command": null,
+        "provenance": "reconstructed_native"
+       }
+      ],
+      "commands": {
+       "total": 9,
+       "rows": [
+        {
+         "id": "line-101",
+         "cycle": 2040,
+         "command": "SYN_OPEN",
+         "lane": "unit A",
+         "address": [
+          "0",
+          "3"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 101,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-102",
+         "cycle": 2063,
+         "command": "SYN_STEP",
+         "lane": "unit A",
+         "address": [
+          "0",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 102,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-103",
+         "cycle": 2064,
+         "command": "SYN_STEP",
+         "lane": "unit B",
+         "address": [
+          "1",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 103,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-104",
+         "cycle": 2065,
+         "command": "SYN_STEP",
+         "lane": "unit C",
+         "address": [
+          "2",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 104,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-105",
+         "cycle": 2103,
+         "command": "SYN_BUSY",
+         "lane": "unit C",
+         "address": [
+          "2",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 105,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-106",
+         "cycle": 2190,
+         "command": "SYN_OPEN",
+         "lane": "unit B",
+         "address": [
+          "1",
+          "7"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 106,
+         "provenance": "reconstructed_native"
+        }
+       ]
+      },
+      "provenance": "reconstructed_native"
+     }
+    ]
+   },
+   {
+    "run_id": "synthetic-run-x",
+    "configuration": "synthetic_config_25",
+    "state": "data_unavailable",
+    "differing_definitions": [],
+    "durations": [],
+    "episodes": []
+   },
+   {
+    "run_id": "synthetic-run-y",
+    "configuration": "synthetic_config_40",
+    "state": "definition_mismatch",
+    "differing_definitions": [
+     "synthetic_definition"
+    ],
+    "durations": [],
+    "episodes": []
+   },
+   {
+    "run_id": "synthetic-run-z",
+    "configuration": "synthetic_config_90",
+    "state": "available",
+    "differing_definitions": [],
+    "durations": [
+     {
+      "name": "synthetic_length",
+      "cycles": 80,
+      "evidence_class": "config_derived",
+      "source": "synthetic source"
+     },
+     {
+      "name": "synthetic_busy",
+      "cycles": 50,
+      "evidence_class": "config_derived",
+      "source": "synthetic source"
+     }
+    ],
+    "episodes": [
+     {
+      "id": "synthetic-run-z:0",
+      "index": 0,
+      "group": "clean",
+      "start": 1000,
+      "end": 1200,
+      "lanes": [
+       {
+        "id": "all units",
+        "name": "All units"
+       },
+       {
+        "id": "unit A",
+        "name": "Unit A"
+       },
+       {
+        "id": "unit B",
+        "name": "Unit B"
+       },
+       {
+        "id": "unit C",
+        "name": "Unit C"
+       }
+      ],
+      "boundaries": [
+       {
+        "id": "boundary-1",
+        "boundary": "synthetic_open",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 1000,
+        "command": null,
+        "command_link": null,
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-2",
+        "boundary": "synthetic_open",
+        "relation": "observed",
+        "provisional": true,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 1040,
+        "command": "line-1",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-3",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit A",
+        "cycle": 1060,
+        "command": "line-2",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-4",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit B",
+        "cycle": 1061,
+        "command": "line-3",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-5",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit C",
+        "cycle": 1062,
+        "command": "line-4",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-6",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit A",
+        "cycle": 1140,
+        "command": "line-2",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-7",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit B",
+        "cycle": 1141,
+        "command": "line-3",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-8",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit C",
+        "cycle": 1142,
+        "command": "line-4",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-9",
+        "boundary": "synthetic_close",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 1190,
+        "command": "line-6",
+        "command_link": "same_cycle",
+        "provenance": "reconstructed_native"
+       }
+      ],
+      "overlaps": [],
+      "commands": {
+       "total": 9,
+       "rows": [
+        {
+         "id": "line-1",
+         "cycle": 1040,
+         "command": "SYN_OPEN",
+         "lane": "unit A",
+         "address": [
+          "0",
+          "3"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 1,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-2",
+         "cycle": 1060,
+         "command": "SYN_STEP",
+         "lane": "unit A",
+         "address": [
+          "0",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 2,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-3",
+         "cycle": 1061,
+         "command": "SYN_STEP",
+         "lane": "unit B",
+         "address": [
+          "1",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 3,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-4",
+         "cycle": 1062,
+         "command": "SYN_STEP",
+         "lane": "unit C",
+         "address": [
+          "2",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 4,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-5",
+         "cycle": 1100,
+         "command": "SYN_BUSY",
+         "lane": "unit C",
+         "address": [
+          "2",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 5,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-6",
+         "cycle": 1190,
+         "command": "SYN_OPEN",
+         "lane": "unit B",
+         "address": [
+          "1",
+          "7"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 6,
+         "provenance": "reconstructed_native"
+        }
+       ]
+      },
+      "provenance": "reconstructed_native"
+     },
+     {
+      "id": "synthetic-run-z:2",
+      "index": 2,
+      "group": "clean",
+      "start": 3000,
+      "end": 3200,
+      "lanes": [
+       {
+        "id": "all units",
+        "name": "All units"
+       },
+       {
+        "id": "unit A",
+        "name": "Unit A"
+       },
+       {
+        "id": "unit B",
+        "name": "Unit B"
+       },
+       {
+        "id": "unit C",
+        "name": "Unit C"
+       }
+      ],
+      "boundaries": [
+       {
+        "id": "boundary-1",
+        "boundary": "synthetic_open",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 3000,
+        "command": null,
+        "command_link": null,
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-2",
+        "boundary": "synthetic_open",
+        "relation": "observed",
+        "provisional": true,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 3040,
+        "command": "line-201",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-3",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit A",
+        "cycle": 3065,
+        "command": "line-202",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-4",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit B",
+        "cycle": 3066,
+        "command": "line-203",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-5",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit C",
+        "cycle": 3067,
+        "command": "line-204",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-6",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit A",
+        "cycle": 3145,
+        "command": "line-202",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-7",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit B",
+        "cycle": 3146,
+        "command": "line-203",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-8",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit C",
+        "cycle": 3147,
+        "command": "line-204",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-9",
+        "boundary": "synthetic_close",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 3190,
+        "command": "line-206",
+        "command_link": "same_cycle",
+        "provenance": "reconstructed_native"
+       }
+      ],
+      "overlaps": [],
+      "commands": {
+       "total": 9,
+       "rows": [
+        {
+         "id": "line-201",
+         "cycle": 3040,
+         "command": "SYN_OPEN",
+         "lane": "unit A",
+         "address": [
+          "0",
+          "3"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 201,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-202",
+         "cycle": 3065,
+         "command": "SYN_STEP",
+         "lane": "unit A",
+         "address": [
+          "0",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 202,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-203",
+         "cycle": 3066,
+         "command": "SYN_STEP",
+         "lane": "unit B",
+         "address": [
+          "1",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 203,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-204",
+         "cycle": 3067,
+         "command": "SYN_STEP",
+         "lane": "unit C",
+         "address": [
+          "2",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 204,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-205",
+         "cycle": 3105,
+         "command": "SYN_BUSY",
+         "lane": "unit C",
+         "address": [
+          "2",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 205,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-206",
+         "cycle": 3190,
+         "command": "SYN_OPEN",
+         "lane": "unit B",
+         "address": [
+          "1",
+          "7"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 206,
+         "provenance": "reconstructed_native"
+        }
+       ]
+      },
+      "provenance": "reconstructed_native"
+     },
+     {
+      "id": "synthetic-run-z:1",
+      "index": 1,
+      "group": "not_clean",
+      "start": 2000,
+      "end": 2200,
+      "lanes": [
+       {
+        "id": "all units",
+        "name": "All units"
+       },
+       {
+        "id": "unit A",
+        "name": "Unit A"
+       },
+       {
+        "id": "unit B",
+        "name": "Unit B"
+       },
+       {
+        "id": "unit C",
+        "name": "Unit C"
+       }
+      ],
+      "boundaries": [
+       {
+        "id": "boundary-1",
+        "boundary": "synthetic_open",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 2000,
+        "command": null,
+        "command_link": null,
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-2",
+        "boundary": "synthetic_open",
+        "relation": "observed",
+        "provisional": true,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 2040,
+        "command": "line-101",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-3",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit A",
+        "cycle": 2063,
+        "command": "line-102",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-4",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit B",
+        "cycle": 2064,
+        "command": "line-103",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-5",
+        "boundary": "synthetic_step",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit C",
+        "cycle": 2065,
+        "command": "line-104",
+        "command_link": "issue",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-6",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit A",
+        "cycle": 2143,
+        "command": "line-102",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-7",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit B",
+        "cycle": 2144,
+        "command": "line-103",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-8",
+        "boundary": "synthetic_close",
+        "relation": "derived",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "unit C",
+        "cycle": 2145,
+        "command": "line-104",
+        "command_link": "computed_from",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "boundary-9",
+        "boundary": "synthetic_close",
+        "relation": "observed",
+        "provisional": false,
+        "text": "synthetic boundary text",
+        "lane": "all units",
+        "cycle": 2190,
+        "command": "line-106",
+        "command_link": "same_cycle",
+        "provenance": "reconstructed_native"
+       }
+      ],
+      "overlaps": [
+       {
+        "id": "overlap-1",
+        "kind": "synthetic_band",
+        "relation": "associated",
+        "lane": "unit C",
+        "start": 2103,
+        "end": 2153,
+        "command": "line-105",
+        "provenance": "reconstructed_native"
+       },
+       {
+        "id": "overlap-2",
+        "kind": "synthetic_band",
+        "relation": "associated",
+        "lane": "unit A",
+        "start": 1970,
+        "end": 2020,
+        "command": null,
+        "provenance": "reconstructed_native"
+       }
+      ],
+      "commands": {
+       "total": 9,
+       "rows": [
+        {
+         "id": "line-101",
+         "cycle": 2040,
+         "command": "SYN_OPEN",
+         "lane": "unit A",
+         "address": [
+          "0",
+          "3"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 101,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-102",
+         "cycle": 2063,
+         "command": "SYN_STEP",
+         "lane": "unit A",
+         "address": [
+          "0",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 102,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-103",
+         "cycle": 2064,
+         "command": "SYN_STEP",
+         "lane": "unit B",
+         "address": [
+          "1",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 103,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-104",
+         "cycle": 2065,
+         "command": "SYN_STEP",
+         "lane": "unit C",
+         "address": [
+          "2",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 104,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-105",
+         "cycle": 2103,
+         "command": "SYN_BUSY",
+         "lane": "unit C",
+         "address": [
+          "2",
+          "all"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 105,
+         "provenance": "reconstructed_native"
+        },
+        {
+         "id": "line-106",
+         "cycle": 2190,
+         "command": "SYN_OPEN",
+         "lane": "unit B",
+         "address": [
+          "1",
+          "7"
+         ],
+         "source_file": "synthetic/commands",
+         "source_line": 106,
+         "provenance": "reconstructed_native"
+        }
+       ]
+      },
+      "provenance": "reconstructed_native"
+     }
+    ]
+   }
+  ],
+  "provenance": "reconstructed_native"
+ },
  "outputs": [
   {
    "run_id": "synthetic-run-w",
@@ -5450,6 +6892,12 @@
     "plain": "synthetic closing",
     "explanation": "An invented event.",
     "review": "draft"
+   },
+   "synthetic_step": {
+    "technical": "synthetic_step",
+    "plain": "synthetic step",
+    "explanation": "An invented event.",
+    "review": "draft"
    }
   },
   "column": {
@@ -5515,6 +6963,68 @@
     "technical": "synthetic_gamma",
     "plain": "Synthetic gamma",
     "explanation": "An invented output.",
+    "review": "draft"
+   }
+  },
+  "reconstruction": {
+   "available": {
+    "technical": "available",
+    "plain": "Recomputed for this page",
+    "explanation": "The original simulator output was verified and every definition is the one the capsule recorded.",
+    "review": "draft"
+   },
+   "data_unavailable": {
+    "technical": "data_unavailable",
+    "plain": "Original output not available",
+    "explanation": "The original simulator output of this run was not on the machine that made this page, so no episode is shown.",
+    "review": "draft"
+   },
+   "definition_mismatch": {
+    "technical": "definition_mismatch",
+    "plain": "Definitions differ from the capsule",
+    "explanation": "At least one definition is no longer the one the capsule recorded, so a recomputed episode could mean something else and none is shown.",
+    "review": "draft"
+   }
+  },
+  "command_link": {
+   "issue": {
+    "technical": "issue",
+    "plain": "Issue of this command",
+    "explanation": "The boundary is placed at the cycle at which the command trace records this command.",
+    "review": "draft"
+   },
+   "computed_from": {
+    "technical": "computed_from",
+    "plain": "Computed from the cycle of this command",
+    "explanation": "The boundary is that cycle plus the duration of the operation. The trace records no completion.",
+    "review": "draft"
+   },
+   "same_cycle": {
+    "technical": "same_cycle",
+    "plain": "At the same cycle as this command",
+    "explanation": "The boundary is a recorded change of the mechanism's state, and the command trace holds this command at the same cycle.",
+    "review": "draft"
+   }
+  },
+  "episode_group": {
+   "clean": {
+    "technical": "clean",
+    "plain": "Synthetic group one",
+    "explanation": "An invented group.",
+    "review": "draft"
+   },
+   "not_clean": {
+    "technical": "not_clean",
+    "plain": "Synthetic group two",
+    "explanation": "An invented group.",
+    "review": "draft"
+   }
+  },
+  "overlap": {
+   "synthetic_band": {
+    "technical": "synthetic_band",
+    "plain": "synthetic activity",
+    "explanation": "An invented interval.",
     "review": "draft"
    }
   }

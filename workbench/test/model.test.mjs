@@ -32,14 +32,14 @@ test("a refusal names the version it found", () => {
 });
 
 test("every route of the document parses back to itself", () => {
-  const routes = [{ view: "overview" }, { view: "evidence" }, { view: "expectations" }, { view: "comparison", pair: null }, { view: "measure", measure: null }, ...synthetic.comparisons.map((item) => ({ view: "comparison", pair: item.id })), ...synthetic.measures.map((item) => ({ view: "measure", measure: item.output_key }))];
+  const routes = [{ view: "overview" }, { view: "evidence" }, { view: "expectations" }, { view: "comparison", pair: null }, { view: "measure", measure: null }, { view: "episode", episode: null }, ...synthetic.episodes.runs.flatMap((row) => row.episodes.map((item) => ({ view: "episode", episode: item.id }))), ...synthetic.comparisons.map((item) => ({ view: "comparison", pair: item.id })), ...synthetic.measures.map((item) => ({ view: "measure", measure: item.output_key }))];
   for (const route of routes) assert.deepEqual(parse(synthetic, href(synthetic, route)), route);
   for (const hash of ["", "#", "#/", "#/capsule/synthetic-fixture/synthetic-capsule"]) assert.deepEqual(parse(synthetic, hash), { view: "overview" });
 });
 
 test("an address that names nothing in the document is not found", () => {
   const base = "#/capsule/synthetic-fixture/synthetic-capsule";
-  for (const hash of ["#content", "#/capsule", `${base}/nothing`, `${base}/comparison/none`, `${base}/measure/none`, `${base}/measure/constructor`, `${base}/measure/..`, `${base}/../synthetic-capsule/overview`, `${base}/measure/%3Cimg%20src=x%3E`, `${base}/measure/%E0%A4%A`, `${base}/overview/more`, `${base}/measure/${"x".repeat(100000)}`, `${base}/measure%2Fsynthetic_alpha.first`, "#/capsule/other/synthetic-capsule/overview"]) {
+  for (const hash of ["#content", "#/capsule", `${base}/nothing`, `${base}/comparison/none`, `${base}/measure/none`, `${base}/measure/constructor`, `${base}/measure/..`, `${base}/../synthetic-capsule/overview`, `${base}/measure/%3Cimg%20src=x%3E`, `${base}/measure/%E0%A4%A`, `${base}/overview/more`, `${base}/episode/synthetic-run-w:9`, `${base}/episode/synthetic-run-w`, `${base}/episode/synthetic-run-w/0`, `${base}/measure/${"x".repeat(100000)}`, `${base}/measure%2Fsynthetic_alpha.first`, "#/capsule/other/synthetic-capsule/overview"]) {
     assert.deepEqual(parse(synthetic, hash), { view: "not_found" }, hash.slice(0, 90));
   }
 });

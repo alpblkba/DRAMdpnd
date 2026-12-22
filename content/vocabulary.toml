@@ -1,7 +1,7 @@
 # Plain-language vocabulary for the values a view model emits (docs/contracts/view-model.md).
 # One table per axis, one entry per value: the technical label, the plain label and a one-sentence explanation.
 # An entry with review = "draft" has not been reviewed by the maintainer.
-version = "0.1"
+version = "0.2"
 
 [axis.capsule_status]
 VALID = { technical = "VALID", plain = "Sealed evidence intact", explanation = "Every sealed file matched the manifest when the check ran.", review = "draft" }
@@ -135,10 +135,29 @@ known_limitations = { technical = "known_limitations", plain = "Known limits of 
 alert = { technical = "alert", plain = "alert", explanation = "The device asks the controller for maintenance.", review = "draft" }
 recovery_start = { technical = "recovery_start", plain = "start of recovery", explanation = "The mechanism enters its recovery state.", review = "draft" }
 backoff_start = { technical = "backoff_start", plain = "start of the back-off", explanation = "The controller issues its first recovery precharge; the mapping to that command is provisional.", review = "draft" }
+rfm_issue = { technical = "rfm_issue", plain = "issue of a maintenance operation", explanation = "The controller issues one recovery operation to one rank.", review = "draft" }
 derived_end = { technical = "derived_end", plain = "end of the last maintenance operation", explanation = "The end is computed from the channel's last recovery operation and its duration.", review = "draft" }
 derived_end_rank = { technical = "derived_end_rank", plain = "end of the rank's last maintenance operation", explanation = "The end is computed from the rank's last recovery operation and its duration.", review = "draft" }
 backoff_end = { technical = "backoff_end", plain = "issue of the last maintenance operation", explanation = "The controller leaves its recovery state when it issues the last recovery operation.", review = "draft" }
 delay_end = { technical = "delay_end", plain = "return to normal operation", explanation = "The mechanism leaves the delay that follows recovery.", review = "draft" }
+
+[axis.reconstruction]
+available = { technical = "available", plain = "Recomputed for this page", explanation = "The original simulator output was verified and every definition is the one the capsule recorded.", review = "draft" }
+data_unavailable = { technical = "data_unavailable", plain = "Original output not available", explanation = "The original simulator output of this run was not on the machine that made this page, so no episode is shown.", review = "draft" }
+definition_mismatch = { technical = "definition_mismatch", plain = "Definitions differ from the capsule", explanation = "At least one definition is no longer the one the capsule recorded, so a recomputed episode could mean something else and none is shown.", review = "draft" }
+
+[axis.episode_group]
+clean = { technical = "clean", plain = "Listed as clean", explanation = "The stored classification found no refresh and no maintenance operation of another episode busy between the start of the back-off and the end of the last maintenance operation.", review = "draft" }
+not_clean = { technical = "not_clean", plain = "Not listed as clean", explanation = "The stored classification found a refresh or a maintenance operation of another episode busy between the start of the back-off and the end of the last maintenance operation.", review = "draft" }
+
+[axis.command_link]
+issue = { technical = "issue", plain = "Issue of this command", explanation = "The boundary is placed at the cycle at which the command trace records this command.", review = "draft" }
+computed_from = { technical = "computed_from", plain = "Computed from the cycle of this command", explanation = "The boundary is that cycle plus the duration of the operation. The trace records no completion.", review = "draft" }
+same_cycle = { technical = "same_cycle", plain = "At the same cycle as this command", explanation = "The boundary is a recorded change of the mechanism's state, and the command trace holds this command at the same cycle.", review = "draft" }
+
+[axis.overlap]
+refab_busy = { technical = "refab_busy", plain = "refresh in progress", explanation = "The rank is busy with a refresh, from its issue for the duration in the simulated configuration.", review = "draft" }
+other_rfmab_busy = { technical = "other_rfmab_busy", plain = "maintenance operation of another episode in progress", explanation = "The rank is busy with an operation that does not belong to this episode, from its issue for the duration in the simulated configuration.", review = "draft" }
 
 [axis.population]
 episodes_by_backoff_start = { technical = "abo_recovery episodes whose back-off start lies in the window", plain = "every recovery episode with a known start in the window", explanation = "Episodes with an ambiguous or missing start and episodes cut off by the end of the run are excluded and counted.", review = "draft" }

@@ -420,8 +420,99 @@ td ul {
   fill: var(--surface);
 }
 
+.shape {
+  fill: var(--surface);
+  stroke: var(--series);
+  stroke-width: 2;
+}
+
+.shape-provisional {
+  stroke-dasharray: 4 3;
+}
+
+.chart .number {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.stem {
+  stroke: var(--grid);
+}
+
+.band {
+  fill: var(--surface-raised);
+  stroke: var(--line-strong);
+  stroke-dasharray: 2 3;
+}
+
+.guide {
+  stroke: none;
+}
+
+.glyph {
+  cursor: pointer;
+}
+
+.guide.selected {
+  stroke: var(--focus);
+  stroke-width: 2;
+}
+
+.selected .shape {
+  stroke: var(--focus);
+  stroke-width: 4;
+}
+
+.linked {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
+  gap: var(--space-3) var(--space-5);
+}
+
+.linked > .window {
+  position: relative;
+  max-height: 40rem;
+  border-bottom: 1px solid var(--line-strong);
+  overflow-y: auto;
+}
+
+.window thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+
+.choice {
+  width: 100%;
+  margin-bottom: var(--space-1);
+  text-align: left;
+}
+
+.choice[aria-pressed="true"] {
+  border-color: var(--focus);
+  box-shadow: inset 4px 0 0 var(--focus);
+}
+
+tr.selected > * {
+  background: var(--surface-sealed);
+  border-bottom: 2px solid var(--focus);
+}
+
+tr.selected > :first-child {
+  box-shadow: inset 4px 0 0 var(--focus);
+  padding-left: var(--space-2);
+}
+
+@media (max-width: 60rem) {
+  .linked {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (forced-colors: active) {
   .range,
+  .shape,
+  .band,
   .mark-line,
   .mark-open {
     stroke: CanvasText;

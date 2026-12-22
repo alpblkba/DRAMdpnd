@@ -84,6 +84,8 @@ const documentation = oneOf("documentation", t.DOCUMENTATION);
 const relation = oneOf("relation", t.RELATION);
 const review = oneOf("review", t.REVIEW);
 const scope = oneOf("scope", t.SCOPE);
+const provenance = oneOf("provenance", t.PROVENANCE);
+const evidenceClass = oneOf("evidence_class", t.EVIDENCE_CLASS);
 
 const source = object<t.Source>({ file: str, key: str, run_id: maybe(str) });
 const reason = maybe(object<t.Reason>({ reason_class: oneOf("reason_class", t.REASON_CLASS), text: str, engine_recorded: bool }));
@@ -101,8 +103,8 @@ const quantity = object<t.Quantity>({
   scope: object<t.Quantity["scope"]>({ population: str, window: str, resource: str, n: maybe(int), excluded: list(object<{ exclusion: string; count: number }>({ exclusion: str, count: int })) }),
   status,
   reason,
-  provenance: oneOf("provenance", t.PROVENANCE),
-  evidence_class: maybe(oneOf("evidence_class", t.EVIDENCE_CLASS)),
+  provenance,
+  evidence_class: maybe(evidenceClass),
   parameter_class: maybe(parameterClass),
   source,
 });
@@ -144,6 +146,22 @@ const measure = object<t.Measure>({
   validity: list(object<t.MeasureClaim>({ ...claim, comparison: str })),
 });
 
+const episode = object<t.Episode>({
+  id: str, index: int, group: oneOf("episode_group", t.EPISODE_GROUP), start: int, end: int, lanes: list(object<t.Lane>({ id: str, name: str })),
+  boundaries: list(object<t.EpisodeBoundary>({ id: str, boundary: str, relation, provisional: bool, text: str, lane: str, cycle: int, command: maybe(str), command_link: maybe(oneOf("command_link", t.COMMAND_LINK)), provenance })),
+  overlaps: list(object<t.Overlap>({ id: str, kind: str, relation, lane: str, start: int, end: int, command: maybe(str), provenance })),
+  commands: object<t.Episode["commands"]>({ total: int, rows: list(object<t.Command>({ id: str, cycle: int, command: str, lane: str, address: list(str), source_file: str, source_line: int, provenance })) }),
+  provenance,
+});
+const episodes = object<t.Episodes>({
+  episode_type: str, version: str, classification: str, rule: str, per_group: int, address_levels: list(str), terms: list(str),
+  runs: list(object<t.EpisodeRun>({
+    run_id: str, configuration: str, state: oneOf("reconstruction", t.RECONSTRUCTION), differing_definitions: list(str),
+    durations: list(object<t.EpisodeRun["durations"][number]>({ name: str, cycles: int, evidence_class: evidenceClass, source: str })), episodes: list(episode),
+  })),
+  provenance,
+});
+
 const viewModel = object<t.ViewModel>({
   view_model_version: str, generated_at: str,
   generator: object<t.ViewModel["generator"]>({ revision: maybe(str), working_tree_differs: bool }),
@@ -158,6 +176,7 @@ const viewModel = object<t.ViewModel>({
     series: list(object<t.Series>({ run_id: str, configuration: str, setting: maybe(str), statistics: list(object<{ statistic: t.Statistic; quantity: string }>({ statistic: oneOf("statistic", t.STATISTIC), quantity: str })) })),
     claim_level: maybe(claimLevel), comparisons: list(str), caption: list(str),
   })),
+  episodes: maybe(episodes),
   outputs: list(object<t.Output>({ run_id: str, output_key: str, definition: str, version: str, instance_sha256: str, status, reason, detail: bool, source })),
   statements: list(object<t.Statement>({ kind: oneOf("statement_kind", t.STATEMENT_KIND), text: str, scope, runs: list(str), source })),
   expectations: object<t.ViewModel["expectations"]>({ message: str, command: str }),
@@ -169,6 +188,11 @@ const viewModel = object<t.ViewModel>({
 /** Every quantity the document holds, settings included. */
 export function allQuantities(document: t.ViewModel): t.Quantity[] {
   return [...document.runs.flatMap((item) => item.settings), ...document.measures.flatMap((item) => item.per_run.flatMap((row) => row.quantities))];
+}
+
+/** Every reconstructed episode of the document. */
+export function allEpisodes(document: t.ViewModel): t.Episode[] {
+  return document.episodes?.runs.flatMap((row) => row.episodes) ?? [];
 }
 
 function references(document: t.ViewModel): string[] {
@@ -207,6 +231,17 @@ function references(document: t.ViewModel): string[] {
     for (const name of item.comparisons) known(`chart ${item.id}`, "comparison", comparisons, name);
     for (const row of item.series) for (const name of [row.setting, ...row.statistics.map((entry) => entry.quantity)]) if (name !== null) known(`chart ${item.id}`, "quantity", quantities, name);
   }
+  for (const row of document.episodes?.runs ?? []) for (const item of row.episodes) known(`episode ${item.id}`, "run", runs, row.run_id);
+  for (const item of allEpisodes(document)) {
+    const where = `episode ${item.id}`;
+    const lanes = new Set(item.lanes.map((lane) => lane.id));
+    const commands = new Set(item.commands.rows.map((command) => command.id));
+    unique(`${where}:`, [...item.lanes, ...item.commands.rows, ...item.boundaries, ...item.overlaps].map((part) => part.id));
+    for (const part of [...item.boundaries, ...item.overlaps, ...item.commands.rows]) known(`${where}: ${part.id}`, "lane", lanes, part.lane);
+    for (const part of [...item.boundaries, ...item.overlaps]) if (part.command !== null) known(`${where}: ${part.id}`, "command", commands, part.command);
+    for (const command of item.commands.rows) if (command.address.length !== document.episodes?.address_levels.length) out.push(`${where}: ${command.id} has ${command.address.length} address parts for ${document.episodes?.address_levels.length} levels`);
+  }
+  unique("episode", allEpisodes(document).map((item) => item.id));
   return out;
 }
 

@@ -2,6 +2,8 @@
 
 `dramdpnd open capsule NAME` checks a sealed [capsule](contracts/capsules.md), writes one offline HTML page about it and opens that page. Python reads the evidence and builds the [view model](contracts/view-model.md). The TypeScript renderer in `workbench/` draws the view model and computes no result of its own.
 
+The Episodes view shows a few recovery episodes on a timeline beside their commands. They are [recomputed from native evidence](contracts/view-model.md#reconstructed-episodes) while the page is made and are labelled as not sealed. Each run is parsed again in its own process, which takes most of the time that `open` needs and up to about 1 GB of memory per run for the stored `e1-refs-sweep` capsule. A run whose native evidence is missing, or whose definitions changed, shows that state instead.
+
 ```bash
 ./bin/dramdpnd open capsule e1-refs-sweep
 ./bin/dramdpnd open capsule e1-refs-sweep --measure recovery_latency.derived_end
@@ -57,10 +59,10 @@ The browser tests use the project-local Playwright described in [development ver
 | Renderer code names no mechanism and has no branch for a particular measure or configuration. | `sources.test.mjs`, the synthetic document in `browser.mjs` |
 | Elements are created only in `src/dom/element.ts`, which sets text as text and accepts listed attributes. No markup, script, network or storage function appears in the sources or the bundle. | `sources.test.mjs` |
 | Colours are defined only in `src/styles/tokens.css`. There are no inline styles, and every status has a word and a glyph. | `sources.test.mjs`, `browser.mjs` |
-| Charts compute positions and ticks only. A statistic, unit conversion or status comes from the view model. | Review; `charts.test.mjs` covers positions |
+| Charts compute positions and ticks only. A statistic, unit conversion or status comes from the view model. | Review; `charts.test.mjs` and `timeline.test.mjs` cover positions |
 | Text does not depend on the reader's locale or time zone. | `sources.test.mjs`, `browser.mjs` |
 | `renderer.js` is at most 150 KB and `renderer.css` at most 30 KB. | `test_workbench_page.py` |
-| The view model is at most 3 MB and the page at most 5 MB, and the first render takes less than one second. | `test_workbench_page.py`, `browser.mjs`, for the stored capsule |
+| The view model is at most 3 MB and the page at most 5 MB, episodes included, and the first render takes less than one second. | `browser.mjs`, for the stored capsule |
 
 ## Page safety
 
@@ -78,6 +80,7 @@ WCAG 2.2 AA is the target. The automated tests do not establish conformance or u
 - one first-level heading, no skipped heading level, and one header, navigation, evidence and main landmark;
 - a caption and scoped header cells for every table;
 - a name and a table alternative for every chart;
+- a button for every boundary of an episode, whose selection is also stated in words;
 - keyboard access to every link, disclosure and scrolling region, with a visible focus outline;
 - no animation, and no horizontal page overflow at widths of 390, 1280 and 1440 pixels.
 

@@ -504,6 +504,12 @@
       "runs"
      ],
      "set": []
+    },
+    {
+     "path": [
+      "episodes"
+     ],
+     "set": null
     }
    ]
   },
@@ -672,6 +678,267 @@
       "plain"
      ],
      "remove": true
+    }
+   ]
+  },
+  {
+   "name": "no reconstructed episodes",
+   "valid": true,
+   "edits": [
+    {
+     "path": [
+      "episodes"
+     ],
+     "set": null
+    }
+   ]
+  },
+  {
+   "name": "an episode without its group",
+   "valid": false,
+   "expect": "is missing",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "group"
+     ],
+     "remove": true
+    }
+   ]
+  },
+  {
+   "name": "an unknown episode group",
+   "valid": false,
+   "expect": "not a known episode_group",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "group"
+     ],
+     "set": "typical"
+    }
+   ]
+  },
+  {
+   "name": "an unknown reconstruction state",
+   "valid": false,
+   "expect": "not a known reconstruction",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      1,
+      "state"
+     ],
+     "set": "partly"
+    }
+   ]
+  },
+  {
+   "name": "an unknown command link",
+   "valid": false,
+   "expect": "not a known command_link",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "boundaries",
+      1,
+      "command_link"
+     ],
+     "set": "near"
+    }
+   ]
+  },
+  {
+   "name": "a boundary at a fraction of a cycle",
+   "valid": false,
+   "expect": "is not int",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "boundaries",
+      1,
+      "cycle"
+     ],
+     "set": 1040.5
+    }
+   ]
+  },
+  {
+   "name": "an unknown field in a boundary",
+   "valid": false,
+   "expect": "is not a field",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "boundaries",
+      1,
+      "delay"
+     ],
+     "set": 1
+    }
+   ]
+  },
+  {
+   "name": "an episode of an unknown run",
+   "valid": false,
+   "expect": "names an unknown run",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "run_id"
+     ],
+     "set": "synthetic-run-q"
+    }
+   ]
+  },
+  {
+   "name": "an episode listed twice",
+   "valid": false,
+   "expect": "appears twice",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "id"
+     ],
+     "set": "synthetic-run-w:1"
+    }
+   ]
+  },
+  {
+   "name": "a boundary listed twice",
+   "valid": false,
+   "expect": "appears twice",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "boundaries",
+      1,
+      "id"
+     ],
+     "set": "boundary-1"
+    }
+   ]
+  },
+  {
+   "name": "a boundary in an unknown lane",
+   "valid": false,
+   "expect": "unknown lane",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "boundaries",
+      1,
+      "lane"
+     ],
+     "set": "unit Q"
+    }
+   ]
+  },
+  {
+   "name": "a boundary with an unknown command",
+   "valid": false,
+   "expect": "unknown command",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "boundaries",
+      1,
+      "command"
+     ],
+     "set": "line-999"
+    }
+   ]
+  },
+  {
+   "name": "an overlap with an unknown command",
+   "valid": false,
+   "expect": "unknown command",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      2,
+      "overlaps",
+      0,
+      "command"
+     ],
+     "set": "line-999"
+    }
+   ]
+  },
+  {
+   "name": "an address with too few parts",
+   "valid": false,
+   "expect": "address parts for",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "episodes",
+      0,
+      "commands",
+      "rows",
+      0,
+      "address"
+     ],
+     "set": [
+      "0"
+     ]
     }
    ]
   }

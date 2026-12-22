@@ -1,6 +1,6 @@
-// The view model, version 0.1, written by hand from docs/contracts/view-model.md. null means "no value" and is never replaced by another value.
+// The view model, version 0.2, written by hand from docs/contracts/view-model.md. null means "no value" and is never replaced by another value.
 
-export const SUPPORTED_VERSION = "0.1";
+export const SUPPORTED_VERSION = "0.2";
 
 export const CAPSULE_STATUS = ["VALID"] as const;
 export const EVIDENCE_STATUS = ["VALID", "UNVERIFIED", "INVALID", "INCOMPLETE", "UNSUPPORTED"] as const;
@@ -22,6 +22,9 @@ export const RENDERER_STATE = ["current", "stale"] as const;
 export const EQUALITY = ["identical", "different", "not_recorded"] as const;
 export const STATISTIC = ["min", "median", "mean", "max", "count"] as const;
 export const CONTRACT_FIELD = ["intervention", "controlled_variables", "workload_equivalence", "observation_window", "observation_equivalence", "measurement_equivalence", "termination_condition", "known_limitations"] as const;
+export const RECONSTRUCTION = ["available", "data_unavailable", "definition_mismatch"] as const;
+export const EPISODE_GROUP = ["clean", "not_clean"] as const;
+export const COMMAND_LINK = ["issue", "computed_from", "same_cycle"] as const;
 export const KIND = ["duration", "count", "setting", "ratio"] as const;
 export const SCOPE = ["run", "pair", "capsule"] as const;
 export const REVIEW = ["draft", "reviewed"] as const;
@@ -46,6 +49,9 @@ export type RendererState = (typeof RENDERER_STATE)[number];
 export type Equality = (typeof EQUALITY)[number];
 export type Statistic = (typeof STATISTIC)[number];
 export type ContractField = (typeof CONTRACT_FIELD)[number];
+export type Reconstruction = (typeof RECONSTRUCTION)[number];
+export type EpisodeGroup = (typeof EPISODE_GROUP)[number];
+export type CommandLink = (typeof COMMAND_LINK)[number];
 export type Kind = (typeof KIND)[number];
 export type Scope = (typeof SCOPE)[number];
 export type Review = (typeof REVIEW)[number];
@@ -116,6 +122,14 @@ export interface Measure {
 
 export interface Series { run_id: string; configuration: string; setting: string | null; statistics: { statistic: Statistic; quantity: string }[] }
 export interface Chart { id: string; measure: string; title: string; setting_label: string | null; unit: string; series: Series[]; claim_level: ClaimLevel | null; comparisons: string[]; caption: string[] }
+/** Everything below was recomputed when the page was made and carries that provenance. Cycles are positions in the native trace. */
+export interface Lane { id: string; name: string }
+export interface EpisodeBoundary { id: string; boundary: string; relation: Relation; provisional: boolean; text: string; lane: string; cycle: number; command: string | null; command_link: CommandLink | null; provenance: Provenance }
+export interface Overlap { id: string; kind: string; relation: Relation; lane: string; start: number; end: number; command: string | null; provenance: Provenance }
+export interface Command { id: string; cycle: number; command: string; lane: string; address: string[]; source_file: string; source_line: number; provenance: Provenance }
+export interface Episode { id: string; index: number; group: EpisodeGroup; start: number; end: number; lanes: Lane[]; boundaries: EpisodeBoundary[]; overlaps: Overlap[]; commands: { total: number; rows: Command[] }; provenance: Provenance }
+export interface EpisodeRun { run_id: string; configuration: string; state: Reconstruction; differing_definitions: string[]; durations: { name: string; cycles: number; evidence_class: EvidenceClass; source: string }[]; episodes: Episode[] }
+export interface Episodes { episode_type: string; version: string; classification: string; rule: string; per_group: number; address_levels: string[]; terms: string[]; runs: EpisodeRun[]; provenance: Provenance }
 export interface Output { run_id: string; output_key: string; definition: string; version: string; instance_sha256: string; status: Status; reason: Reason | null; detail: boolean; source: Source }
 export interface Statement { kind: StatementKind; text: string; scope: Scope; runs: string[]; source: Source }
 export interface Entry { technical: string; plain: string; explanation: string; review: Review }
@@ -133,6 +147,7 @@ export interface ViewModel {
   coverage: Coverage;
   measures: Measure[];
   charts: Chart[];
+  episodes: Episodes | null;
   outputs: Output[];
   statements: Statement[];
   expectations: { message: string; command: string };
