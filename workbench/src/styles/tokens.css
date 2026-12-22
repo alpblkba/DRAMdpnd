@@ -1,0 +1,51 @@
+/* The only place that names colours, sizes and glyphs. tests/test_workbench_page.py computes the contrast of the pairs listed there in both themes. */
+:root {
+  color-scheme: light dark;
+  --surface: #ffffff;
+  --surface-raised: #f6f6f4;
+  --surface-sealed: #eef3fa;
+  --text: #191919;
+  --text-secondary: #595959;
+  --link: #1b5fb4;
+  --line: #d9d9d6;
+  --line-strong: #7a7a78;
+  --focus: #1b5fb4;
+  --series: #257de0;
+  --axis: #767674;
+  --grid: #e6e6e3;
+  --text-small: 0.8125rem;
+  --text-body: 0.9375rem;
+  --text-large: 1.125rem;
+  --text-title: 1.625rem;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+  --radius: 0.375rem;
+  --glyph-yes: "\2713";
+  --glyph-no: "\2715";
+  --glyph-open: "?";
+  --glyph-none: "\2013";
+  --glyph-note: "!";
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #191919;
+    --surface-raised: #232322;
+    --surface-sealed: #1c2734;
+    --text: #efefef;
+    --text-secondary: #b4b4b2;
+    --link: #84b9f3;
+    --line: #3d3d3b;
+    --line-strong: #8f8f8c;
+    --focus: #84b9f3;
+    --series: #338ced;
+    --axis: #8f8f8c;
+    --grid: #2e2e2c;
+  }
+}

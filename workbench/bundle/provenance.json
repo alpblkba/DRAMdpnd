@@ -1,0 +1,40 @@
+{
+  "command": "npm ci --ignore-scripts && npm run build",
+  "tools": {
+    "node": "26.3.0",
+    "npm": "12.1.0",
+    "typescript": "7.1.2",
+    "esbuild": "0.28.2"
+  },
+  "inputs": {
+    ".nvmrc": "20d2add851bf39edcc6b5e830930f962db7e19dffa2cab8610eed551eda6c302",
+    "build.mjs": "9daa3a109699e4941362fffd8a6b0256c971263d4a1b53af639e70ad58221f54",
+    "package-lock.json": "6ffe070673f9ef3bbd780e274e20ec69b5210808b303804db250df0270835919",
+    "package.json": "a1606c66048b6304733d11fe6ca1fe1ea21b2cb4e2c2a3303fa31f8c14b5ff72",
+    "src/app/start.ts": "458e98b387c0f84e5a576a71c5957b9c480889fe54cbd2c4d473670f571d2be7",
+    "src/charts/summary.ts": "45c92d4ad8f827ac4eec3ec634ec4934e59b1a58761e07699378052fb21fb7d8",
+    "src/dom/element.ts": "33a07946d5f8438e7b971ccab5343548cc157d96dbec9c7eb727f7cf1ba90262",
+    "src/main.ts": "555107a47752cf02269b268cbe4b8174c2da85ee069963ea6ed4ca2105845157",
+    "src/model/decode.ts": "aa6da3899e54cf25d875659db661501feb6aeac76f2834ac436a38ed16599d5c",
+    "src/model/mark.ts": "2893974a4ebdf4d890da331b1ab5c3fcb0c94b9e554b711b4b8123e3fe584665",
+    "src/model/routes.ts": "e13419801cc4d87e24575a86cf02cadb1b5e5b723e26caba66de1b21af0ae782",
+    "src/model/types.ts": "37817d59ab387921feb7677fd86b6611b47be2fa699b76c4e6d3116f5156bd07",
+    "src/screens/blocks.ts": "026d12cb7371774098b6b2132e1d51b58854dd4cec02c71f5320105eedc4740e",
+    "src/screens/comparison.ts": "55e4a4f3a78f47c793bab594510459161cd8526fd774cc43a028bd7ce30cb8c9",
+    "src/screens/evidence.ts": "93aae720dfd64606da4fc170e09cbe8a3c6e3d7d535adc39c434723eb7fc0237",
+    "src/screens/evidence_bar.ts": "34bfa1614190717df61f49582c6193f9f4ec1879fc1b992d4157593c70b4aebf",
+    "src/screens/measure.ts": "39a410b2edd447e440c957a8696bfa7a3dca9178d1539eb9f629dbf4910a7b9e",
+    "src/screens/overview.ts": "bce0adb61fddecd254f8e9e170162bd00155a7fb0fa4cb9bc0cab2de5a2a72d4",
+    "src/screens/refusal.ts": "45328d497226c981fcfed8f48a1c1913c652add20804939218838a1b8181d89b",
+    "src/screens/simple.ts": "fee65bd1edcdf6cd42ef86edfd523d6b35ce3fdf800486ee48caac9e425d9b8b",
+    "src/screens/words.ts": "497ffca9e2a042fe306c5b160c6ba77fcb467a0202142bd0309be3e59c51af0b",
+    "src/styles/layout.css": "0eba923d910f06b64cd827c61a7c34752ba037258b077e28366cce596171d22a",
+    "src/styles/main.css": "226637dc19e64d41d0a6808a9bd3916f952dcc5b28d31ad9f5d69e6819c7a679",
+    "src/styles/tokens.css": "c365f425e1bf66896a509ecd0dd22f25bdfd4d953ace430280e7762e0ab1bb01",
+    "tsconfig.json": "32b19167eaf3235d7f52b8f779b95239008f2a27d284f0d0c4a9b0e89b9f7563"
+  },
+  "outputs": {
+    "renderer.js": "ef161c423e19f40d9e2137071b88cc1ad640eaa57a35bfd0e0a1e52c977254a6",
+    "renderer.css": "86ab4d401c5666b47e15b863dbbde737432aa268a6911995c8a41d2f0e5c5b22"
+  }
+}

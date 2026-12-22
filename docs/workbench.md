@@ -16,4 +16,6 @@ All scientific measurements come from `scripts/evidence.py`; JavaScript only pre
 
 Figure links appear only when the source metadata hash, file inventory and SHA-256 manifest match. Failed checks are displayed without modifying the files. Older records remain accessible with an explicit `UNVERIFIED` notice.
 
+A sealed capsule has a page of its own, made by `dramdpnd open`. See [capsule pages](frontend.md).
+
 Only upstream RAM2BIN recordings open in RamViz. For a validated run with a known model clock, `./bin/dramdpnd perfetto RUN_ID` exports command instants as Chrome JSON. Interactive import is unverified. Keep unpublished trace data local.

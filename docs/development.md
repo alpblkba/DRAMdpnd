@@ -16,6 +16,14 @@ With the local simulator and recording environments prepared, run:
 
 Integration executes one bounded ordinary workload per backend. Demo regeneration executes an additional WMB run and produces the terminal and browser GIFs. Check the affected measurements, inspect the workbench and recorded frames, and update the documentation before completing a development cycle. A skipped check is not a pass.
 
+After changing the renderer in `workbench/`, also run:
+
+```bash
+./scripts/check_release.py --frontend
+```
+
+It rebuilds the renderer bundle, compares it with the committed bytes and runs the Node and browser tests. [Capsule pages](frontend.md) describes the build, the tests and the rules for renderer code.
+
 ## Recording dependencies
 
 The tested host uses VHS 0.12.1, ttyd 1.7.7-unknown, FFmpeg 9.0.2, Node 26.3.0 and Playwright 1.64.0, with cached Chromium revision 1248 and Playwright FFmpeg revision 1013. A fresh Playwright installation has not been verified end to end. These dependencies are only needed for recording, not ordinary simulation or offline tests.

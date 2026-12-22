@@ -46,9 +46,11 @@ The three historical research artifacts retain the Ramulator 2.0-derived archite
 | [Matplotlib](https://matplotlib.org/) 3.11.2 | Optional scientific figure generation. The installed distribution includes the Matplotlib license and separate bundled-font notices. Package versions are recorded in `requirements-figures.txt`. |
 | [VHS](https://github.com/charmbracelet/vhs) 0.12.1 | Terminal recordings. The upstream project uses MIT; rendering also requires ttyd and FFmpeg. |
 | [Playwright](https://github.com/microsoft/playwright) 1.64.0 | Browser recordings. The inspected `playwright` and `playwright-core` packages identify Apache-2.0 and include LICENSE and NOTICE files. Chromium is a separate browser dependency. |
+| [TypeScript](https://github.com/microsoft/TypeScript) 7.1.2 | Type checking of the renderer sources. The inspected package identifies Apache-2.0 and includes LICENSE and NOTICE files. |
+| [esbuild](https://github.com/evanw/esbuild) 0.28.2 | Bundling of the renderer. The inspected package identifies MIT and includes a LICENSE file. |
 | ttyd 1.7.7-unknown, FFmpeg 9.0.2, Node 26.3.0 | Local recording and browser tooling. The installed FFmpeg build converts recordings to GIF. |
 
-The optional plotting and recording dependencies are installed locally. Their packages, executables, browser binaries, and caches are not redistributed. The recorded versions describe the tested setup, not a universal compatibility guarantee.
+The optional plotting, recording and renderer build dependencies are installed locally. Their packages, executables, browser binaries, and caches are not redistributed. The recorded versions describe the tested setup, not a universal compatibility guarantee.
 
 ## License scope
 

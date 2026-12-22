@@ -403,6 +403,37 @@ def capsule_command(arguments):
     return 0 if result["status"] == "VALID" else 1
 
 
+def open_command(arguments):
+    import argparse
+    import workbench_page
+    parser = argparse.ArgumentParser(prog="dramdpnd open", description="Make the offline page of a sealed capsule and open it (docs/frontend.md). The capsule is checked first and is never changed.")
+    commands = parser.add_subparsers(dest="action", required=True)
+    page = commands.add_parser("capsule", help="show one capsule", formatter_class=argparse.RawDescriptionHelpFormatter,
+                               description="Check one capsule, write runs/workbench/capsules/CAPSULE_ID/index.html and open it in the default browser.",
+                               epilog="Examples:\n  dramdpnd open capsule e1-refs-sweep\n  dramdpnd open capsule e1-refs-sweep --view evidence --print\n  dramdpnd open capsule e1-refs-sweep --measure recovery_latency.derived_end")
+    page.add_argument("name", help="NAME (its only valid capsule) or NAME/CAPSULE_ID")
+    page.add_argument("--view", choices=("overview", "comparison", "measure", "evidence"), help="the view to open first (default: overview, or the one --pair or --measure belongs to)")
+    page.add_argument("--pair", metavar="RUN_A:RUN_B", help="a stored pair, for the comparison view")
+    page.add_argument("--measure", metavar="OUTPUT_KEY", help="a measure shown in detail, for the measure view")
+    page.add_argument("--print", dest="only_print", action="store_true", help="print the page's address without opening a browser; also the behaviour when stdout is not a terminal or CI is set")
+    options = parser.parse_args(arguments)
+    try:
+        workbench_page.renderer_source()
+        folder, result, excluded = workbench_page.select(options.name)
+        print("\n".join([f"open: selected {folder.parent.name}/{folder.name}", *(f"open: {line}" for line in excluded)]), file=sys.stderr)
+        output, fragment, stale = workbench_page.write(folder, result, view=options.view, pair=options.pair, measure=options.measure)
+    except EvidenceError as error:
+        print(f"open: {error}", file=sys.stderr)
+        return error.code if isinstance(error, workbench_page.PageError) else 1 if isinstance(error, workbench_page.view_model.ViewModelError) else 2
+    if stale:
+        print(f"open: warning: the renderer bundle is older than its sources ({'; '.join(stale)}); the page says so", file=sys.stderr)
+    address = output.as_uri() + fragment
+    print(address)
+    if not options.only_print and sys.stdout.isatty() and "CI" not in os.environ:
+        webbrowser.open(address)
+    return 0
+
+
 def atlas_command(arguments):
     import argparse
     import atlas
@@ -473,6 +504,7 @@ def help_text():
     print("       dramdpnd rules check [--pending]")
     print("       dramdpnd ui --no-open")
     print("       dramdpnd ramulator ramviz")
+    print("       dramdpnd open capsule NAME[/CAPSULE_ID] [--view VIEW] [--pair RUN_A:RUN_B] [--measure OUTPUT_KEY] [--print]")
     print("Artifact commands run one bounded ordinary workload. Existing runs are never overwritten.")
     print("Example: dramdpnd runs; dramdpnd inspect 20261125T015002Z-8747a8")
     print("ramulator ramviz opens an existing validated upstream RAM2BIN recording.")
@@ -567,6 +599,8 @@ def main(argv):
         return align_runs(argv[1:])
     if argv[0] == "atlas":
         return atlas_command(argv[1:])
+    if argv[0] == "open":
+        return open_command(argv[1:])
     if argv[0] == "capsule":
         return capsule_command(argv[1:])
     if argv[:2] == ["rules", "check"]:

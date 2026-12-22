@@ -12,6 +12,7 @@ from pathlib import Path
 
 from evidence import PINS, ROOT, discover
 from workbench import verified_figures
+from workbench_page import bundle_problems
 
 
 def markdown_targets(path):
@@ -39,6 +40,7 @@ def main():
     parser = argparse.ArgumentParser(description="Check public files and local evidence without rebuilding simulators")
     parser.add_argument("--integration", action="store_true", help="run four bounded Docker integration tests")
     parser.add_argument("--demos", action="store_true", help="regenerate terminal and browser demonstration GIFs")
+    parser.add_argument("--frontend", action="store_true", help="reinstall, type-check, rebuild and test the renderer; needs Node and the project-local Playwright")
     args = parser.parse_args()
     problems = []
     # The whole suite, as `python3 -m unittest discover -s tests` runs it; the Docker harness tests skip unless --integration sets DRAMDPND_INTEGRATION.
@@ -58,6 +60,9 @@ def main():
             problems.append("browser recorder JavaScript syntax failed: " + browser_syntax.stderr.strip())
     else:
         print("Workbench JavaScript syntax: NOT_TESTED (Node unavailable)")
+    integrity, stale = bundle_problems()
+    problems += [f"renderer bundle integrity: {item}" for item in integrity] + [f"renderer bundle is stale: {item}" for item in stale]
+    print(f"Renderer bundle against its provenance manifest: {'FAIL' if integrity or stale else 'consistent'} (a consistency check, not build evidence)")
     docs = [ROOT / "README.md", ROOT / "THIRD_PARTY.md", *(ROOT / "docs").glob("*.md"), *(ROOT / "docs/contracts").glob("*.md")]
     docs = [path for path in docs if not path.name.startswith("development-report")]
     readme = (ROOT / "README.md").read_text()
@@ -84,7 +89,7 @@ def main():
     license_file = ROOT / "LICENSE"
     if not license_file.is_file() or not license_file.read_text().startswith("MIT License\n\nCopyright (c) 2026 Alp Bolukbasi\n"):
         problems.append("root MIT license or verified copyright holder is missing")
-    public = [ROOT / "README.md", ROOT / "THIRD_PARTY.md", ROOT / "CITATION.cff", license_file, ROOT / ".gitignore", *docs, *(ROOT / "bin").glob("*"), *(ROOT / "scripts").glob("*.py"), *(ROOT / "scripts").glob("*.sh"), *(ROOT / "scripts").glob("*.html"), *(ROOT / "scripts").glob("*.cjs"), *(ROOT / "tests").glob("*.py"), *(ROOT / "demos").glob("*.tape")]
+    public = [ROOT / "README.md", ROOT / "THIRD_PARTY.md", ROOT / "CITATION.cff", license_file, ROOT / ".gitignore", *docs, *(ROOT / "bin").glob("*"), *(ROOT / "scripts").glob("*.py"), *(ROOT / "scripts").glob("*.sh"), *(ROOT / "scripts").glob("*.html"), *(ROOT / "scripts").glob("*.cjs"), *(ROOT / "tests").glob("*.py"), *(ROOT / "demos").glob("*.tape"), *(ROOT / "content").glob("*.toml"), *(ROOT / "tests/fixtures/view-model").glob("*.json"), *(ROOT / "workbench").glob("*.*"), *(ROOT / "workbench/src").rglob("*.*"), *(ROOT / "workbench/test").glob("*"), *(ROOT / "workbench/bundle").glob("*")]
     for path in (item for item in public if item.is_file()):
         if ("/" + "Users/") in path.read_text() or ("/home/" + "alp") in path.read_text():
             problems.append(f"machine-specific path in public candidate: {path.relative_to(ROOT)}")
@@ -117,6 +122,11 @@ def main():
             problems.append("Docker integration failed or skipped; see test output")
     else:
         print("Docker integration: NOT_TESTED (use --integration)")
+    if args.frontend:
+        from check_frontend import check
+        problems += check()
+    else:
+        print("Frontend tests: NOT_TESTED (use --frontend)")
     if args.demos:
         run(ROOT / "scripts/render_demos.sh")
         for name in ("execution.gif", "analysis.gif", "workbench.gif", "ramviz.gif"):
