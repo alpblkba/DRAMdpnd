@@ -120,3 +120,34 @@ __pycache__/
 # Rule register
 !/rules/
 !/rules/*.toml
+
+# Workbench renderer: TypeScript sources, build configuration and the generated bundle
+!/workbench/
+!/workbench/package.json
+!/workbench/package-lock.json
+!/workbench/tsconfig.json
+!/workbench/build.mjs
+!/workbench/.nvmrc
+!/workbench/src/
+!/workbench/src/*.ts
+!/workbench/src/*/
+!/workbench/src/*/*.ts
+!/workbench/src/*/*.css
+!/workbench/test/
+!/workbench/test/*.mjs
+!/workbench/bundle/
+!/workbench/bundle/renderer.js
+!/workbench/bundle/renderer.css
+!/workbench/bundle/provenance.json
+
+# Shared vocabulary and glossary used by the CLI and the Workbench
+!/content/
+!/content/*.toml
+
+# View model fixtures
+!/tests/fixtures/
+!/tests/fixtures/view-model/
+!/tests/fixtures/view-model/*.json
+
+# Renderer engineering guide
+!/docs/frontend.md
