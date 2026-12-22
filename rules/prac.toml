@@ -1,0 +1,699 @@
+# Rule register for the PRAC family. Format and checks: docs/contracts/rules.md.
+# No statement or value here is normative unless its rule is verified against a cited clause.
+# Locators that contain "to confirm" or "to record" are known gaps, not guesses.
+# Source paths of the PRACLeak tree are relative to PRACLeak/ramulator2/ in external/wmb.
+
+[register]
+module = "prac"
+version = 2
+contract = "0.2"
+
+[[source]]
+id = "jesd79-5"
+kind = "jedec_standard"
+title = "JESD79-5 DDR5 SDRAM"
+revision = "to confirm"
+note = "The artifacts may target an earlier revision than the current one. A rule verified for one revision is pending for any other."
+
+[[source]]
+id = "chronus-hpca25"
+kind = "paper"
+title = "Chronus, HPCA 2025"
+revision = "to record"
+
+[[source]]
+id = "qprac-hpca25"
+kind = "paper"
+title = "QPRAC, HPCA 2025"
+revision = "to record"
+
+[[source]]
+id = "wmb-isca25"
+kind = "paper"
+title = "When Mitigations Backfire, ISCA 2025"
+revision = "to record"
+
+[[source]]
+id = "pracleak@c4809a8"
+kind = "simulator_tree"
+title = "PRACLeak artifact, Ramulator 2.0 tree"
+revision = "c4809a8"
+
+[[source]]
+id = "dramdpnd"
+kind = "analysis_code"
+title = "DRAMdpnd scripts and experiment definitions"
+note = "The working tree: implementation records only. Verification against this repository names a commit through its own source record."
+
+[[source]]
+id = "dramdpnd@4960847"
+kind = "analysis_code"
+title = "DRAMdpnd experiment definitions at commit 4960847"
+revision = "4960847"
+
+# Rules defined by the standard. All pending.
+
+[[rule]]
+id = "prac.counter.counted_event"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "Which device event increments a row's PRAC activation counter."
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "Increments the row's counter when the plugin sees the row's ACT. Only ACT, RFMab and RFMsb are handled; PRE and REF do not change a counter."
+  locator = "src/dram_controller/impl/plugin/prac/prac.cpp:208-214, 250-255"
+  relation = "unknown"
+
+[[rule]]
+id = "prac.counter.update_point"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "When the incremented counter value is written and becomes visible relative to ACT and PRE."
+consequence = "Sets the early tolerance for trigger matching and the counter_update time used by the reference replay."
+
+  [[rule.secondary]]
+  source = "chronus-hpca25"
+  locator = "Section 3, Table 1; to confirm"
+  note = "Unconfirmed paraphrase: associates the counter read-modify-write with the precharge operation."
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "Updates the counter in the controller cycle the ACT is issued: plugins are updated with the scheduled request before the command is issued in the same tick."
+  locator = "src/dram_controller/impl/plugin/prac/prac.cpp:255; src/dram_controller/impl/prac_dram_controller.cpp:194-201"
+  relation = "unknown"
+
+[[rule]]
+id = "prac.counter.initialization"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "Counter values at initialization and the conditions under which counters are reset."
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "Per-bank map from row to count, empty at construction; a row absent from the map counts from zero."
+  locator = "src/dram_controller/impl/plugin/prac/prac.cpp:191-196, 224-227, 252-254"
+  relation = "unknown"
+
+[[rule]]
+id = "prac.alert.threshold"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "How the alert threshold is defined, how it relates to a configured back-off threshold, and whether a counter equal to it triggers."
+parameters = ["N_BO"]
+consequence = "Fixes the comparison operator in the trigger predicate and the off-by-one in storm-period arithmetic."
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "A row becomes critical when its counter, after an increment, is at or above abo_threshold."
+  locator = "src/dram_controller/impl/plugin/prac/prac.cpp:260-263"
+  relation = "unknown"
+
+[[rule]]
+id = "prac.alert.assertion"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "The conditions under which the device asserts ALERT_n, and whether a new alert can follow recovery without a new threshold crossing."
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "In NORMAL, a set m_is_abo_needed moves the state to PRE_RECOVERY at the next update and prints the alert; after DELAY the flag is recomputed from the remaining critical rows."
+  locator = "src/dram_controller/impl/plugin/prac/prac.cpp:126-134, 161-166"
+  relation = "unknown"
+
+[[rule]]
+id = "prac.abo.act_window"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "The interval after alert during which the host may continue issuing commands, and its length."
+parameters = ["tABO_ACT"]
+
+  [[rule.secondary]]
+  source = "qprac-hpca25"
+  locator = "PRAC protocol background; section to confirm"
+  note = "Unconfirmed paraphrase: describes a bounded window after alert before recovery begins."
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "Schedules the recovery start abo_act_ns after the alert, converted to cycles as abo_act_ns / (tCK_ps / 1000) and truncated to an integer."
+  locator = "src/dram_controller/impl/plugin/prac/prac.cpp:60, 132"
+  relation = "unknown"
+
+[[rule]]
+id = "prac.abo.commands_in_window"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "Which commands the host may issue inside the post-alert window."
+
+[[rule]]
+id = "prac.abo.recovery_sequence"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "The command sequence that constitutes ABO recovery, including any required precharge before RFM."
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "Enqueues PREA for every rank, then RFMab per rank, alternating across ranks in one FIFO; RFMab is held while the state is PRE_RECOVERY."
+  locator = "src/dram_controller/impl/prac_dram_controller.cpp:170-183, 291-294"
+  relation = "unknown"
+
+[[rule]]
+id = "prac.abo.rfm_per_abo"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "The permitted numbers of RFM commands per ABO per rank and their mode-register encoding."
+parameters = ["R"]
+
+  [[rule.secondary]]
+  source = "qprac-hpca25"
+  locator = "PRAC background; section to confirm"
+  note = "Unconfirmed paraphrase: describes levels of 1, 2 and 4 RFMs per ABO."
+
+  [[rule.secondary]]
+  source = "wmb-isca25"
+  locator = "PRAC background; section to confirm"
+  note = "Unconfirmed paraphrase: describes levels of 1, 2 and 4 RFMs per ABO."
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "Issues abo_recovery_refs RFMab per rank per ABO; RECOVERY ends after abo_recovery_refs times the number of ranks RFMab or RFMsb commands."
+  locator = "src/dram_controller/impl/prac_dram_controller.cpp:177-183; src/dram_controller/impl/plugin/prac/prac.cpp:145, 148-156"
+  relation = "unknown"
+
+[[rule]]
+id = "prac.abo.post_recovery_delay"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "Whether a delay follows recovery before another ABO, its unit (ACTs or time), its count and its resource scope."
+parameters = ["delay_acts"]
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "DELAY lasts abo_delay_acts ACTs issued by the controller to any rank or bank of its channel, then the state returns to NORMAL."
+  locator = "src/dram_controller/impl/plugin/prac/prac.cpp:153-154, 158-168"
+  relation = "unknown"
+
+[[rule]]
+id = "prac.abo.refresh_ordering"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "Whether a REF may be issued between alert and the first RFM, or during ABO recovery."
+open_question = "If the standard is silent, the entry becomes not_in_source and the PRACLeak behavior stays an implementation choice."
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "A pending REFab can issue after the PRAC buffer becomes non-empty, once the recovery start is cleared."
+  locator = "src/dram_controller/impl/prac_dram_controller.cpp:301-310; src/dram_controller/impl/plugin/prac/prac.cpp:142-145"
+  relation = "unknown"
+
+[[rule]]
+id = "prac.rfm.target_selection"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "Which row or rows an RFM under PRAC acts on in each addressed bank."
+open_question = "If the standard leaves selection to the device, this entry is superseded by a mechanism_paper rule for the PRAC baseline."
+consequence = "Until this rule is resolved, analyses of mitigation work check PRACLeak against its own selection rule."
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "An RFMab addresses every bank of its rank. Each addressed bank resets the counter of its row with the largest count, whether or not that row reached the threshold; rows already reset stay in the map at zero, ties go to the first maximum in the map's iteration order, and a bank with an empty map resets nothing."
+  locator = "src/dram_controller/impl/plugin/prac/prac.cpp:85-91, 266-283"
+  relation = "unknown"
+
+[[rule]]
+id = "prac.rfm.victim_refresh"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "Which victim rows an RFM refreshes, how many, and any dependence on BRC."
+consequence = "Activation exposure and protection coverage stay not_modeled until this rule and a fault model exist."
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "Victim refresh is not represented; an RFM only resets the selected counter."
+  locator = "src/dram_controller/impl/plugin/prac/prac.cpp:266-283"
+  relation = "unknown"
+
+[[rule]]
+id = "prac.rfm.counter_effect"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "What happens to a mitigated row's counter."
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "Sets the selected row's counter to zero and removes the row from the critical set."
+  locator = "src/dram_controller/impl/plugin/prac/prac.cpp:281-282"
+  relation = "unknown"
+
+[[rule]]
+id = "prac.brc"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "The meaning of the BRC setting and its effect on mitigation and timing."
+parameters = ["BRC"]
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "BRC enters only the device timing of RFM and DRFM durations; the PRAC plugin and controller do not read it."
+  locator = "src/dram/impl/DDR5-VRR.cpp:512-514, 530-531"
+  relation = "unknown"
+
+[[rule]]
+id = "prac.timing.core_modifications"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "Which core timings change when PRAC is enabled, and their values per speed grade and density."
+parameters = ["tRP", "tRAS", "tRC", "tRTP", "tWR"]
+
+  [[rule.secondary]]
+  source = "chronus-hpca25"
+  locator = "Table 1; to confirm"
+  note = "Unconfirmed paraphrase: compares conventional and PRAC timings for one configuration."
+  independent_of = "unknown: the PRACLeak tree's own comment names the standard as the source of its PRAC timings; whether this table and the tree read it independently is not recorded"
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "With PRAC enabled, each of nRAS, nRP, nRC, nRTP and nWR becomes the larger of the preset value and a rounded nominal value in nanoseconds."
+  locator = "src/dram/impl/DDR5-VRR.cpp:518-527"
+  relation = "unknown"
+
+[[rule]]
+id = "ddr5.rfm.duration_and_spacing"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "How long an RFM occupies its rank and the minimum spacing between RFMs to the same rank."
+parameters = ["tRFM"]
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "nRFM1 equals nRFC1; with PRAC enabled it becomes the larger of (2 x BRC + 1) times the rounded tRRFab of 70 ns and that value. The rank's RFMab end is scheduled nRFM1 - 1 cycles after issue."
+  locator = "src/dram/impl/DDR5-VRR.cpp:499, 507-512, 530, 251-252"
+  relation = "unknown"
+
+[[rule]]
+id = "ddr5.prea.to_rfm"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "The minimum interval between PREA and a following RFM to the same rank."
+parameters = ["tRP"]
+
+[[rule]]
+id = "ddr5.rank.parallelism"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "Whether RFM and REF operations on different ranks of a channel may overlap, and which inter-rank constraints apply."
+
+[[rule]]
+id = "ddr5.refresh.timing"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "tREFI and tRFC for the device density and refresh mode in use."
+parameters = ["tREFI", "tRFC"]
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "nRFC1 and nREFI are rounded from a nanosecond table indexed by density; the all-bank refresh manager enqueues one REFab per rank every nREFI cycles, for all ranks in the same cycle."
+  locator = "src/dram/impl/DDR5-VRR.cpp:469-473, 482, 494, 497; src/dram_controller/impl/refresh/all_bank_refresh.cpp:34-55"
+  relation = "unknown"
+
+[[rule]]
+id = "ddr5.refresh.flexibility"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "Permitted refresh postponement and pull-in, and the resulting bounds on REF issue times."
+consequence = "Determines whether REF issue can be modeled as strictly periodic in refresh collision analyses."
+
+[[rule]]
+id = "ddr5.timing.rounding"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "How nanosecond timing parameters are converted to clock cycles."
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "Converts to picoseconds, multiplies by a correction factor of 997, divides by tCK_ps and rounds up in thousandths."
+  locator = "src/base/utils.cpp:43-50"
+  relation = "unknown"
+
+[[rule]]
+id = "prac.deadlines"
+version = 1
+defined_by = "jedec"
+verification = "pending"
+decides = "Detection and mitigation deadlines for the PRAC family, if the standard defines any."
+consequence = "Until a deadline is sourced, detection and mitigation coverage report not_modeled."
+
+# Rules derived inside DRAMdpnd from other rules.
+
+[[rule]]
+id = "dramdpnd.prac.early_tolerance"
+version = 1
+defined_by = "analysis"
+verification = "pending"
+decides = "How far before a reference trigger a detection may occur and still match."
+depends_on = ["prac.counter.update_point", "prac.timing.core_modifications"]
+open_question = "Cannot be derived until both dependencies are verified. Stays zero, and early detections are reported as conformance differences."
+
+# Controller policies of the PRACLeak tree: implementation facts verified against the pinned source, never normative.
+
+[[rule]]
+id = "pracleak.recovery_queue"
+version = 1
+defined_by = "controller_policy"
+verification = "verified"
+verified_against = ["pracleak@c4809a8"]
+decides = "Recovery commands are served from one FIFO: PREA per rank, then RFMab alternating across ranks."
+
+  [[rule.primary]]
+  source = "pracleak@c4809a8"
+  locator = "src/dram_controller/impl/prac_dram_controller.cpp:170-183, 286-289"
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "As stated."
+  locator = "src/dram_controller/impl/prac_dram_controller.cpp:170-183, 286-289"
+  relation = "conforms"
+
+[[rule]]
+id = "pracleak.head_of_line"
+version = 1
+defined_by = "controller_policy"
+verification = "verified"
+verified_against = ["pracleak@c4809a8"]
+decides = "When the head of the recovery FIFO is not ready, no later recovery command issues, even to an available rank, and no priority, read or write request is scheduled in that cycle; only a request already activating in the active buffer can issue."
+
+  [[rule.primary]]
+  source = "pracleak@c4809a8"
+  locator = "src/dram_controller/impl/prac_dram_controller.cpp:276-297"
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "As stated."
+  locator = "src/dram_controller/impl/prac_dram_controller.cpp:276-297"
+  relation = "conforms"
+
+[[rule]]
+id = "pracleak.pending_refab_issue"
+version = 1
+defined_by = "controller_policy"
+verification = "verified"
+verified_against = ["pracleak@c4809a8"]
+decides = "When the head of the recovery FIFO is ready, a pending request in the priority buffer, such as a REFab, replaces it in that cycle if the request fits before the recovery start; once the plugin clears the recovery start, every such request fits."
+
+  [[rule.primary]]
+  source = "pracleak@c4809a8"
+  locator = "src/dram_controller/impl/prac_dram_controller.cpp:301-310; src/dram_controller/impl/plugin/prac/prac.cpp:142-145"
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "As stated."
+  locator = "src/dram_controller/impl/prac_dram_controller.cpp:301-310; src/dram_controller/impl/plugin/prac/prac.cpp:142-145"
+  relation = "conforms"
+
+[[rule]]
+id = "pracleak.realert_remaining_critical"
+version = 1
+defined_by = "controller_policy"
+verification = "verified"
+verified_against = ["pracleak@c4809a8"]
+decides = "After DELAY, the alert flag is recomputed from the critical rows of every bank, and a new ABO starts at the next update if any remain, without a new threshold crossing."
+
+  [[rule.primary]]
+  source = "pracleak@c4809a8"
+  locator = "src/dram_controller/impl/plugin/prac/prac.cpp:161-166, 126-134"
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "As stated."
+  locator = "src/dram_controller/impl/plugin/prac/prac.cpp:161-166, 126-134"
+  relation = "conforms"
+
+[[rule]]
+id = "pracleak.delay_counting"
+version = 1
+defined_by = "controller_policy"
+verification = "verified"
+verified_against = ["pracleak@c4809a8"]
+decides = "Every ACT the controller issues while the state is DELAY counts toward abo_delay_acts, whatever its rank or bank; the scope is the controller's channel."
+
+  [[rule.primary]]
+  source = "pracleak@c4809a8"
+  locator = "src/dram_controller/impl/plugin/prac/prac.cpp:158-168; src/dram_controller/impl/prac_dram_controller.cpp:194-197"
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "As stated."
+  locator = "src/dram_controller/impl/plugin/prac/prac.cpp:158-168; src/dram_controller/impl/prac_dram_controller.cpp:194-197"
+  relation = "conforms"
+
+# Facts of the E1 experiment design.
+
+[[rule]]
+id = "e1.aggressor_rows"
+version = 2
+defined_by = "experiment"
+verification = "verified"
+verified_against = ["dramdpnd@4960847", "pracleak@c4809a8"]
+decides = "N_stim: the aggressor stimulus accesses its distinct rows, all in one bank, in a fixed rotation."
+note = "An experiment-design fact: what the stimulus generator writes, read through the tree's address mapper; it is not a value derived from a run. N_stim does not by itself show that those rows require mitigation. The measures compute N_stim from the stimulus through the address mapping and cross-check it against the ACT rows of that bank in the native trace."
+
+  [[rule.primary]]
+  source = "dramdpnd@4960847"
+  locator = "experiments/e1/gen_traces.py:28-31"
+
+  [[rule.primary]]
+  source = "pracleak@c4809a8"
+  locator = "src/addr_mapper/impl/linear_mappers.cpp:24-50, 75-102"
+
+  [[rule.implementation]]
+  tree = "dramdpnd"
+  behavior = "abo_analysis.stimulus_rows maps every aggressor address with the RoCoRaBaCh layout and reports the distinct rows per bank and the rotation."
+  locator = "scripts/abo_analysis.py, stimulus_rows()"
+  relation = "conforms"
+
+# Analysis definitions of DRAMdpnd.
+
+[[rule]]
+id = "analysis.abo_storm"
+version = 1
+defined_by = "analysis"
+verification = "derived"
+decides = "A storm is a maximal run of consecutive abo_recovery episodes whose alert gaps are below a declared threshold G."
+assumptions = [
+  "the storm segmentation is reported with the range of G over which it stays unchanged",
+  "the gap distribution is separated when the segmentation has within-storm and between-storm gaps and the smallest between-storm gap is at least four times the lower end of the stable range; otherwise storm-based results are inconclusive, and the output lists every range of G that would separate it",
+  "a storm whose last alert lies less than G before the window end, or that contains a censored episode, is right-censored",
+]
+
+  [[rule.implementation]]
+  tree = "dramdpnd"
+  behavior = "As stated."
+  locator = "scripts/abo_analysis.py, storms()"
+  relation = "conforms"
+
+# First-principles derivations used by expectations.
+
+[[rule]]
+id = "fp.work_grouping"
+version = 2
+defined_by = "first_principles"
+verification = "derived"
+decides = "In a bank whose N_stim active rows are accessed with equal frequency in a fixed rotation, and where each RFM resets the bank's highest counter, a storm ends once every active row has been reset at least once. This takes ceil(N_stim/R) recoveries, R*ceil(N_stim/R) mitigation operations in that bank, and K*R RFMab per recovery across K ranks."
+assumptions = [
+  "the aggressor stimulus accesses N_stim rows of one bank with equal frequency in a fixed rotation",
+  "no other workload activates rows of that bank",
+  "each RFM resets the highest counter in each addressed bank",
+  "recovery is issued to every rank of the channel",
+  "storms are segmented by analysis.abo_storm",
+]
+note = "Rows reset before reaching the threshold count toward the storm's end. N_cross, the number of rows that reached the threshold, can therefore be smaller than N_stim, and capacity left in the last recovery can reset a row a second time."
+
+[[rule]]
+id = "fp.periodic_phase_collision"
+version = 1
+defined_by = "first_principles"
+verification = "derived"
+decides = "For strictly periodic REF issue with period T and a window of length W < T at uniform random phase, the probability that a REF issue falls inside the window is W/T; for busy-interval overlap it is min(1, (W + tRFC)/T)."
+assumptions = ["strictly periodic REF issue", "uniform window phase", "single rank, or an explicit inter-rank phase model"]
+
+[[rule]]
+id = "fp.interval_blocking"
+version = 1
+defined_by = "first_principles"
+verification = "derived"
+decides = "Direct blocking of a request by disjoint recovery intervals is bounded by the length of their union; queueing after the intervals is not bounded by it."
+assumptions = ["the intervals are disjoint", "a blocked request waits only while an interval is open"]
+
+# Parameter bindings: what a tree uses, for which configurations, with its provenance classes.
+
+[[parameter]]
+id = "tCK"
+unit = "ps"
+
+  [[parameter.binding]]
+  tree = "pracleak@c4809a8"
+  experiment = "e1"
+  configurations = ["Z_baseline", "A_abo", "A2_abo", "A4_abo", "B_tbrfm_correctkey", "C_tbrfm_artifactkey", "E_abo_debug", "E2_abo_debug", "E4_abo_debug"]
+  value = 625
+  provenance = ["config_derived", "pinned_source"]
+  locator = "timing preset DDR5_3200AN; src/dram/impl/DDR5-VRR.cpp:30"
+
+[[parameter]]
+id = "tRP"
+rule = "prac.timing.core_modifications"
+unit = "nCK"
+
+  [[parameter.binding]]
+  tree = "pracleak@c4809a8"
+  experiment = "e1"
+  configurations = ["Z_baseline", "A_abo", "A2_abo", "A4_abo", "B_tbrfm_correctkey", "C_tbrfm_artifactkey", "E_abo_debug", "E2_abo_debug", "E4_abo_debug"]
+  value = 58
+  nominal_ns = 36
+  provenance = ["config_derived", "pinned_source"]
+  locator = "src/dram/impl/DDR5-VRR.cpp:30, 524; src/base/utils.cpp:43-50"
+  note = "The larger of the preset nRP (24) and the rounded nominal value. The run does not print it."
+
+[[parameter]]
+id = "tRFM"
+rule = "ddr5.rfm.duration_and_spacing"
+unit = "nCK"
+
+  [[parameter.binding]]
+  tree = "pracleak@c4809a8"
+  experiment = "e1"
+  configurations = ["Z_baseline", "A_abo", "A2_abo", "A4_abo", "B_tbrfm_correctkey", "C_tbrfm_artifactkey", "E_abo_debug", "E2_abo_debug", "E4_abo_debug"]
+  value = 560
+  provenance = ["config_derived", "pinned_source", "run_output"]
+  locator = "src/dram/impl/DDR5-VRR.cpp:499, 509, 530; printed at src/dram/impl/DDR5-VRR.cpp:535"
+  note = "(2 x BRC + 1) x rounded tRRFab: 5 x 112 with BRC 2 and tRRFab 70 ns, larger than nRFC1 (471)."
+
+[[parameter]]
+id = "tRFC"
+rule = "ddr5.refresh.timing"
+unit = "nCK"
+
+  [[parameter.binding]]
+  tree = "pracleak@c4809a8"
+  experiment = "e1"
+  configurations = ["Z_baseline", "A_abo", "A2_abo", "A4_abo", "B_tbrfm_correctkey", "C_tbrfm_artifactkey", "E_abo_debug", "E2_abo_debug", "E4_abo_debug"]
+  value = 471
+  nominal_ns = 295
+  provenance = ["config_derived", "pinned_source", "run_output"]
+  locator = "src/dram/impl/DDR5-VRR.cpp:471, 494; src/base/utils.cpp:43-50; printed at src/dram_controller/impl/plugin/timing_based_rfm.cpp:132 in TB-RFM runs"
+
+[[parameter]]
+id = "tREFI"
+rule = "ddr5.refresh.timing"
+unit = "nCK"
+
+  [[parameter.binding]]
+  tree = "pracleak@c4809a8"
+  experiment = "e1"
+  configurations = ["Z_baseline", "A_abo", "A2_abo", "A4_abo", "B_tbrfm_correctkey", "C_tbrfm_artifactkey", "E_abo_debug", "E2_abo_debug", "E4_abo_debug"]
+  value = 6222
+  nominal_ns = 3900
+  provenance = ["config_derived", "pinned_source", "run_output"]
+  locator = "src/dram/impl/DDR5-VRR.cpp:482, 497; src/base/utils.cpp:43-50; printed at src/dram_controller/impl/plugin/timing_based_rfm.cpp:132 in TB-RFM runs"
+
+[[parameter]]
+id = "N_BO"
+rule = "prac.alert.threshold"
+unit = "activations"
+
+  [[parameter.binding]]
+  tree = "pracleak@c4809a8"
+  experiment = "e1"
+  configurations = ["A_abo", "A2_abo", "A4_abo", "B_tbrfm_correctkey", "C_tbrfm_artifactkey", "E_abo_debug", "E2_abo_debug", "E4_abo_debug"]
+  value = 256
+  provenance = ["config_derived"]
+  locator = "experiments/e1/*.yaml, abo_threshold"
+
+[[parameter]]
+id = "tABO_ACT"
+rule = "prac.abo.act_window"
+unit = "ns"
+
+  [[parameter.binding]]
+  tree = "pracleak@c4809a8"
+  experiment = "e1"
+  configurations = ["A_abo", "A2_abo", "A4_abo", "B_tbrfm_correctkey", "C_tbrfm_artifactkey", "E_abo_debug", "E2_abo_debug", "E4_abo_debug"]
+  value = 180
+  provenance = ["config_derived"]
+  locator = "experiments/e1/*.yaml, abo_act_ns"
+
+[[parameter]]
+id = "R"
+rule = "prac.abo.rfm_per_abo"
+unit = "RFM per ABO per rank"
+
+  [[parameter.binding]]
+  tree = "pracleak@c4809a8"
+  experiment = "e1"
+  configurations = ["A_abo", "B_tbrfm_correctkey", "C_tbrfm_artifactkey", "E_abo_debug"]
+  value = 1
+  provenance = ["config_derived"]
+  locator = "experiments/e1/*.yaml, abo_recovery_refs"
+
+  [[parameter.binding]]
+  tree = "pracleak@c4809a8"
+  experiment = "e1"
+  configurations = ["A2_abo", "E2_abo_debug"]
+  value = 2
+  provenance = ["config_derived"]
+  locator = "experiments/e1/*.yaml, abo_recovery_refs"
+
+  [[parameter.binding]]
+  tree = "pracleak@c4809a8"
+  experiment = "e1"
+  configurations = ["A4_abo", "E4_abo_debug"]
+  value = 4
+  provenance = ["config_derived"]
+  locator = "experiments/e1/*.yaml, abo_recovery_refs"
+
+[[parameter]]
+id = "delay_acts"
+rule = "prac.abo.post_recovery_delay"
+unit = "ACT"
+
+  [[parameter.binding]]
+  tree = "pracleak@c4809a8"
+  experiment = "e1"
+  configurations = ["A_abo", "A2_abo", "A4_abo", "B_tbrfm_correctkey", "C_tbrfm_artifactkey", "E_abo_debug", "E2_abo_debug", "E4_abo_debug"]
+  value = 1
+  provenance = ["config_derived"]
+  locator = "experiments/e1/*.yaml, abo_delay_acts"
+
+[[parameter]]
+id = "BRC"
+rule = "prac.brc"
+unit = "setting"
+
+  [[parameter.binding]]
+  tree = "pracleak@c4809a8"
+  experiment = "e1"
+  configurations = ["Z_baseline", "A_abo", "A2_abo", "A4_abo", "B_tbrfm_correctkey", "C_tbrfm_artifactkey", "E_abo_debug", "E2_abo_debug", "E4_abo_debug"]
+  value = 2
+  provenance = ["config_derived"]
+  locator = "experiments/e1/*.yaml, RFM/BRC"

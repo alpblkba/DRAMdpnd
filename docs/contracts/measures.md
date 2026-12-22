@@ -1,6 +1,6 @@
 # Measures
 
-Version: 0.3 (draft)
+Version: 0.5 (draft)
 
 A measure is comparable across runs only when its population, denominator, window and incomplete-observation rule are the same. Silently including or dropping observations cut by the end of a run changes tail values, and when two configurations run for different lengths that change looks like an architectural effect. This contract fixes those rules for phase 1. Changing any rule increments the measure's version.
 
@@ -40,7 +40,7 @@ Each model is a versioned record. A measure whose model is missing reports `not_
 | Activation exposure | Victims whose exposure increases at least once in the window; a distribution, not a ratio | Counting from cycle 0, reporting in the window | Intervals still open at the end are included with their observed values, marked open, and are lower bounds | Fault model |
 | Detection latency | Trigger instances in the window, from the reference replay | Common | A trigger with no matched detection by the end is censored, excluded from the distribution and counted | Reference model and observation |
 | Response latency | Detection events in the window | Common | No alert or back-off start before the end: censored, excluded and counted | Observation |
-| Recovery latency | Back-off starts in the window | Common | No recovery end before the end: censored, excluded and counted | Observation and timing table |
+| Recovery latency | Back-off starts in the window, per boundary pair: `backoff_start` to the channel's `derived_end`, to each rank's derived completion, and to `backoff_end` ([episodes](episodes.md)); scope channel or rank as named | Common | No end before the end of the run: censored, excluded and counted. An ambiguous back-off start is excluded and counted | Observation and timing table |
 | Response window ACTs | Trigger instances in the window | Common | No mitigation before the end: the value is a lower bound, excluded from the distribution; count and largest lower bound reported | Observation |
 | Detection coverage | Trigger instances with enough follow-up time | Common, minus the tail | See below | Reference model; labeled by deadline source |
 | Mitigation coverage | Detections with enough follow-up time | Common, minus the tail | See below | Observation |
@@ -71,6 +71,27 @@ Whole-run measures do not depend on `observation_window`, because they count eve
 
 For protection coverage, `observation_window` requires equal window lengths, since a longer window offers more opportunities to reach the threshold. Equal length is necessary and not sufficient: workload, initial state and fault model must also match.
 
+## Mitigation work, recovery duration and refresh collision
+
+These measures are computed by `scripts/abo_analysis.py` on PRACLeak runs with PRAC debug output. Values are controller cycles of the native trace, and every conversion is explicit. They report values and statuses and never report satisfied or violated.
+
+| Measure | Population | Window | Incomplete observation |
+| --- | --- | --- | --- |
+| `abo_storm` segmentation, with its stable range of G and whether G was supplied or is the default | All `abo_recovery` episodes of the run | Whole run | Right-censored storms excluded from per-storm measures and counted; an inseparable gap distribution makes storm-based results `inconclusive` |
+| ABO count and RFMab count per rank | Complete storms | Whole run | As above |
+| `N_stim` per bank | The distinct rows of the aggressor stimulus, read through the recorded address mapping (`rule:e1.aggressor_rows`) | The whole stimulus file | `not_modeled`, with the failing condition as the reason, unless the run is PRACLeak `c4809a8` with the BHO3 frontend, `NoTranslation`, `BHDRAMSystem`, `DDR5-VRR`, `RoCoRaBaCh` without further mapper keys, and an organization preset in the adapter's table with only `channel` and `rank` overridden, both powers of two; also `not_modeled` for a stimulus with store addresses. Never replaced by a trace count |
+| Rotation of the stimulus | The same accesses | The whole stimulus file | Reports whether rows repeat in one fixed order, and the smallest and largest access count per row |
+| Distinct ACT rows per bank and ACT-row containment | `ACT` commands of the native trace: whether the bank's distinct ACT rows lie inside the stimulus rows. It says nothing about which core caused an ACT | Whole run | Reported apart from `N_stim`; `not_modeled` where `N_stim` is |
+| Bank exclusivity, workload level | The load and store addresses of every other stimulus of the run, through the same mapping | The whole stimulus files | Any access to the bank makes the bank not exclusive. None leaves exclusivity unknown (`inconclusive`), since requests beyond the listed stimuli are not established for the frontend; it is never inferred from ACT rows |
+| `N_cross`, `N_tgt`, `M_ops`, `M_rep` in the aggressor bank | Complete storms. `N_cross`: distinct rows with a `threshold_crossing` after the previous storm's last `delay_end`, up to this storm's last `delay_end`. `N_tgt` and `M_ops`: distinct rows and number of `mitigation_target` events from the storm's first alert to its last `delay_end`. `M_rep` = `M_ops` minus `N_tgt`. The attribution is by time interval: no crossing is matched to the target or the ABO that followed it | Whole run | As for storms. No quantity is derived from another, and none from `N_stim` |
+| Counter value at reset | `mitigation_target` events of those storms | Whole run | `not_modeled` without the PRAC debug log |
+| `abo_delay` ACT count and elapsed cycles | Complete `abo_delay` episodes | Whole run | Right-censored episodes excluded and counted |
+| Clean episodes and their recovery latency per boundary pair | For each pair, complete episodes whose measured interval [`backoff_start`, end) intersects no REFab busy interval and no busy interval of another episode's RFMab, among the commands of the pair's scope: every rank for the channel pairs, rank r for `derived_end_rank<r>` (classification version 0.2). The descriptive REFab classes relative to the recovery start are reported separately and do not decide cleanliness | Whole run | Censored and ambiguous-start episodes excluded and counted |
+| Inter-rank offset of the first RFMab and the first recovery PREA | Complete episodes | Whole run | Censored episodes excluded and counted |
+| Phase of each episode | Complete episodes: the alert minus each rank's last REFab issue | Whole run | Episodes before a rank's first REFab excluded and counted |
+| REFab offset between ranks | The k-th REFab of each rank minus the k-th REFab of rank 0 | Whole run | Unpaired REFab counted |
+| Collision flags, issue-inside and busy-overlap | Complete episodes, window [alert, alert + W) with W supplied by the caller (`rule:fp.periodic_phase_collision`) | Whole run | `not_modeled` without W; windows that reach past the run's end excluded and counted. W is never derived from the observed episode |
+
 ## Activation exposure
 
 `E_v(t)` is the weighted number of ACTs to rows within the blast radius of victim `v` since `v` was last refreshed. A mitigation refreshes the victims that the mechanism module's mitigation semantics name. Periodic refresh is ignored, because Ramulator does not model which rows a `REFab` refreshes. With the other assumptions fixed, ignoring a reduction in exposure bounds exposure from above. A result below threshold is conservative within the model, and a result at threshold may be a false alarm.
@@ -79,7 +100,7 @@ Exposure is a stress proxy under a disturbance model. Reaching N_RH is a model t
 
 ## Trigger instances and matching
 
-A trigger instance is a transition of the reference replay's trigger predicate for one row from false to true. For the PRAC family the predicate is a row counter at or above N_BO, under the counting rule the module cites. Further ACTs while the predicate holds create no new instance. The same row can produce several instances in a run, separated by resets.
+A trigger instance is a transition of the reference replay's trigger predicate for one row from false to true. For the PRAC family the predicate is a row counter at or above N_BO (`rule:prac.alert.threshold`), under the counting rule the module cites. The operator stays provisional while that rule is pending. Further ACTs while the predicate holds create no new instance. The same row can produce several instances in a run, separated by resets.
 
 Detections are matched to trigger instances one to one by default. A detection event is assigned to the earliest unmatched trigger instance of the same row whose matching interval contains it. The interval runs from the module's early tolerance before the trigger to the deadline after it, and the early tolerance is zero unless the module declares otherwise. One detection cannot satisfy two instances. A detection before its trigger has a negative detection latency, which is reported as a conformance difference. A module may declare another matching policy if one mechanism operation genuinely discharges several obligations, and the policy is part of measurement equivalence.
 
@@ -107,7 +128,7 @@ The maximum over the window is used, not the value at the end. Reaching N_RH is 
 
 ## Deadlines and their sources
 
-Detection and mitigation deadlines come from the mechanism module and depend on mechanism and configuration. Each deadline records its source, which determines how the result is read.
+Detection and mitigation deadlines come from the mechanism module and depend on mechanism and configuration. For the PRAC family the deadline rule is `rule:prac.deadlines`, which is pending. Each deadline records its source, which determines how the result is read.
 
 | Deadline source | Reading of the result |
 | --- | --- |
@@ -136,6 +157,7 @@ Distinguishability holds only for the secret pair and threat model that were tes
 - A protection fixture with an open interval below threshold, one that reaches threshold, and one with an observation gap.
 - A deadline compliance fixture with pending requests on both sides of L at the end.
 - An availability fixture with an empty slice and a partial last slice.
+- Fixtures for storms, the address mapping, per-storm mitigation work, the clean classification, inter-rank offsets, refresh phase and both collision definitions, including censored and boundary cases.
 
 ## Open questions
 

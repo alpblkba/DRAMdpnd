@@ -48,7 +48,7 @@ With `--episodes`, the record gains per-run results from the [mechanism events a
 
 - Episode counts and right censoring. `abo_recovery` is counted only when the run has the PRAC debug output, and is `not_modeled` otherwise.
 - Interruption per channel and rank, from the declared warm-up to the run end.
-- `alert_to_recovery_end` and recovery latency, each to the derived and the mechanism end. The back-off start is provisional.
+- `alert_to_recovery_end`, from the alert to the channel's derived completion and to the delay end, and recovery latency, from the back-off start to the channel's and each rank's derived completion and to the back-off end. The back-off start is provisional.
 - Request latency per logged BHO3 core: count, mean, p99 and max, in core cycles and in nanoseconds.
 - The share of a core's logged requests whose lifetime overlaps an `RFMab` interval from its issue to issue plus tRFM, with the mean latency of each group.
 

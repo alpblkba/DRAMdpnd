@@ -43,7 +43,7 @@ def main():
     problems = []
     # The whole suite, as `python3 -m unittest discover -s tests` runs it; the Docker harness tests skip unless --integration sets DRAMDPND_INTEGRATION.
     run(sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q")
-    for command in (("help",), ("doctor",), ("status",)):
+    for command in (("help",), ("doctor",), ("status",), ("rules", "check")):
         run(ROOT / "bin/dramdpnd", *command)
     invalid = subprocess.run([ROOT / "bin/dramdpnd", "not-a-command"], cwd=ROOT, capture_output=True, text=True, check=False)
     if invalid.returncode == 0 or "Usage:" not in invalid.stdout:
@@ -78,9 +78,9 @@ def main():
         if pin not in (ROOT / "THIRD_PARTY.md").read_text():
             problems.append(f"missing third-party pin: {pin}")
     ignored = (ROOT / ".gitignore").read_text().splitlines()
-    for pattern in ("/external/", "/runs/", "/.venv/", "/STYLE.md", "/project-charter-v1.md", "/project-charter-v2.md", "/dramdpnd-design-v0.2.md", "/claude-coarchitect-report-2026-11-24.md"):
+    for pattern in ("/external/", "/runs/", "/.venv/", "/STYLE.md", "/project-charter-v1.md", "/project-charter-v2.md", "/dramdpnd-design-v0.2.md", "/claude-coarchitect-report-2026-11-24.md", "!/rules/", "!/rules/*.toml"):
         if pattern not in ignored:
-            problems.append(f"missing ignore rule: {pattern}")
+            problems.append(f"missing ignore or allowlist rule: {pattern}")
     license_file = ROOT / "LICENSE"
     if not license_file.is_file() or not license_file.read_text().startswith("MIT License\n\nCopyright (c) 2026 Alp Bolukbasi\n"):
         problems.append("root MIT license or verified copyright holder is missing")

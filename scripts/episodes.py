@@ -4,6 +4,7 @@ Timing values are derived from the copied configuration and the pinned PRACLeak 
 evidence_class config_derived. A value that cannot be derived without guessing makes the result not_modeled.
 """
 
+import bisect
 import re
 
 import evidence
@@ -163,9 +164,18 @@ BACKOFF_END_RULE = "state transition RECOVERY to DELAY; normal service resumes t
 # prac_dram_controller.cpp:169-175 enqueues the recovery PREAs once the recovery start is within nRP + 5 cycles; a PREA before that point is not a recovery PREA.
 RECOVERY_SETUP_SLACK = 5
 BACKOFF_AMBIGUITY = "the first PREA of the episode precedes the recovery start minus nRP minus 5, so it cannot be a recovery PREA and the back-off start is ambiguous"
-EPISODES["abo_recovery"] = {"version": "0.2", "start": ABO_RECOVERY_START, "derived_end": "last RFMab of the recovery plus nRFM1", "mechanism_end": "state transition DELAY to NORMAL (recovery_end)", "scope": "channel", "members": "RFMab issues from the alert to the RECOVERY to DELAY transition", "backoff_start": BACKOFF_START_RULE, "backoff_end": BACKOFF_END_RULE}
-ALERT_TO_RECOVERY_END = {"version": "0.2", "population": "abo_recovery episodes whose alert lies in the window", "value": "recovery end minus alert in controller cycles, separately for the derived and the mechanism end", "incomplete": "an episode without the end before the run ends is censored, excluded and counted", "statistics": QUANTILE_RULE}
-RECOVERY_LATENCY = {"version": "0.3", "population": "back-off starts in the window", "start": BACKOFF_START_RULE, "ambiguous": BACKOFF_AMBIGUITY + "; such an episode is excluded and counted", "value": "recovery end minus back-off start in controller cycles, separately for the derived and the mechanism end", "incomplete": "no recovery end before the run ends: censored, excluded and counted", "statistics": QUANTILE_RULE}
+# Boundaries of abo_recovery 0.3 and their relation kinds (docs/contracts/episodes.md). Derived completion is computed, never observed.
+BOUNDARIES = {"alert": "observed: debug log, plugin clock", "backoff_start": "observed: " + BACKOFF_START_RULE + "; the mapping is provisional", "rfm_issue": "observed: command trace",
+              "derived_end": "derived: the channel's last recovery RFMab plus nRFM1", "derived_end_rank": "derived: per rank, the rank's last recovery RFMab plus nRFM1",
+              "backoff_end": "observed: " + BACKOFF_END_RULE, "delay_end": "observed: state transition DELAY to NORMAL"}
+EPISODES["abo_recovery"] = {"version": "0.3", "start": ABO_RECOVERY_START, "boundaries": BOUNDARIES, "scope": "channel", "members": "RFMab issues from the alert to the RECOVERY to DELAY transition",
+                            "deprecated": {"recovery_end": "up to 0.2 the DELAY to NORMAL transition, reported as mechanism_end; 0.3 reports it as delay_end. Outputs under 0.2 keep their version and are not reinterpreted."}}
+# Each end is one boundary pair; the scope is the channel unless the end names a rank.
+ALERT_TO_RECOVERY_END = {"version": "0.3", "population": "abo_recovery episodes whose alert lies in the window", "pairs": {"derived_end": "alert to derived_end (channel)", "delay_end": "alert to delay_end (channel)"}, "value": "end minus alert in controller cycles", "incomplete": "an episode without the end before the run ends is censored, excluded and counted", "statistics": QUANTILE_RULE}
+RECOVERY_LATENCY = {"version": "0.4", "population": "back-off starts in the window", "start": BACKOFF_START_RULE, "ambiguous": BACKOFF_AMBIGUITY + "; such an episode is excluded and counted",
+                    "pairs": {"derived_end": "backoff_start to derived_end (channel)", "derived_end_rank<r>": "backoff_start to rank r's derived completion (rank)", "backoff_end": "backoff_start to backoff_end (channel)"},
+                    "value": "end minus back-off start in controller cycles", "incomplete": "no end before the run ends: censored, excluded and counted", "statistics": QUANTILE_RULE}
+ALERT_ENDS = ("derived_end", "delay_end")
 
 
 def abo_recovery(events, commands, timing_values, end_cycle):
@@ -182,7 +192,7 @@ def abo_recovery(events, commands, timing_values, end_cycle):
         if event["event"] == ABO_RECOVERY_START:
             if current:
                 raise EvidenceError(f"alert at cycle {event['cycle']} before the previous recovery ended")
-            current = {"type": "abo_recovery", "version": EPISODES["abo_recovery"]["version"], "scope": "channel", "start": event["cycle"], "start_basis": "alert (observed, plugin clock)", "recovery_start": None, "backoff_start": None, "backoff_end": None, "last_rfm": None, "derived_end": None, "mechanism_end": None}
+            current = {"type": "abo_recovery", "version": EPISODES["abo_recovery"]["version"], "scope": "channel", "start": event["cycle"], "start_basis": "alert (observed, plugin clock)", "recovery_start": None, "backoff_start": None, "backoff_end": None, "last_rfm": None, "derived_end": None, "derived_end_rank": {}, "delay_end": None}
         elif current and event["event"] == "state_transition" and event["state"] == "PRE_RECOVERY" and event["to"] == "RECOVERY":
             current["recovery_start"] = event["cycle"]
         elif current and event["event"] == "state_transition" and event["state"] == "RECOVERY" and event["to"] == "DELAY":
@@ -193,12 +203,13 @@ def abo_recovery(events, commands, timing_values, end_cycle):
             current["derived_end"] = event["cycle"] + timing_values["tRFM"]["cycles"]
             current["rfm_issues"] = [[cycle, rank] for cycle, rank in rfm if window[0] <= cycle <= window[1]]
             current["members"] = len(current["rfm_issues"])
+            current["derived_end_rank"] = {rank: cycle + timing_values["tRFM"]["cycles"] for cycle, rank in current["rfm_issues"]}
             current["prea_issues"] = [[cycle, rank] for cycle, rank in prea if window[0] <= cycle <= window[1]]
             current["backoff_start"] = current["prea_issues"][0][0] if current["prea_issues"] else None
             setup = None if current["recovery_start"] is None else current["recovery_start"] - timing_values["tRP"]["cycles"] - RECOVERY_SETUP_SLACK
             current["backoff_start_ambiguous"] = current["backoff_start"] is not None and setup is not None and current["backoff_start"] < setup
-        elif current and event["event"] == "recovery_end":
-            current["mechanism_end"] = event["cycle"]
+        elif current and event["event"] == "delay_end":
+            current["delay_end"] = event["cycle"]
             acts = by_cycle.get(("ACT", event["cycle"]), [])
             current["delay_end_act_rank"] = acts[0]["address"][1] if len(acts) == 1 else None
             out.append(current)
@@ -206,19 +217,42 @@ def abo_recovery(events, commands, timing_values, end_cycle):
     if current:
         out.append(current)
     for episode in out:
-        episode["censoring"] = "none" if episode["mechanism_end"] is not None and episode["derived_end"] is not None and episode["derived_end"] <= end_cycle else "right"
+        episode["censoring"] = "none" if episode["delay_end"] is not None and episode["derived_end"] is not None and episode["derived_end"] <= end_cycle else "right"
     return out
 
 
-def latency(records, start_key, window_start, window_end, tck_ps):
-    """Distributions from `start_key` to the derived and the mechanism end, with exclusion counts."""
+EPISODES["abo_delay"] = {"version": "0.1", "start": "backoff_end", "end": "delay_end", "scope": "channel", "members": "ACT commands issued after backoff_end up to and including delay_end, to any rank or bank of the channel (rule:pracleak.delay_counting)",
+                         "measures": "ACT count and elapsed controller cycles", "incomplete": "an abo_recovery episode without both boundaries gives a right-censored abo_delay episode"}
+
+
+def abo_delay(records, commands):
+    """abo_delay episodes between each abo_recovery episode's backoff_end and delay_end (EPISODES["abo_delay"])."""
+    acts = sorted(record["cycle"] for record in commands if record["command"] == "ACT")
+    out = []
+    for episode in records:
+        start, end = episode["backoff_end"], episode["delay_end"]
+        if start is None or end is None:
+            out.append({"type": "abo_delay", "version": EPISODES["abo_delay"]["version"], "scope": "channel", "start": start, "end": None, "acts": None, "elapsed": None, "censoring": "right"})
+            continue
+        count = bisect.bisect_right(acts, end) - bisect.bisect_right(acts, start)
+        out.append({"type": "abo_delay", "version": EPISODES["abo_delay"]["version"], "scope": "channel", "start": start, "end": end, "acts": count, "elapsed": end - start, "censoring": "none"})
+    return out
+
+
+def end_of(record, end):
+    """The cycle of one named end; derived_end_rank<r> is rank r's derived completion."""
+    return record["derived_end_rank"].get(int(end[len("derived_end_rank"):])) if end.startswith("derived_end_rank") else record[end]
+
+
+def latency(records, start_key, window_start, window_end, tck_ps, ends=ALERT_ENDS):
+    """Distributions from `start_key` to each end, with exclusion counts."""
     without_start = sum(1 for r in records if r[start_key] is None)
     ambiguous = sum(1 for r in records if r[start_key] is not None and start_key == "backoff_start" and r.get("backoff_start_ambiguous"))
     started = [r for r in records if r[start_key] is not None and not (start_key == "backoff_start" and r.get("backoff_start_ambiguous"))]
     inside = [r for r in started if window_start <= r[start_key] < window_end]
     out = {}
-    for end in ("derived_end", "mechanism_end"):
-        values = sorted(r[end] - r[start_key] for r in inside if r[end] is not None and r[end] <= window_end)
+    for end in ends:
+        values = sorted(end_of(r, end) - r[start_key] for r in inside if end_of(r, end) is not None and end_of(r, end) <= window_end)
         excluded = {"ambiguous_start": ambiguous, "censored": len(inside) - len(values), "started_before_window": len(started) - len(inside), "without_start": without_start}
         if not inside and ambiguous:
             out[end] = result("inconclusive", None, excluded, "every episode in the window has an ambiguous back-off start")
@@ -233,6 +267,11 @@ def latency(records, start_key, window_start, window_end, tck_ps):
     return out
 
 
+def recovery_ends(records):
+    """The recovery latency ends: the channel's derived completion, the back-off end, and each rank's derived completion."""
+    return ("derived_end", "backoff_end") + tuple(f"derived_end_rank{rank}" for rank in sorted({rank for r in records for rank in r["derived_end_rank"]}))
+
+
 def run_abo_recovery(run, warmup=None):
     """abo_recovery episodes, alert_to_recovery_end and recovery latency for a PRACLeak run with PRAC debug output."""
     import prac_events
@@ -244,4 +283,4 @@ def run_abo_recovery(run, warmup=None):
     found = abo_recovery(mechanism["events"], list(evidence.text_events(run, "wmb")), record["timing"], record["end_cycle"])
     tck = record["timing"]["tRFC"]["inputs"]["tCK_ps"]
     specs = {name: spec | {"hash": spec_hash(spec)} for name, spec in (("abo_recovery", EPISODES["abo_recovery"]), ("alert_to_recovery_end", ALERT_TO_RECOVERY_END), ("recovery_latency", RECOVERY_LATENCY))}
-    return {"run_id": run.name, "definitions": specs, "start_rule": ABO_RECOVERY_START, "provisional": ["ABO_RECOVERY_START", "BACKOFF_START_RULE", "BACKOFF_END_RULE"], "limitations": ["The scheduler may refuse requests before the first recovery PREA because of its fits check (prac_dram_controller.cpp:277); that refusal is not observable without instrumentation.", "A PREA issued before the recovery setup point marks the back-off start ambiguous and is excluded from recovery_latency; a refresh PREA at or after that point would still be taken as the back-off start."], "timing": record["timing"], "episode_records": found, "alert_to_recovery_end": latency(found, "start", warmup or 0, record["end_cycle"], tck), "recovery_latency": latency(found, "backoff_start", warmup or 0, record["end_cycle"], tck), "window_basis": record["window_basis"]}
+    return {"run_id": run.name, "definitions": specs, "start_rule": ABO_RECOVERY_START, "provisional": ["ABO_RECOVERY_START", "BACKOFF_START_RULE", "BACKOFF_END_RULE"], "limitations": ["The scheduler may refuse requests before the first recovery PREA because of its fits check (prac_dram_controller.cpp:277); that refusal is not observable without instrumentation.", "A PREA issued before the recovery setup point marks the back-off start ambiguous and is excluded from recovery_latency; a refresh PREA at or after that point would still be taken as the back-off start."], "timing": record["timing"], "end_cycle": record["end_cycle"], "episode_records": found, "mechanism_events": mechanism["events"], "abo_threshold": mechanism["abo_threshold"], "alert_to_recovery_end": latency(found, "start", warmup or 0, record["end_cycle"], tck), "recovery_latency": latency(found, "backoff_start", warmup or 0, record["end_cycle"], tck, recovery_ends(found)), "window_basis": record["window_basis"]}

@@ -250,7 +250,8 @@ def verify_run(run):
 
 def doctor():
     print(f"Host: {platform.system()} {platform.machine()} ({platform.platform()})")
-    print(f"Python: {platform.python_version()}")
+    # rules/*.toml is read with tomllib, added in Python 3.11 (docs/environment.md).
+    print(f"Python: {platform.python_version()}" + ("" if sys.version_info >= (3, 11) else "; error: Python 3.11 or later is required"))
     free = shutil.disk_usage(ROOT).free
     print(f"Disk free: {free // (1024 ** 3)} GiB" + ("; warning: below 10 GiB, runs and the event cache may fail to write" if free < 10 * 1024 ** 3 else ""))
     cache = evidence.EVENT_CACHE
@@ -307,13 +308,17 @@ def abo_runs(arguments):
     parser.add_argument("run")
     parser.add_argument("--tail", metavar="BASE_RUN", help="list requests above BASE_RUN's maximum latency with the ABO episode they overlap")
     parser.add_argument("--requests", metavar="RUN", help="run whose request log is examined with --tail (default: RUN)")
+    parser.add_argument("--storm-gap", type=int, metavar="CYCLES", help="storm threshold G in controller cycles (default: tREFI)")
+    parser.add_argument("--window", type=int, metavar="CYCLES", help="window length W in controller cycles for the refresh collision flags (no default)")
     parser.add_argument("--no-cache", action="store_true", help="parse every native trace again and neither read nor write the derived event cache")
     parser.add_argument("--json", action="store_true")
     options = parser.parse_args(arguments)
+    if (options.storm_gap is not None and options.storm_gap < 1) or (options.window is not None and options.window < 1):
+        parser.error("--storm-gap and --window must be positive")
     evidence.CACHE.update(enabled=not options.no_cache, reads=[])
     try:
         run = run_path(options.run)
-        result = abo_analysis.summary(run)
+        result = abo_analysis.summary(run, options.storm_gap, options.window)
         if options.tail:
             requests = run_path(options.requests) if options.requests else run
             result["tail"] = abo_analysis.tail(run_path(options.tail), requests, run)
@@ -354,13 +359,31 @@ def align_runs(arguments):
     return 0
 
 
+def rules_check(arguments):
+    import rules
+    if arguments not in ([], ["--pending"]):
+        print("Usage: dramdpnd rules check [--pending]", file=sys.stderr)
+        return 2
+    register = rules.load()
+    problems = rules.check(register, rules.cited_files(), ROOT / "experiments/e1")
+    for problem in problems:
+        print("FAIL:", problem)
+    if arguments:
+        for rule, defined_by, places in rules.pending(register, rules.cited_files()):
+            print(f"pending {rule} ({defined_by}): " + (", ".join(places) or "not cited"))
+    counts = {state: sum(1 for rule in register["rule"] if rule["verification"] == state) for state in sorted(rules.VERIFICATION)}
+    print(f"Rule register {rules.REGISTER.relative_to(ROOT)} version {register['register']['version']}: {len(register['rule'])} rules (" + ", ".join(f"{k} {v}" for k, v in counts.items() if v) + f"), {len(register['parameter'])} parameters; {'FAIL' if problems else 'PASS'}")
+    return 1 if problems else 0
+
+
 def help_text():
     print("Usage: dramdpnd {chronus|qprac|wmb|ramulator|status|doctor|runs|ui|help}")
     print("       dramdpnd {inspect|verify|analyze|perfetto|figures} RUN_ID")
     print("       dramdpnd compare RUN_A RUN_B [--json] [--intervention PATH] [--warmup CYCLES] [--context N] [--episodes] [--no-cache]")
     print("       dramdpnd analyze RUN_ID --summary; dramdpnd ARTIFACT --relative")
     print("       dramdpnd ARTIFACT --experiment EXPERIMENT/CONFIGURATION [--relative]")
-    print("       dramdpnd abo RUN_ID [--tail BASE_RUN] [--requests RUN_ID] [--json] [--no-cache]; dramdpnd align RUN_A RUN_B [--core NAME] [--json] [--no-cache]")
+    print("       dramdpnd abo RUN_ID [--tail BASE_RUN] [--requests RUN_ID] [--storm-gap CYCLES] [--window CYCLES] [--json] [--no-cache]; dramdpnd align RUN_A RUN_B [--core NAME] [--json] [--no-cache]")
+    print("       dramdpnd rules check [--pending]")
     print("       dramdpnd ui --no-open")
     print("       dramdpnd ramulator ramviz")
     print("Artifact commands run one bounded ordinary workload. Existing runs are never overwritten.")
@@ -455,6 +478,8 @@ def main(argv):
         return abo_runs(argv[1:])
     if argv[0] == "align":
         return align_runs(argv[1:])
+    if argv[:2] == ["rules", "check"]:
+        return rules_check(argv[2:])
     if argv == ["ramulator", "ramviz"]:
         return ramviz()
     if argv[0] in SOURCES and len(argv) == 2 and argv[1] in {"ramviz", "perfetto"}:

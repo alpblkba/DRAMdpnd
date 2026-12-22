@@ -1,6 +1,6 @@
 # Comparison contract
 
-Version: 0.5 (draft)
+Version: 0.6 (draft)
 
 Every comparison between two runs carries a comparison contract, and its validity is read from that contract. Running in the same tree, changing one variable or normalizing to a common baseline does not by itself make a comparison valid. Normalization changes scale. It does not remove a semantic difference.
 
@@ -13,7 +13,7 @@ The contract is part of the experiment capsule. It is filled before results are 
 | `intervention` | What was deliberately changed | Declared by the user, checked against the configuration diff |
 | `controlled_variables` | What was held constant | Computed from the configuration diff; every unexpected difference is flagged |
 | `workload_equivalence` | Whether both runs did the same work | Stimulus hash, completed work and dropped stimuli compared |
-| `observation_window` | Warm-up end and window length | Declared, then checked against both runs |
+| `observation_window` | Warm-up end and window length | Declared, then checked against the end of the window the windowed measures use, in both runs |
 | `observation_equivalence` | Whether data was collected with the same semantics | Adapter and observer versions, capability declarations of the fields used |
 | `measurement_equivalence` | Whether measures were computed by the same definitions | Version hashes of measure and episode definitions, deadline values and their sources |
 | `termination_condition` | How each run ended | End condition and the state at the end, for both runs |
@@ -23,7 +23,7 @@ A measure may declare the scope of its population, such as the requests of one c
 
 A timeout bounds execution and is not a simulation parameter. A run that reaches it is `INVALID`. The timeout is therefore kept in provenance and excluded from `controlled_variables`.
 
-`observation_window` makes explicit what the measure specifications already require: a declared warm-up end and a window whose length can be compared.
+`observation_window` makes explicit what the measure specifications already require: a declared warm-up end and a window whose length can be compared. Its evidence lists each window kind a measure declares, with the measures that use it and the bounds of both runs. The windowed measures (`interruption` and the `abo_recovery` latencies) run from the warm-up end to `MemorySystem/memory_system_cycles`, so the field is checked against that end, and it is `inconclusive` when either run does not record it. Whole-run measures count every record and do not depend on the field. Request measures keep their own scope, the logged prefix of one core, which that core's scoped `workload_equivalence` assesses.
 
 Completed work for workload equivalence means accepted requests per source and, for closed-loop frontends, retired instructions per core. For a frontend whose stimulus mapping is `zero_or_one`, the sets of dropped stimuli are compared as well. No adapter observes dropped stimuli yet, so `workload_equivalence` is `inconclusive` for such a frontend. For other frontends the dropped-stimulus comparison is `not_applicable`.
 
@@ -54,6 +54,8 @@ For example, a latency comparison depends on workload equivalence. If workload e
 | `candidate_finding` | A controlled result that contradicts, extends or is absent from a published claim, or that reveals a discrepancy in an artifact |
 
 A candidate finding names the verification it still needs in its capsule. Promotion or rejection is a project decision, recorded with the verification that settled it. No claim states that a paper's result is wrong while it is a candidate. The comparison engine assigns only `exploratory` and `controlled`, never `candidate_finding`.
+
+A candidate finding is gated by what it is about. A finding about conformance to a rule source requires every rule it rests on to be `verified` in the [rule register](rules.md). A finding about internal consistency, meaning that an artifact behaves differently from its own declared timing or selection rule, requires the implementation locator of that rule and nothing more.
 
 ## Deadlines in comparisons
 

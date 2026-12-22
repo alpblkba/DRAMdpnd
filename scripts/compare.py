@@ -25,7 +25,7 @@ from evidence import EvidenceError
 from measures import QUANTILE_RULE, quantile, ratio, result, shown, spec_hash
 
 SCHEMA_VERSION = 1
-CONTRACT_VERSION = "0.5"
+CONTRACT_VERSION = "0.6"
 BASES = ("checked", "declared", "unknown")
 ASSESSMENTS = ("satisfied", "violated", "inconclusive", "not_applicable")
 FIELDS = ("intervention", "controlled_variables", "workload_equivalence", "observation_window", "observation_equivalence", "measurement_equivalence", "termination_condition", "known_limitations")
@@ -35,6 +35,10 @@ BASE_DEPENDENCIES = ("intervention", "controlled_variables", "observation_equiva
 WORK_DEPENDENCIES = BASE_DEPENDENCIES + ("workload_equivalence", "termination_condition")
 LATENCY_DEPENDENCIES = BASE_DEPENDENCIES + ("observation_window",)
 INTERRUPTION_DEPENDENCIES = ("intervention", "controlled_variables", "observation_window", "observation_equivalence")
+# The bounds of each window kind a measure declares; observation_window reports them with the values of both runs.
+WINDOWS = {"whole_run": "every record of the run, whatever warm-up is declared; such measures do not depend on observation_window",
+           "warmup_to_end": "from the declared warm-up end to MemorySystem/memory_system_cycles, the end cycle interruption and the abo_recovery latencies use (episodes.run_episodes)",
+           "core_logging_prefix": "the logged prefix of one core's requests, per core; its population is assessed by that core's scoped workload_equivalence"}
 # Command-level measures count whole runs; they are not window-bounded even when a warm-up is declared.
 MEASURES = {
     "command_counts": {"window": "whole_run", "version": "0.1", "depends_on": WORK_DEPENDENCIES, "definition": "Number of native command records per command type in each run and their difference (B minus A)"},
@@ -46,8 +50,8 @@ MEASURES = {
 EPISODE_MEASURES = {
     "episode_counts": {"window": "whole_run", "version": "0.1", "depends_on": WORK_DEPENDENCIES, "definition": "refresh, periodic_rfm and abo_recovery episodes per run, with right-censoring counts"},
     "interruption": {"window": "warmup_to_end", "version": "0.1", "depends_on": INTERRUPTION_DEPENDENCIES, "definition": "per rank, the share of the window covered by REFab and RFMab intervals"},
-    "alert_to_recovery_end": {"window": "warmup_to_end", "version": "0.2", "statistics": QUANTILE_RULE, "depends_on": LATENCY_DEPENDENCIES, "definition": "abo_recovery episodes: recovery end minus alert, for the derived and the mechanism end"},
-    "recovery_latency": {"window": "warmup_to_end", "version": "0.3", "statistics": QUANTILE_RULE, "depends_on": LATENCY_DEPENDENCIES, "definition": "recovery end minus the provisional back-off start, for the derived and the mechanism end"},
+    "alert_to_recovery_end": {"window": "warmup_to_end", "version": "0.3", "statistics": QUANTILE_RULE, "depends_on": LATENCY_DEPENDENCIES, "definition": "abo_recovery episodes, per boundary pair: alert to the channel's derived completion, and alert to the delay end"},
+    "recovery_latency": {"window": "warmup_to_end", "version": "0.4", "statistics": QUANTILE_RULE, "depends_on": LATENCY_DEPENDENCIES, "definition": "per boundary pair from the provisional back-off start: to the channel's derived completion, to each rank's derived completion, and to the back-off end"},
 }
 # Request-level measures are scoped to one logged core; workload_equivalence is assessed over that scope (comparison contract, scoped populations).
 REQUEST_MEASURES = {
@@ -91,11 +95,13 @@ YAML_SUBSET = ("block mappings and block sequences indented with spaces; plain o
 
 def flatten_yaml(text):
     """Flatten the block-style YAML subset (YAML_SUBSET) used by the copied configurations into path -> scalar; anything else raises."""
-    out, stack, counters, scalar_indent = {}, [], {}, None
+    out, stack, counters, scalar_indent, opened = {}, [], {}, None, set()
 
     def put(path, value, number):
         if path in out:
             raise EvidenceError(f"configuration line {number}: key path {path} appears twice")
+        if path in opened:
+            raise EvidenceError(f"configuration line {number}: key path {path} is both a mapping and a scalar")
         if value[:1] in ("'", '"') and (len(value) < 2 or value[-1] != value[0]):
             raise EvidenceError(f"configuration line {number}: quoted scalar does not close on its line")
         if value[:1] in ("{", "[", "|", ">", "&", "*", "!"):
@@ -131,6 +137,12 @@ def flatten_yaml(text):
             put("/".join([*(key for _, key in stack), match[1]]), match[2], number)
             scalar_indent = indent
         else:
+            path = "/".join([*(key for _, key in stack), match[1]])
+            if path in opened:
+                raise EvidenceError(f"configuration line {number}: mapping {path} appears twice")
+            if path in out:
+                raise EvidenceError(f"configuration line {number}: key path {path} is both a scalar and a mapping")
+            opened.add(path)
             stack.append((indent, match[1]))
     return out
 
@@ -299,8 +311,16 @@ def contract(a, b, intervention, warmup, user_limitations):
     if warmup is None:
         fields["observation_window"] = field("unknown", "inconclusive", [], "no warm-up declared in the run records")
     else:
-        ends = [side["summary"]["last_cycle"] for side in (a, b)]
-        fields["observation_window"] = field("declared", "satisfied" if all(end is not None and warmup < end for end in ends) else "violated", [{"rule": "declared warm-up end to the last recorded command cycle, the same rule in both runs", "warmup_end_cycle": warmup, "clock_domain": "controller cycles", "last_recorded_cycle_a": ends[0], "last_recorded_cycle_b": ends[1], "window_length_a": None if ends[0] is None else ends[0] - warmup, "window_length_b": None if ends[1] is None else ends[1] - warmup, "equal_length_required": False}], "declared by the user; checked to lie inside both command streams; equal lengths are required only for protection coverage, which is not implemented")
+        # The evidence names the bounds each window kind actually uses (WINDOWS); only warmup_to_end measures depend on this field.
+        ends = [statistics(side["summary"]["native_statistics"], {"scope": "MemorySystem", "key": "memory_system_cycles"}).get("memory_system_cycles") for side in (a, b)]
+        evidence_rows = [{"window": "warmup_to_end", "measures": sorted(name for name, spec in (MEASURES | EPISODE_MEASURES).items() if spec["window"] == "warmup_to_end"), "rule": WINDOWS["warmup_to_end"],
+                          "start_cycle": warmup, "end_cycle_a": ends[0], "end_cycle_b": ends[1], "clock_domain": "controller cycles", "end_source": "MemorySystem/memory_system_cycles",
+                          "window_length_a": None if ends[0] is None else ends[0] - warmup, "window_length_b": None if ends[1] is None else ends[1] - warmup, "equal_length_required": False},
+                         {"window": "whole_run", "measures": sorted(name for name, spec in (MEASURES | EPISODE_MEASURES).items() if spec["window"] == "whole_run"), "rule": WINDOWS["whole_run"],
+                          "first_recorded_cycle_a": a["summary"]["first_cycle"], "last_recorded_cycle_a": a["summary"]["last_cycle"], "first_recorded_cycle_b": b["summary"]["first_cycle"], "last_recorded_cycle_b": b["summary"]["last_cycle"]},
+                         {"window": "core_logging_prefix", "measures": sorted(REQUEST_MEASURES), "rule": WINDOWS["core_logging_prefix"]}]
+        assessment = "inconclusive" if None in ends else "satisfied" if all(warmup < end for end in ends) else "violated"
+        fields["observation_window"] = field("declared", assessment, evidence_rows, "declared by the user; checked against the end of the window the windowed measures use" + ("; memory_system_cycles is not recorded for both runs" if None in ends else "") + "; equal lengths are required only for protection coverage, which is not implemented")
 
     observation = {side: observed_kinds(item)["commands"] for side, item in (("a", a), ("b", b))}
     fields["observation_equivalence"] = field("checked", "satisfied" if observation["a"] == observation["b"] else "violated", [observation], "command trace only; each measure is assessed over the event kinds it observes")
@@ -583,7 +603,7 @@ def episode_lines(side, level):
         if "derived_end" not in item:
             lines.append(f"{name} {side}: {describe(item, None)}")
             continue
-        lines.append(f"{name} {side}: " + "; ".join(f"{end} " + describe(item[end], lambda v: f"n {v['count']}, median {shown(v['median'])}, max {shown(v['max'])} controller cycles") + f", excluded {item[end]['excluded']}" for end in ("derived_end", "mechanism_end")))
+        lines.append(f"{name} {side}: " + "; ".join(f"{end} " + describe(item[end], lambda v: f"n {v['count']}, median {shown(v['median'])}, max {shown(v['max'])} controller cycles") + f", excluded {item[end]['excluded']}" for end in item))
     observed = level["request_latency"]["status"] == "observed"
     for name, item in (level["request_latency"]["value"].items() if observed else ()):
         overlap = level["rfm_overlap"]["value"][name]

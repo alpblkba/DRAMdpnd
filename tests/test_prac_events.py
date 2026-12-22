@@ -45,7 +45,9 @@ class PracEventTests(unittest.TestCase):
         self.assertIn(("counter_update", 10, "derived"), found)
         self.assertIn(("threshold_crossing", 12, "derived"), found)
         self.assertIn(("alert", 11, "observed"), found)
-        self.assertIn(("recovery_end", 30, "observed"), found)
+        self.assertIn(("delay_end", 30, "observed"), found)
+        # abo_recovery 0.3: the DELAY to NORMAL boundary is delay_end; recovery_end is no longer emitted.
+        self.assertNotIn("recovery_end", {e["event"] for e in result})
         targets = [(e["row"], e["bank"], e["cycle"]) for e in result if e["event"] == "mitigation_target"]
         self.assertEqual(targets, [(7, 1, 20), (3, 2, 20)])
         self.assertEqual([(e["row"], e["cycle"]) for e in result if e["event"] == "counter_reset"], [(7, 20), (3, 20)])
@@ -78,7 +80,7 @@ class PracEventTests(unittest.TestCase):
             events(LOG.replace("[PRAC] [15]", "[PRAC] [16]"))
 
     def test_capabilities_are_declared_for_every_contract_event(self):
-        for name in ("counter_update", "threshold_crossing", "alert", "backoff_start", "backoff_end", "mitigation_target", "counter_reset", "recovery_end"):
+        for name in ("counter_update", "threshold_crossing", "alert", "backoff_start", "backoff_end", "mitigation_target", "counter_reset", "delay_end"):
             self.assertIn(prac_events.CAPABILITIES[name]["capability"], ("present", "absent"))
         self.assertTrue(prac_events.CAPABILITIES["backoff_start"]["provisional"])
 
@@ -89,7 +91,7 @@ class PracEventTests(unittest.TestCase):
         checks = result["checks"]
         self.assertEqual(checks["act_lines"], checks["act_commands"])
         self.assertEqual(checks["rfm_lines"], checks["rfm_lines_expected"])
-        self.assertEqual(sum(e["event"] == "alert" for e in result["events"]), sum(e["event"] == "recovery_end" for e in result["events"]))
+        self.assertEqual(sum(e["event"] == "alert" for e in result["events"]), sum(e["event"] == "delay_end" for e in result["events"]))
         # Observation of the E1 run in this environment, kept as a regression value.
         self.assertEqual({name: item["status"] for name, item in result["invariants"].items()}, {name: "holds_on_observed_run" for name in prac_events.INVARIANTS})
 

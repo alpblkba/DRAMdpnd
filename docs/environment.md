@@ -2,6 +2,8 @@
 
 I tested the four simulator backends on an Apple M4 Max (ARM64, 36 GiB) running macOS 26.5.1. The host used Apple Clang 17, CMake 4.3.2, Python 3.14.6, Node 26.3.0 and npm 12.1. Simulator execution uses a Linux ARM64 Docker image with Ubuntu 24.04, GCC 13.3, CMake 3.28.3 and Python 3.12.3.
 
+The DRAMdpnd scripts require Python 3.11 or later, since the rule register is read with the standard library's `tomllib`. `dramdpnd doctor` reports an older interpreter as an error.
+
 The native WMB build needed `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` for an old yaml-cpp dependency, then Apple Clang failed at `src/base/param.h:91` on a dependent-template `as<T>()` call. All four simulators built and ran inside Linux ARM64. No separate Podman VM or x86-64 emulation was needed. These are bounded local tests, not a clean-host installation test or a reproduction of the papers' results.
 
 ## Acquire the pinned sources

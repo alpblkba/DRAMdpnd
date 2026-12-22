@@ -33,7 +33,7 @@ CAPABILITIES = {
     "backoff_end": {"capability": "present", "provisional": True, "source": SOURCE + ":148-154 RECOVERY to DELAY after the last recovery RFM", "time": "observed", "clock": "plugin m_clk", "rule": "episodes.BACKOFF_END_RULE"},
     "mitigation_target": {"capability": "present", "source": SOURCE + ":278 [RFM] Row line", "time": "derived", "rule": RFM_RULE},
     "counter_reset": {"capability": "present", "source": "the same [RFM] Row line; prac.cpp:281 sets that row's counter to 0", "time": "derived", "rule": RFM_RULE},
-    "recovery_end": {"capability": "present", "source": SOURCE + ":172 transition DELAY to NORMAL", "time": "observed", "clock": "plugin m_clk"},
+    "delay_end": {"capability": "present", "source": SOURCE + ":158-168, printed at :172, transition DELAY to NORMAL", "time": "observed", "clock": "plugin m_clk"},
     "state_transition": {"capability": "present", "source": SOURCE + ":172", "time": "observed", "clock": "plugin m_clk"},
     "prea_received": {"capability": "present", "source": SOURCE + ":139", "time": "observed", "clock": "plugin m_clk"},
     "rfm_no_target": {"capability": "present", "source": SOURCE + ":273 [RFM] No critical row", "time": "derived", "rule": RFM_RULE},
@@ -107,8 +107,11 @@ def link(raw, commands, bankgroups, banks_per_group, threshold):
             base = {"cycle": record["cycle"], "time": "observed", "line": record["line"], "state": record["state"]}
             if record["kind"] == "state_transition":
                 events.append(base | {"event": "state_transition", "to": record["to"]})
-                if record["state"] == "DELAY" and record["to"] == "NORMAL":
-                    events.append(base | {"event": "recovery_end"})
+                # recovery_end (up to abo_recovery 0.2) is not emitted; its DELAY to NORMAL boundary is delay_end.
+                if (record["state"], record["to"]) == ("RECOVERY", "DELAY"):
+                    events.append(base | {"event": "backoff_end"})
+                if (record["state"], record["to"]) == ("DELAY", "NORMAL"):
+                    events.append(base | {"event": "delay_end"})
             else:
                 events.append(base | {"event": record["kind"]})
             continue

@@ -1,6 +1,6 @@
 # Mechanism module
 
-Version: 0.1 (draft)
+Version: 0.2 (draft)
 
 A mechanism module supplies the semantics of layer 6 of the [behavior model](behavior-model.md) for one family of mechanisms. It is not the platform's data model. The first module covers the PRAC family: PRAC with ABO, TB-RFM, QPRAC and Chronus.
 
@@ -21,7 +21,7 @@ A mechanism module supplies the semantics of layer 6 of the [behavior model](beh
 | Invariants | Executable checks on the module's events |
 | Known differences | Every place where the tree's behavior is known to differ from the rule source |
 
-Rule sources are JEDEC clauses or paper sections, cited precisely. A rule is never taken from a simulator's specification file. A rule that cannot be sourced is recorded as an open question, not filled in.
+Rule sources are JEDEC clauses or paper sections, cited precisely. A rule is never taken from a simulator's specification file. A simulator's behavior enters only as an implementation record or a `controller_policy` rule in the [rule register](rules.md). A rule that cannot be sourced is registered as `pending`, not filled in.
 
 ### Event sources
 
@@ -39,44 +39,39 @@ If no source exists for an event in a tree, the capability is `absent` and measu
 | `threshold_crossing` | A row's counter reaches the alert threshold; the mechanism's detection |
 | `alert` | The device asserts the alert |
 | `backoff_start`, `backoff_end` | The controller's back-off interval |
+| `delay_end` | The end of the mechanism's post-recovery delay, where it has one |
 | `mitigation_target` | The row a mitigation acts on |
 | `counter_reset` | A row's counter is reset |
-| `recovery_end` | The mechanism's own end of recovery, where it has one |
 
 ### Source notes for PRACLeak
 
-These points come from `PRACLeak/ramulator2/src/dram_controller/impl/plugin/prac/prac.cpp` and `prac_dram_controller.cpp` at `c4809a8`. They describe the artifact, not JEDEC.
+The PRACLeak tree at `c4809a8` implements the PRAC family as follows. Each statement is an implementation record of a registered rule, with its locator in the register. None of them is a rule source.
 
-- Counters are kept per bank in a map from row to count. A row's counter increments when its `ACT` is seen by the plugin's `update`, which runs in the cycle the command is issued.
-- When a counter reaches `abo_threshold` (default 512), the row is recorded as critical and the controller-wide flag `m_is_abo_needed` is set.
-- The ABO state machine is updated at the start of the next `update` call. In `NORMAL`, a set flag moves it to `PRE_RECOVERY`, prints `Asserting ALERT_N` when debugging is enabled, and schedules recovery `abo_act_ns` later (default 180 ns, converted with `tCK_ps`).
-- When recovery is near, the controller enqueues `PREA` for every rank and then `abo_recovery_refs` (default 4) `RFMab` requests per rank. It does not issue `RFMab` while the state is still `PRE_RECOVERY`.
-- In `RECOVERY`, each `RFMab` decrements the remaining count. When it reaches zero, the state moves to `DELAY` for `abo_delay_acts` ACTs (default 4), then back to `NORMAL`, and the flag is recomputed from the remaining critical rows.
-- A pending `REFab` can issue after the recovery commands are enqueued. The priority buffer is scheduled through `prac_dram_controller.cpp:301-310` whenever the head of the PRAC buffer is ready, and the `fits` check there stops refusing a `REFab` once `prac.cpp:142-145` clears the recovery start. Whether the JESD79-5 standard (revision to be confirmed) allows a refresh between the alert and the first RFM is an open rule-source question, not a defect of the artifact.
-- On `RFMab` or `RFMsb`, each addressed bank resets the counter of its row with the largest count, whether or not that row reached the threshold. That row is the `mitigation_target`. The model does not represent victim refreshes explicitly.
+- Counting: `rule:prac.counter.counted_event`, `rule:prac.counter.update_point` and `rule:prac.counter.initialization`. Counters are per bank, increment at the issue cycle of an `ACT`, and are changed only by `ACT`, `RFMab` and `RFMsb`.
+- Trigger and alert: `rule:prac.alert.threshold` and `rule:prac.alert.assertion`. A row is critical when its counter is at or above `abo_threshold` (default 512).
+- Recovery: `rule:prac.abo.act_window`, `rule:prac.abo.recovery_sequence`, `rule:prac.abo.rfm_per_abo` and `rule:prac.abo.post_recovery_delay`, with the controller policies `rule:pracleak.recovery_queue`, `rule:pracleak.head_of_line`, `rule:pracleak.delay_counting` and `rule:pracleak.realert_remaining_critical`.
+- Refresh during recovery: `rule:prac.abo.refresh_ordering` and `rule:pracleak.pending_refab_issue`. Whether the JESD79-5 standard (revision to be confirmed) allows a refresh between the alert and the first RFM is an open rule-source question, not a defect of the artifact.
+- Mitigation: `rule:prac.rfm.target_selection`, `rule:prac.rfm.counter_effect` and `rule:prac.rfm.victim_refresh`. The selected row is the `mitigation_target`. The tree does not represent victim refreshes.
+- Timing: `rule:prac.timing.core_modifications`, `rule:ddr5.rfm.duration_and_spacing`, `rule:ddr5.refresh.timing` and `rule:ddr5.timing.rounding`. The bindings for E1 are register parameters, and `rules check` compares them with the values `scripts/episodes.py` derives.
 - With debugging enabled, the plugin prints counter updates, mitigation targets and state transitions with its own cycle count. These lines are the phase 1 source for mechanism events in this tree.
 
-Two consequences follow for the module. First, the artifact counts at `ACT` issue. If the rule source counts at a different point, such as precharge, the artifact detects before the reference trigger, and the early tolerance must allow it. Otherwise early detections would be counted as misses. Second, mitigation semantics in this tree are "reset the largest counter in each addressed bank". The victim set refreshed by that mitigation must come from the rule source, not from the artifact.
+Two consequences follow for the module. First, the artifact counts at `ACT` issue. If the rule source counts at a different point, such as precharge, the artifact detects before the reference trigger, and the early tolerance (`rule:dramdpnd.prac.early_tolerance`) must allow it. Otherwise early detections would be counted as misses. Second, mitigation semantics in this tree are "reset the largest counter in each addressed bank", whether or not that row reached the threshold. The victim set refreshed by that mitigation must come from the rule source, not from the artifact.
 
 ### Back-off mapping for PRACLeak (provisional)
 
 This mapping was set on 2026-12-10 as a provisional modeling decision. Each rule is a named constant in `scripts/episodes.py` and stays provisional until a rule source replaces it.
 
 - `backoff_start` is the first `PREA` command issued for the ABO, attributed by order within the `abo_recovery` episode. The controller enqueues one `PREA` per rank once the recovery start is within `nRP + 5` cycles (`prac_dram_controller.cpp:169-175`), and the issued `PREA` is the first observed command of the service stop. The scheduler may refuse requests earlier, because a request must fit before the recovery start (`prac_dram_controller.cpp:277`). That refusal is not observable without instrumentation. A `PREA` issued before the recovery setup point (recovery start minus `nRP` minus 5) cannot be a recovery `PREA`, so such an episode's back-off start is marked ambiguous and the episode is excluded from recovery latency and counted. A refresh `PREA` at or after that point would still be taken as the back-off start.
-- `backoff_end` is the transition from `RECOVERY` to `DELAY` (`prac.cpp:148-154`), printed with the plugin's cycle. Normal service resumes there. The `DELAY` state only counts ACTs before the next alert is allowed.
-- `abo_recovery` starts at the alert. Recovery latency runs from `backoff_start` to the recovery end. The quantity from the alert to the recovery end is reported separately as `alert_to_recovery_end`.
+- `backoff_end` is the transition from `RECOVERY` to `DELAY` (`prac.cpp:148-154`), printed with the plugin's cycle. Normal service resumes there. The `DELAY` state only counts ACTs before the next alert is allowed (`rule:pracleak.delay_counting`), and `delay_end` is the transition from `DELAY` to `NORMAL`.
+- `abo_recovery` starts at the alert. Recovery latency runs from `backoff_start` to each named end in [episodes](episodes.md). The quantity from the alert to the derived completion and to `delay_end` is reported separately as `alert_to_recovery_end`.
 
 ### Rule sources still needed
 
-- The clauses of the JESD79-5 standard (revision to be confirmed) for when the PRAC counter is updated, the alert threshold and its relation to `abo_threshold`, the alert-to-recovery interval, the number of RFMs per ABO and the post-recovery delay.
-- The victim refresh semantics of an RFM under PRAC.
-- The QPRAC paper's priority-queue insertion and proactive mitigation rules.
-- The Chronus paper's counter subarray update and dynamic back-off rules, and the counter width it assumes.
-- The TB-RFM window rule from the WMB paper.
+Every rule with `defined_by = "jedec"` in the register is `pending`, and `dramdpnd rules check --pending` lists them with the places that cite them. The QPRAC, Chronus and TB-RFM mechanisms have no registered rules yet: QPRAC's priority-queue insertion and proactive mitigation, Chronus's counter subarray update, dynamic back-off and counter width, and the TB-RFM window rule from the WMB paper.
 
 ### Deadlines
 
-No deadline in this family has been sourced yet. Until one is, detection and mitigation coverage report `not_modeled` for that mechanism, while the latency measures remain available. A mechanism whose sources define no bound is recorded as such.
+No deadline in this family has been sourced yet (`rule:prac.deadlines`). Until one is, detection and mitigation coverage report `not_modeled` for that mechanism, while the latency measures remain available. A mechanism whose sources define no bound is recorded as such.
 
 ## Invariants for the PRAC family
 

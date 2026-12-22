@@ -14,6 +14,7 @@ Status: draft. These definitions remain provisional pending technical review. Th
 | [Mechanism module](mechanism-module.md) | What a mechanism module declares, including deadlines and trigger matching |
 | [Instrumentation](instrumentation.md) | The Controlled Instrumentation Exception and the three-profile transparency test |
 | [Reference replay](reference-replay.md) | The toyDRAM replay model and the provenance of its rules |
+| [Rule register](rules.md) | Registered rules, their provenance axes, parameter bindings and `rules check` |
 
 ## How to read a contract
 
@@ -34,6 +35,10 @@ DRAMdpnd keeps several status axes apart. They answer different questions, and a
 | `verdict` | One property assessment | `violated_in_run`, `satisfied_in_scope`, `inconclusive`, `not_supported` |
 | `evidence_class` | One reported number | `simulation`, `fault_injection`, `analytic`, `cited_reference`, `config_derived`, `assumption` |
 | `claim_level` | One stated result | `exploratory`, `controlled`, `candidate_finding` |
+| `defined_by` | One registered rule | `jedec`, `mechanism_paper`, `controller_policy`, `experiment`, `analysis`, `first_principles` |
+| `verification` | One registered rule | `verified`, `derived`, `pending`, `not_in_source`, `conflicting` |
+
+`verified` is narrow. It says that a rule's statement was checked against its primary source at the revision recorded in `verified_against`. It does not say that an implementation conforms, that the rule holds for other configurations or revisions, that a measurement is correct or that a mechanism is safe ([rule register](rules.md)).
 
 The design document called the contract axis "evidence status". It is renamed `basis` here because `evidence_status` already names run validity in the existing evidence layer.
 

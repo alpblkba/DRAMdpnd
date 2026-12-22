@@ -116,6 +116,14 @@ class CompareTests(unittest.TestCase):
         result = self.pair(intervention=[], warmup=5)
         self.assertEqual((result["contract"]["observation_window"]["basis"], result["contract"]["observation_window"]["assessment"]), ("declared", "satisfied"))
         self.assertEqual(compare.compare(self.root / "wmb/a", self.root / "wmb/b", intervention=[], warmup=99)["contract"]["observation_window"]["assessment"], "violated")
+        # The window the latency and interruption measures use ends at memory_system_cycles (40 here), not at the last command record (30).
+        window = compare.compare(self.root / "wmb/a", self.root / "wmb/b", intervention=[], warmup=35)["contract"]["observation_window"]
+        self.assertEqual(window["assessment"], "satisfied")
+        bounds = {row["window"]: row for row in window["evidence"]}
+        self.assertEqual((bounds["warmup_to_end"]["start_cycle"], bounds["warmup_to_end"]["end_cycle_a"], bounds["warmup_to_end"]["window_length_b"]), (35, 40, 5))
+        self.assertEqual(bounds["warmup_to_end"]["measures"], ["alert_to_recovery_end", "interruption", "recovery_latency"])
+        self.assertEqual((bounds["whole_run"]["last_recorded_cycle_a"], sorted(bounds)), (30, ["core_logging_prefix", "warmup_to_end", "whole_run"]))
+        self.assertEqual(compare.compare(self.root / "wmb/a", self.root / "wmb/b", intervention=[], warmup=40)["contract"]["observation_window"]["assessment"], "violated")
 
     def test_one_violated_dependency_makes_only_dependent_measures_exploratory(self):
         result = self.pair({"insts": 520}, intervention=[])
@@ -270,10 +278,19 @@ class CompareTests(unittest.TestCase):
             "multi-line quoted scalar": "a: 'one\n  b: two'\n",
             "indented line under a scalar": "a: 1\n  b: 2\n",
             "key path collision": "a/b: 1\na:\n  b: 2\n",
+            "duplicate parent mapping": "a:\n  b: 1\na:\n  c: 2\n",
+            "duplicate nested parent mapping": "x:\n  a:\n    b: 1\n  a:\n    c: 2\n",
+            "duplicate parent of a sequence": "a:\n  - 1\na:\n  - 2\n",
+            "duplicate parent inside one sequence item": "l:\n  - a:\n      b: 1\n    a:\n      c: 2\n",
+            "scalar, then mapping": "a: 1\na:\n  b: 2\n",
+            "mapping, then scalar": "a:\n  b: 1\na: 2\n",
+            "empty mapping, then scalar": "a:\nb: 1\na: 2\n",
         }
         for name, text in cases.items():
             with self.subTest(name), self.assertRaises(evidence.EvidenceError):
                 compare.flatten_yaml(text)
+        # The same key in two sequence items is two paths, not a duplicate.
+        self.assertEqual(compare.flatten_yaml("l:\n  - a:\n      b: 1\n  - a:\n      b: 2\n"), {"l/[0]/a/b": "1", "l/[1]/a/b": "2"})
         plugins = "M:\n  plugins:\n" + "".join(f"    - P:\n        impl: {impl}\n" for impl in ("X", "X", "X#2"))
         with self.assertRaisesRegex(evidence.EvidenceError, "collide"):
             compare.plugin_keys(compare.flatten_yaml(plugins))
@@ -340,13 +357,13 @@ class CompareTests(unittest.TestCase):
 
     def test_two_end_latency_results_are_gated_per_end(self):
         # A run with debug events reports alert_to_recovery_end and recovery_latency per end, not as one result.
-        observed = {"derived_end": measures.result("observed", {"count": 1}, {}), "mechanism_end": measures.result("observed", {"count": 1}, {})}
-        censored = dict(observed, mechanism_end=measures.result("inconclusive", None, {}, "every episode in the window is censored"))
+        observed = {"derived_end": measures.result("observed", {"count": 1}, {}), "delay_end": measures.result("observed", {"count": 1}, {})}
+        censored = dict(observed, delay_end=measures.result("inconclusive", None, {}, "every episode in the window is censored"))
         kept = compare.gate_on_status({"claim_level": "controlled", "reasons": []}, [("a", observed), ("b", observed)])
         self.assertEqual(kept["claim_level"], "controlled")
         gated = compare.gate_on_status({"claim_level": "controlled", "reasons": []}, [("a", observed), ("b", censored)])
         self.assertIsNone(gated["claim_level"])
-        self.assertIn("b mechanism_end: inconclusive", " ".join(gated["reasons"]))
+        self.assertIn("b delay_end: inconclusive", " ".join(gated["reasons"]))
 
     def test_window_dependent_measure_is_exploratory_without_a_declared_window(self):
         # Audit F02: every field satisfied except an inconclusive observation window.

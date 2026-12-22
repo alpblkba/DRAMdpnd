@@ -1,6 +1,6 @@
 # Behavior model
 
-Version: 0.1 (draft)
+Version: 0.2 (draft)
 
 The behavior model represents what a memory system did during one run. Observers fill it, the reference replay derives part of it, and every episode, measure and comparison reads from it. Storage formats are an implementation detail below this contract.
 
@@ -84,6 +84,10 @@ Every link between events, requests, resources and episodes has one kind.
 | `associated` | Temporal or statistical co-occurrence | A probe request whose lifetime overlaps an `RFMab` |
 
 A derived link names its rule and the rule's version. An associated link names its window or statistic. A chain of links has the weakest kind among its members, with `observed` strongest and `associated` weakest.
+
+### Mitigation association
+
+An `RFMab` command issued at cycle c on rank r is associated with the `mitigation_target` events at cycle c in the banks of rank r. The relation kind is `derived`: the PRACLeak parser assigns each printed RFM target to the next `RFMab` record in order, one target line per addressed bank (`RFM_RULE` in `scripts/prac_events.py`), and the target takes that command's cycle. The scope is the rank, because an `RFMab` addresses every bank of its rank (`rule:prac.rfm.target_selection`). One `RFMab` is therefore linked to up to one target per bank, and a bank whose counter map is empty contributes none.
 
 No view, label or report renders an associated link in causal wording. "Overlaps an RFM" is permitted, while "delayed by an RFM" is not.
 

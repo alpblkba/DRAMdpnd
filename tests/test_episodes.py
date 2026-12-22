@@ -75,13 +75,13 @@ class EpisodeTests(unittest.TestCase):
     def recovery_fixture(self):
         def transition(cycle, state, to):
             return {"event": "state_transition", "cycle": cycle, "state": state, "to": to}
-        events = [{"event": "alert", "cycle": 100, "state": "NORMAL"}, transition(100, "NORMAL", "PRE_RECOVERY"), transition(400, "PRE_RECOVERY", "RECOVERY"), transition(420, "RECOVERY", "DELAY"), transition(450, "DELAY", "NORMAL"), {"event": "recovery_end", "cycle": 450, "state": "DELAY"}, {"event": "alert", "cycle": 2000, "state": "NORMAL"}]
+        events = [{"event": "alert", "cycle": 100, "state": "NORMAL"}, transition(100, "NORMAL", "PRE_RECOVERY"), transition(400, "PRE_RECOVERY", "RECOVERY"), transition(420, "RECOVERY", "DELAY"), transition(450, "DELAY", "NORMAL"), {"event": "delay_end", "cycle": 450, "state": "DELAY"}, {"event": "alert", "cycle": 2000, "state": "NORMAL"}]
         commands = [command(300, "PREA", 0, 0), command(305, "PREA", 1, 0), command(410, "RFMab", 0, 1), command(420, "RFMab", 1, 2), command(450, "ACT", 1, 3)]
         return episodes.abo_recovery(events, commands, TIMING, 3000)
 
     def test_abo_recovery_has_two_ends_and_right_censoring(self):
         found = self.recovery_fixture()
-        self.assertEqual([(e["start"], e["last_rfm"], e["derived_end"], e["mechanism_end"], e["members"], e["censoring"]) for e in found[:1]], [(100, 420, 980, 450, 2, "none")])
+        self.assertEqual([(e["start"], e["last_rfm"], e["derived_end"], e["delay_end"], e["members"], e["censoring"]) for e in found[:1]], [(100, 420, 980, 450, 2, "none")])
         self.assertEqual((found[1]["start"], found[1]["derived_end"], found[1]["censoring"]), (2000, None, "right"))
         self.assertEqual(episodes.ABO_RECOVERY_START, "alert")
 
@@ -89,20 +89,47 @@ class EpisodeTests(unittest.TestCase):
         found = self.recovery_fixture()
         self.assertEqual((found[0]["backoff_start"], found[0]["backoff_end"], found[0]["recovery_start"], found[0]["delay_end_act_rank"]), (300, 420, 400, 1))
         alert = episodes.latency(found, "start", 0, 3000, 625)
-        self.assertEqual((alert["derived_end"]["value"]["median"], alert["mechanism_end"]["value"]["median"]), (880, 350))
+        self.assertEqual((alert["derived_end"]["value"]["median"], alert["delay_end"]["value"]["median"]), (880, 350))
         self.assertEqual(alert["derived_end"]["excluded"], {"ambiguous_start": 0, "censored": 1, "started_before_window": 0, "without_start": 0})
         backoff = episodes.latency(found, "backoff_start", 0, 3000, 625)
-        self.assertEqual((backoff["derived_end"]["value"]["median"], backoff["mechanism_end"]["value"]["median"]), (680, 150))
+        self.assertEqual((backoff["derived_end"]["value"]["median"], backoff["delay_end"]["value"]["median"]), (680, 150))
         self.assertEqual(backoff["derived_end"]["excluded"], {"ambiguous_start": 0, "censored": 0, "started_before_window": 0, "without_start": 1})
         late = episodes.latency(found, "start", 150, 3000, 625)
         self.assertEqual((late["derived_end"]["status"], late["derived_end"]["excluded"]), ("inconclusive", {"ambiguous_start": 0, "censored": 1, "started_before_window": 1, "without_start": 0}))
-        self.assertEqual(episodes.latency([], "start", 0, 3000, 625)["mechanism_end"]["status"], "not_observed")
+        self.assertEqual(episodes.latency([], "start", 0, 3000, 625)["delay_end"]["status"], "not_observed")
+
+    def test_recovery_end_is_split_into_named_boundary_pairs(self):
+        # abo_recovery 0.3: the DELAY to NORMAL boundary is delay_end, the RECOVERY to DELAY boundary backoff_end, and derived completion is per channel and per rank.
+        definition = episodes.EPISODES["abo_recovery"]
+        self.assertEqual((definition["version"], episodes.RECOVERY_LATENCY["version"], episodes.ALERT_TO_RECOVERY_END["version"]), ("0.3", "0.4", "0.3"))
+        self.assertIn("recovery_end", definition["deprecated"])
+        self.assertTrue(definition["boundaries"]["derived_end"].startswith("derived") and definition["boundaries"]["delay_end"].startswith("observed"))
+        found = self.recovery_fixture()
+        self.assertNotIn("mechanism_end", found[0])
+        self.assertEqual(found[0]["derived_end_rank"], {0: 970, 1: 980})
+        self.assertEqual(episodes.recovery_ends(found), ("derived_end", "backoff_end", "derived_end_rank0", "derived_end_rank1"))
+        backoff = episodes.latency(found, "backoff_start", 0, 3000, 625, episodes.recovery_ends(found))
+        self.assertEqual({end: item["value"]["median"] for end, item in backoff.items()}, {"derived_end": 680, "backoff_end": 120, "derived_end_rank0": 670, "derived_end_rank1": 680})
+        # An event stream that still names the old boundary leaves the delay end unset, so the episode is censored, not silently completed.
+        def transition(cycle, state, to):
+            return {"event": "state_transition", "cycle": cycle, "state": state, "to": to}
+        old = [{"event": "alert", "cycle": 100, "state": "NORMAL"}, transition(400, "PRE_RECOVERY", "RECOVERY"), transition(420, "RECOVERY", "DELAY"), {"event": "recovery_end", "cycle": 450, "state": "DELAY"}]
+        commands = [command(300, "PREA", 0, 0), command(305, "PREA", 1, 0), command(410, "RFMab", 0, 1), command(420, "RFMab", 1, 2)]
+        (episode,) = episodes.abo_recovery(old, commands, TIMING, 3000)
+        self.assertEqual((episode["delay_end"], episode["censoring"]), (None, "right"))
+
+    def test_abo_delay_counts_the_acts_after_the_backoff_end_up_to_the_delay_end(self):
+        found = self.recovery_fixture()
+        commands = [command(420, "ACT", 0, 0), command(430, "ACT", 1, 1), command(450, "ACT", 1, 2), command(451, "ACT", 0, 3)]
+        delay, censored = episodes.abo_delay(found, commands)
+        self.assertEqual((delay["start"], delay["end"], delay["acts"], delay["elapsed"], delay["censoring"]), (420, 450, 2, 30, "none"))
+        self.assertEqual((censored["acts"], censored["censoring"]), (None, "right"))
 
     def test_prea_before_the_recovery_setup_point_makes_the_backoff_start_ambiguous(self):
         # Audit F10: a PREA issued before the recovery PREAs could be enqueued (prac_dram_controller.cpp:169-175) would become the back-off start.
         def transition(cycle, state, to):
             return {"event": "state_transition", "cycle": cycle, "state": state, "to": to}
-        events = [{"event": "alert", "cycle": 100, "state": "NORMAL"}, transition(400, "PRE_RECOVERY", "RECOVERY"), transition(420, "RECOVERY", "DELAY"), {"event": "recovery_end", "cycle": 450, "state": "DELAY"}]
+        events = [{"event": "alert", "cycle": 100, "state": "NORMAL"}, transition(400, "PRE_RECOVERY", "RECOVERY"), transition(420, "RECOVERY", "DELAY"), {"event": "delay_end", "cycle": 450, "state": "DELAY"}]
         commands = [command(250, "PREA", 0, 0), command(300, "PREA", 0, 1), command(305, "PREA", 1, 2), command(410, "RFMab", 0, 3), command(420, "RFMab", 1, 4)]
         (found,) = episodes.abo_recovery(events, commands, TIMING, 3000)
         self.assertEqual((found["backoff_start"], found["backoff_start_ambiguous"]), (250, True))
