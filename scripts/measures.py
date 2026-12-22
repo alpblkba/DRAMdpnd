@@ -30,6 +30,16 @@ def spec_hash(spec):
     return hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
 
 
+ROLES = ("input", "output")
+
+
+def instance(name, spec, **parameters):
+    """One definition instance: the specification with the parameters that change its value (G, W, boundary pair, scope, window). Different parameters give a different hash."""
+    if spec.get("role") not in ROLES:
+        raise ValueError(f"definition {name} declares no role")
+    return {"definition": name, "version": spec["version"], "role": spec["role"], "parameters": dict(sorted(parameters.items())), "hash": spec_hash({"definition": spec, "parameters": parameters})}
+
+
 def ratio(numerator, denominator):
     """A ratio always carries its denominator; a zero denominator gives `undefined`, never 0 % or 100 %."""
     return {"value": numerator / denominator if denominator else "undefined", "numerator": numerator, "denominator": denominator}

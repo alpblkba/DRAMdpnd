@@ -1,6 +1,6 @@
 # Rule register
 
-Version: 0.2 (draft)
+Version: 0.3 (draft)
 
 The rule register records which rules the behavior definitions rest on, who defines each rule and how far each has been checked against its source. It is a versioned data file per mechanism family, `rules/prac.toml` for the PRAC family, read with Python's `tomllib`. One command checks it: `dramdpnd rules check`.
 
@@ -55,6 +55,7 @@ Rules are paraphrased. A standard or a paper is cited by clause, section or tabl
 - `derived` appears only with `first_principles` or `analysis`, and with a nonempty `assumptions` list.
 - Normative content appears only on a parameter whose rule is a verified `jedec` rule, with a `normative_locator` that is one of that rule's clause locators.
 - Every `depends_on` entry names another registered rule, and no rule reaches itself through `depends_on`.
+- Every name in a rule's `parameters` list is a registered parameter.
 - A parameter has a unit and names a registered rule when it names one. Each binding names a registered tree with an identified revision, an experiment and a numeric value. No configuration of an experiment on a tree has two bindings for one parameter, even with equal values.
 - An implementation record of a `pending` rule has `relation = "unknown"`.
 - Every source a rule or binding names is registered, and every binding names its configurations and provenance classes.

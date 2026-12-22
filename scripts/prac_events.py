@@ -24,6 +24,7 @@ FORMATS = (
 ORGANIZATION = {"DDR5_16Gb_x8": (8, 4)}
 DEFAULT_THRESHOLD = 512  # prac.cpp:52, used only when the configuration sets no abo_threshold
 ACT_RULE = "the k-th [ACT] line belongs to the k-th ACT record of the command trace; its flat bank and row must match that record"
+# One [RFM] line per addressed bank follows from the RFM routing of rule:pracleak.rfm_target_max_counter (prac.cpp:85-99, 266-283).
 RFM_RULE = "consecutive [RFM] lines belong to the next RFMab or RFMsb record in order, one line per addressed bank, flat bank IDs as the plugin iterates them"
 CAPABILITIES = {
     "counter_update": {"capability": "present", "source": SOURCE + ":257 [ACT] line", "time": "derived", "rule": ACT_RULE},

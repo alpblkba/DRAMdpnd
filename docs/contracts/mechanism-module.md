@@ -1,6 +1,6 @@
 # Mechanism module
 
-Version: 0.2 (draft)
+Version: 0.3 (draft)
 
 A mechanism module supplies the semantics of layer 6 of the [behavior model](behavior-model.md) for one family of mechanisms. It is not the platform's data model. The first module covers the PRAC family: PRAC with ABO, TB-RFM, QPRAC and Chronus.
 
@@ -63,7 +63,7 @@ This mapping was set on 2026-12-10 as a provisional modeling decision. Each rule
 
 - `backoff_start` is the first `PREA` command issued for the ABO, attributed by order within the `abo_recovery` episode. The controller enqueues one `PREA` per rank once the recovery start is within `nRP + 5` cycles (`prac_dram_controller.cpp:169-175`), and the issued `PREA` is the first observed command of the service stop. The scheduler may refuse requests earlier, because a request must fit before the recovery start (`prac_dram_controller.cpp:277`). That refusal is not observable without instrumentation. A `PREA` issued before the recovery setup point (recovery start minus `nRP` minus 5) cannot be a recovery `PREA`, so such an episode's back-off start is marked ambiguous and the episode is excluded from recovery latency and counted. A refresh `PREA` at or after that point would still be taken as the back-off start.
 - `backoff_end` is the transition from `RECOVERY` to `DELAY` (`prac.cpp:148-154`), printed with the plugin's cycle. Normal service resumes there. The `DELAY` state only counts ACTs before the next alert is allowed (`rule:pracleak.delay_counting`), and `delay_end` is the transition from `DELAY` to `NORMAL`.
-- `abo_recovery` starts at the alert. Recovery latency runs from `backoff_start` to each named end in [episodes](episodes.md). The quantity from the alert to the derived completion and to `delay_end` is reported separately as `alert_to_recovery_end`.
+- `abo_recovery` starts at the alert. Recovery latency runs from `backoff_start` to each named end in [episodes](episodes.md). The quantity from the alert to the derived completion and to `delay_end` is reported separately as `alert_latency`, keyed `alert_to_derived_end` and `alert_to_delay_end`. Up to its version 0.3 that measure was named `alert_to_recovery_end`; the rename keeps no alias ([episodes](episodes.md)).
 
 ### Rule sources still needed
 

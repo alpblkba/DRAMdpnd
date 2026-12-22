@@ -118,6 +118,10 @@ class RegisterChecks(unittest.TestCase):
         self.assertIn("rule a.verified: depends_on forms a cycle", found)
         self.assertEqual(problems(lambda r: r["rule"][2].update(depends_on=["a.verified", "a.pending"])), [])
 
+    def test_a_rule_names_only_registered_parameters(self):
+        self.assertEqual(problems(lambda r: r["rule"][0].update(parameters=["N"])), [])
+        self.assertIn("rule a.pending: parameter 'tXYZ' is not a registered parameter", problems(lambda r: r["rule"][0].update(parameters=["N", "tXYZ"])))
+
     def test_parameter_references_and_bindings_are_complete(self):
         self.assertIn("parameter N: rule a.missing is not registered", problems(lambda r: r["parameter"][0].update(rule="a.missing")))
         self.assertIn("parameter N: unit is missing", problems(lambda r: r["parameter"][0].pop("unit")))

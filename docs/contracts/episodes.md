@@ -1,6 +1,6 @@
 # Episodes
 
-Version: 0.2 (draft)
+Version: 0.3 (draft)
 
 An episode is a unit of architectural behavior with a start condition, an end condition, a resource scope and member events. Episodes sit between raw events and distributions. They keep comparison possible after two command streams diverge. An episode is a derived table computed from the behavior model, not a separate subsystem.
 
@@ -54,11 +54,12 @@ In Ramulator, observation starts at cycle 0 of the simulated system, so left cen
 
 ### Boundaries of `abo_recovery`
 
-Issuing a mitigation command, the device finishing it and the mechanism changing state are different instants. `abo_recovery` (version 0.3 in `scripts/episodes.py`) records each boundary with its source and relation kind.
+Issuing a mitigation command, the device finishing it and the mechanism changing state are different instants. `abo_recovery` (version 0.4 in `scripts/episodes.py`) records each boundary with its source and relation kind.
 
 | Boundary | Source | Relation kind |
 | --- | --- | --- |
 | `alert` | Debug log | observed |
+| `recovery_start` | Transition from `PRE_RECOVERY` to `RECOVERY`, at the plugin clock (`rule:pracleak.recovery_prea_lead`) | observed |
 | `backoff_start` | First `PREA` command of the episode; the mapping is provisional ([mechanism module](mechanism-module.md)) | observed |
 | RFM issue | Command trace | observed |
 | `derived_end`, per channel | The channel's last recovery `RFMab` plus nRFM | derived |
@@ -73,6 +74,17 @@ In PRACLeak (`c4809a8`) one ABO state machine serves the whole controller, and r
 #### Migration from `recovery_end`
 
 Up to `abo_recovery` 0.2, the boundary `recovery_end` was the mechanism's own end of recovery. In PRACLeak it was the transition from `DELAY` to `NORMAL`, and outputs reported it as `mechanism_end`. That boundary included the `DELAY` phase, whose length depends on the workload's ACTs. Version 0.3 deprecates `recovery_end`. New outputs emit `backoff_end` and `delay_end`, and `recovery_end` is not an alias of either. Outputs computed under 0.2 keep their definition version and are not reinterpreted. Measurement equivalence compares definition hashes, so a comparison between a 0.2 and a 0.3 result is not equivalent.
+
+#### Renames before stored outputs
+
+These renames have no aliases. No output computed under the old names is stored. A capsule refuses a stored output whose definition version it does not expect, so an output under an old name or version is refused, never reinterpreted.
+
+| Old | New | Version |
+| --- | --- | --- |
+| Measure `alert_to_recovery_end`, values keyed `derived_end` and `delay_end` | Measure `alert_latency`, values keyed `alert_to_derived_end` and `alert_to_delay_end` | 0.3 to 0.4 |
+| `abo_recovery` boundary table without `recovery_start` | `recovery_start` added as a named boundary | 0.3 to 0.4 |
+| Function `recovery_ends` in `scripts/episodes.py` | `recovery_latency_ends` | not a versioned definition |
+| Refresh class keys `alert_to_recovery_end.<end>` in `scripts/abo_analysis.py` | `alert_latency.alert_to_<end>` | not a versioned definition |
 
 ### `abo_delay`
 

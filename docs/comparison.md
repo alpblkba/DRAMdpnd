@@ -48,7 +48,7 @@ With `--episodes`, the record gains per-run results from the [mechanism events a
 
 - Episode counts and right censoring. `abo_recovery` is counted only when the run has the PRAC debug output, and is `not_modeled` otherwise.
 - Interruption per channel and rank, from the declared warm-up to the run end.
-- `alert_to_recovery_end`, from the alert to the channel's derived completion and to the delay end, and recovery latency, from the back-off start to the channel's and each rank's derived completion and to the back-off end. The back-off start is provisional.
+- `alert_latency`, from the alert to the channel's derived completion and to the delay end, and recovery latency, from the back-off start to the channel's and each rank's derived completion and to the back-off end. The back-off start is provisional.
 - Request latency per logged BHO3 core: count, mean, p99 and max, in core cycles and in nanoseconds.
 - The share of a core's logged requests whose lifetime overlaps an `RFMab` interval from its issue to issue plus tRFM, with the mean latency of each group.
 
@@ -62,7 +62,7 @@ Each measure lists the contract fields it depends on. It is `controlled` only wh
 | --- | --- |
 | `command_counts`, `resource_counts`, `command_type_distribution` | `intervention`, `controlled_variables`, `workload_equivalence`, `observation_equivalence`, `measurement_equivalence`, `termination_condition` |
 | `command_alignment` | `intervention`, `controlled_variables`, `observation_equivalence`, `measurement_equivalence` |
-| `episode_counts`, `interruption`, `alert_to_recovery_end`, `recovery_latency` | the same fields as `command_counts` |
+| `episode_counts`, `interruption`, `alert_latency`, `recovery_latency` | the same fields as `command_counts` |
 | `request_latency[CORE]`, `rfm_overlap[CORE]` | the same fields, with `workload_equivalence` assessed over the requests of that core |
 
 A request-level measure is reported once per logged core and is scoped to that core's requests. Its `workload_equivalence` is `satisfied` when the core's stimuli are identical, the same stimuli completed in both runs, and every co-running source has an identical stimulus hash. The completed set can be compared by stimulus only when the core's stimulus mapping is verified `one_to_one` on both runs. Otherwise the field is `inconclusive`. The co-runners' completed work is reported with the field as an outcome of the intervention, not as a precondition. In a closed-loop system their progress is part of what the intervention changes. Each core's stimulus mapping and its evidence are printed with the results.

@@ -48,6 +48,7 @@ def check(register, files=(), e1=None):
     problems = []
     sources = {item.get("id"): item for item in register.get("source", [])}
     rules = {item.get("id"): item for item in register.get("rule", [])}
+    parameters = {item.get("id") for item in register.get("parameter", [])}
     for kind, items in (("source", register.get("source", [])), ("rule", register.get("rule", [])), ("parameter", register.get("parameter", []))):
         seen = set()
         for item in items:
@@ -85,6 +86,9 @@ def check(register, files=(), e1=None):
         for item in rule.get("primary", []) + rule.get("secondary", []):
             if item.get("source") not in sources:
                 problems.append(f"rule {name}: source {item.get('source')!r} is not registered")
+        for parameter in rule.get("parameters", []):
+            if parameter not in parameters:
+                problems.append(f"rule {name}: parameter {parameter!r} is not a registered parameter")
         for dependency in rule.get("depends_on", []):
             if dependency == name or dependency not in rules:
                 problems.append(f"rule {name}: depends_on {dependency!r} is not another registered rule")

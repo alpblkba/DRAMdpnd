@@ -6,7 +6,7 @@
 [register]
 module = "prac"
 version = 2
-contract = "0.2"
+contract = "0.3"
 
 [[source]]
 id = "jesd79-5"
@@ -471,6 +471,46 @@ decides = "Every ACT the controller issues while the state is DELAY counts towar
 # Facts of the E1 experiment design.
 
 [[rule]]
+id = "pracleak.recovery_prea_lead"
+version = 1
+defined_by = "controller_policy"
+verification = "verified"
+verified_against = ["pracleak@c4809a8"]
+decides = "When the controller enqueues the recovery commands relative to the recovery start, and the first controller cycle in which a recovery RFMab can be scheduled."
+parameters = ["tRP", "tABO_ACT"]
+note = "What these lines fix. The recovery start is the alert cycle plus abo_act_cycles (prac.cpp:132). The controller enqueues one PREA per rank, then the RFMabs, in the first tick where the recovery start minus the controller clock is at most nRP + 5 and the PRAC buffer is empty (prac_dram_controller.cpp:170-176). A queued RFMab is held while the plugin state is PRE_RECOVERY (prac_dram_controller.cpp:291-294). In each tick the scheduler reads that state before the plugins update (prac_dram_controller.cpp:189, 196), and the plugin moves to RECOVERY in the update whose clock equals the recovery start (prac.cpp:142-145). The plugin and controller clocks both advance once per tick (prac.cpp:71; prac_dram_controller.cpp:162), and at most one command issues per tick (prac_dram_controller.cpp:189-201). The earliest cycle a recovery RFMab can issue is therefore the recovery start plus one."
+open_question = "What these lines leave as assumptions of an absolute recovery duration model: that each recovery PREA and the first RFMab issue in the first tick they are allowed, with no active-buffer request taking that tick (prac_dram_controller.cpp:276-282) and every device timing check passing; that successive recovery commands are one cycle apart; and that two RFMabs to one rank are spaced by exactly nRFM, which is device timing under a pending rule. The model's formula is not a rule of this register."
+
+  [[rule.primary]]
+  source = "pracleak@c4809a8"
+  locator = "src/dram_controller/impl/prac_dram_controller.cpp:162, 170-176, 189, 196, 291-294; src/dram_controller/impl/plugin/prac/prac.cpp:71, 132, 142-145"
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "As stated."
+  locator = "src/dram_controller/impl/prac_dram_controller.cpp:162, 170-176, 189, 196, 291-294; src/dram_controller/impl/plugin/prac/prac.cpp:71, 132, 142-145"
+  relation = "conforms"
+
+[[rule]]
+id = "pracleak.rfm_target_max_counter"
+version = 1
+defined_by = "controller_policy"
+verification = "verified"
+verified_against = ["pracleak@c4809a8"]
+decides = "An RFM resets, in each bank it addresses, the row with the largest counter value, whether or not that row reached the threshold. An RFMab addresses every bank of its rank; an RFMsb addresses its bank index in every bank group of its rank. Among rows with equal largest values the first in the counter map's iteration order is reset, and a bank with an empty counter map resets nothing."
+note = "The counter map is an unordered_map, so the order among equal values is the container's iteration order, which the source does not otherwise define. Rows already reset stay in the map with value zero."
+
+  [[rule.primary]]
+  source = "pracleak@c4809a8"
+  locator = "src/dram_controller/impl/plugin/prac/prac.cpp:85-99, 208-214, 242, 266-283"
+
+  [[rule.implementation]]
+  tree = "pracleak@c4809a8"
+  behavior = "As stated."
+  locator = "src/dram_controller/impl/plugin/prac/prac.cpp:85-99, 208-214, 242, 266-283"
+  relation = "conforms"
+
+[[rule]]
 id = "e1.aggressor_rows"
 version = 2
 defined_by = "experiment"
@@ -517,13 +557,13 @@ assumptions = [
 
 [[rule]]
 id = "fp.work_grouping"
-version = 2
+version = 3
 defined_by = "first_principles"
 verification = "derived"
 decides = "In a bank whose N_stim active rows are accessed with equal frequency in a fixed rotation, and where each RFM resets the bank's highest counter, a storm ends once every active row has been reset at least once. This takes ceil(N_stim/R) recoveries, R*ceil(N_stim/R) mitigation operations in that bank, and K*R RFMab per recovery across K ranks."
 assumptions = [
   "the aggressor stimulus accesses N_stim rows of one bank with equal frequency in a fixed rotation",
-  "no other workload activates rows of that bank",
+  "over the observation window, the ACT stream to that bank is a cyclic repetition of one fixed order of the N_stim rows",
   "each RFM resets the highest counter in each addressed bank",
   "recovery is issued to every rank of the channel",
   "storms are segmented by analysis.abo_storm",
@@ -574,6 +614,30 @@ unit = "nCK"
   provenance = ["config_derived", "pinned_source"]
   locator = "src/dram/impl/DDR5-VRR.cpp:30, 524; src/base/utils.cpp:43-50"
   note = "The larger of the preset nRP (24) and the rounded nominal value. The run does not print it."
+
+[[parameter]]
+id = "tRAS"
+rule = "prac.timing.core_modifications"
+unit = "nCK"
+note = "Registered because the rule names it; no experiment binds it yet."
+
+[[parameter]]
+id = "tRC"
+rule = "prac.timing.core_modifications"
+unit = "nCK"
+note = "Registered because the rule names it; no experiment binds it yet."
+
+[[parameter]]
+id = "tRTP"
+rule = "prac.timing.core_modifications"
+unit = "nCK"
+note = "Registered because the rule names it; no experiment binds it yet."
+
+[[parameter]]
+id = "tWR"
+rule = "prac.timing.core_modifications"
+unit = "nCK"
+note = "Registered because the rule names it; no experiment binds it yet."
 
 [[parameter]]
 id = "tRFM"

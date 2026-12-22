@@ -38,35 +38,60 @@ INTERRUPTION_DEPENDENCIES = ("intervention", "controlled_variables", "observatio
 # The bounds of each window kind a measure declares; observation_window reports them with the values of both runs.
 WINDOWS = {"whole_run": "every record of the run, whatever warm-up is declared; such measures do not depend on observation_window",
            "warmup_to_end": "from the declared warm-up end to MemorySystem/memory_system_cycles, the end cycle interruption and the abo_recovery latencies use (episodes.run_episodes)",
-           "core_logging_prefix": "the logged prefix of one core's requests, per core; its population is assessed by that core's scoped workload_equivalence"}
+           "core_logging_prefix": "the logged prefix of one core's requests, per core; its population is assessed by that core's scoped workload_equivalence",
+           "stimulus": "the stimulus files of the run, read through the address mapping; no cycle window applies",
+           "declared_input_window": "the input window [start, end) the caller declares for the ordered-input measure, or the whole run; it is a parameter of the definition instance, not observation_window"}
 # Command-level measures count whole runs; they are not window-bounded even when a warm-up is declared.
 MEASURES = {
-    "command_counts": {"window": "whole_run", "version": "0.1", "depends_on": WORK_DEPENDENCIES, "definition": "Number of native command records per command type in each run and their difference (B minus A)"},
-    "command_type_distribution": {"window": "whole_run", "version": "0.2", "depends_on": WORK_DEPENDENCIES, "definition": "Share of each command type among all records of a run, with the record count as denominator"},
-    "resource_counts": {"window": "whole_run", "version": "0.1", "depends_on": WORK_DEPENDENCIES, "definition": "Records per logical channel, rank, bank group and bank, only when both runs share an address-vector schema"},
-    "command_alignment": {"window": "whole_run", "version": "0.1", "depends_on": BASE_DEPENDENCIES, "definition": "Common prefix of the two command streams by exact (cycle, command, address) equality and the first divergence or early end"},
+    "command_counts": {"window": "whole_run", "version": "0.1", "role": "output", "depends_on": WORK_DEPENDENCIES, "definition": "Number of native command records per command type in each run and their difference (B minus A)"},
+    "command_type_distribution": {"window": "whole_run", "version": "0.2", "role": "output", "depends_on": WORK_DEPENDENCIES, "definition": "Share of each command type among all records of a run, with the record count as denominator"},
+    "resource_counts": {"window": "whole_run", "version": "0.1", "role": "output", "depends_on": WORK_DEPENDENCIES, "definition": "Records per logical channel, rank, bank group and bank, only when both runs share an address-vector schema"},
+    "command_alignment": {"window": "whole_run", "version": "0.1", "role": "output", "depends_on": BASE_DEPENDENCIES, "definition": "Common prefix of the two command streams by exact (cycle, command, address) equality and the first divergence or early end"},
 }
 # Measures added by --episodes. Episode and request-level definitions are in episodes.py and latency_log.py.
 EPISODE_MEASURES = {
-    "episode_counts": {"window": "whole_run", "version": "0.1", "depends_on": WORK_DEPENDENCIES, "definition": "refresh, periodic_rfm and abo_recovery episodes per run, with right-censoring counts"},
-    "interruption": {"window": "warmup_to_end", "version": "0.1", "depends_on": INTERRUPTION_DEPENDENCIES, "definition": "per rank, the share of the window covered by REFab and RFMab intervals"},
-    "alert_to_recovery_end": {"window": "warmup_to_end", "version": "0.3", "statistics": QUANTILE_RULE, "depends_on": LATENCY_DEPENDENCIES, "definition": "abo_recovery episodes, per boundary pair: alert to the channel's derived completion, and alert to the delay end"},
-    "recovery_latency": {"window": "warmup_to_end", "version": "0.4", "statistics": QUANTILE_RULE, "depends_on": LATENCY_DEPENDENCIES, "definition": "per boundary pair from the provisional back-off start: to the channel's derived completion, to each rank's derived completion, and to the back-off end"},
+    "episode_counts": {"window": "whole_run", "version": "0.1", "role": "output", "depends_on": WORK_DEPENDENCIES, "definition": "refresh, periodic_rfm and abo_recovery episodes per run, with right-censoring counts"},
+    "interruption": {"window": "warmup_to_end", "version": "0.1", "role": "output", "depends_on": INTERRUPTION_DEPENDENCIES, "definition": "per rank, the share of the window covered by REFab and RFMab intervals"},
+    "alert_latency": {"window": "warmup_to_end", "version": "0.4", "role": "output", "statistics": QUANTILE_RULE, "depends_on": LATENCY_DEPENDENCIES, "definition": "abo_recovery episodes, per boundary pair: alert to the channel's derived completion, and alert to the delay end"},
+    "recovery_latency": {"window": "warmup_to_end", "version": "0.4", "role": "output", "statistics": QUANTILE_RULE, "depends_on": LATENCY_DEPENDENCIES, "definition": "per boundary pair from the provisional back-off start: to the channel's derived completion, to each rank's derived completion, and to the back-off end"},
 }
 # Request-level measures are scoped to one logged core; workload_equivalence is assessed over that scope (comparison contract, scoped populations).
 REQUEST_MEASURES = {
-    "request_latency": {"window": "core_logging_prefix", "version": "0.3", "statistics": QUANTILE_RULE, "scope": "requests of one logged core", "depends_on": WORK_DEPENDENCIES, "definition": "per logged BHO3 core: count, mean, p99 as sorted[min(n-1, floor(0.99 n))], and max of the logged latency"},
-    "rfm_overlap": {"window": "core_logging_prefix", "version": "0.2", "scope": "requests of one logged core", "depends_on": WORK_DEPENDENCIES, "relation": "associated", "definition": "share of logged requests whose lifetime [memory_cycle(arrive - latency), memory_cycle(arrive)] intersects an RFMab interval [issue, issue + tRFM), and the mean latency of each group"},
+    "request_latency": {"window": "core_logging_prefix", "version": "0.3", "role": "output", "statistics": QUANTILE_RULE, "scope": "requests of one logged core", "depends_on": WORK_DEPENDENCIES, "definition": "per logged BHO3 core: count, mean, p99 as sorted[min(n-1, floor(0.99 n))], and max of the logged latency"},
+    "rfm_overlap": {"window": "core_logging_prefix", "version": "0.2", "role": "output", "scope": "requests of one logged core", "depends_on": WORK_DEPENDENCIES, "relation": "associated", "definition": "share of logged requests whose lifetime [memory_cycle(arrive - latency), memory_cycle(arrive)] intersects an RFMab interval [issue, issue + tRFM), and the mean latency of each group"},
 }
+# Analysis measures of scripts/abo_analysis.py, one row per definition. Inputs observe the stimulus and the ACT stream; outputs are computed from mechanism events, episodes or storms.
+# Their versions and roles are the abo_analysis definitions' own; definitions() hashes them.
+def analysis_measures():
+    import abo_analysis
+    rows = {"stimulus_rows": (abo_analysis.STIMULUS_ROWS, "stimulus", BASE_DEPENDENCIES), "mapping_support": (abo_analysis.MAPPING_SUPPORT, "stimulus", BASE_DEPENDENCIES),
+            "act_row_containment": (abo_analysis.ACT_ROW_CONTAINMENT, "whole_run", BASE_DEPENDENCIES), "ordered_input": (abo_analysis.ORDERED_INPUT, "declared_input_window", BASE_DEPENDENCIES),
+            "bank_exclusivity": (abo_analysis.BANK_EXCLUSIVITY, "stimulus", BASE_DEPENDENCIES), "storms": (abo_analysis.STORM, "whole_run", WORK_DEPENDENCIES),
+            "mitigation_work": (abo_analysis.MITIGATION_WORK, "whole_run", BASE_DEPENDENCIES), "abo_delay": (abo_analysis.ABO_DELAY, "whole_run", BASE_DEPENDENCIES),
+            "recovery_classification": (abo_analysis.RECOVERY_CLASSIFICATION, "whole_run", BASE_DEPENDENCIES), "rank_offsets": (abo_analysis.RANK_OFFSETS, "whole_run", BASE_DEPENDENCIES),
+            "refresh_phase": (abo_analysis.REFRESH_PHASE, "whole_run", BASE_DEPENDENCIES), "refab_rank_offset": (abo_analysis.REFAB_RANK_OFFSET, "whole_run", BASE_DEPENDENCIES),
+            "refresh_collision": (abo_analysis.REFRESH_COLLISION, "whole_run", BASE_DEPENDENCIES)}
+    return {name: {"window": window, "version": spec["version"], "role": spec["role"], "depends_on": depends, "definition": f"abo_analysis {name}"} for name, (spec, window, depends) in rows.items()}
+
+
+ANALYSIS_MEASURES = analysis_measures()
 # Event kinds each measure observes (observation_equivalence is assessed over them) and the definitions whose hashes its measurement_equivalence covers.
-OBSERVES = {name: ("commands",) for name in MEASURES} | {"episode_counts": ("commands", "mechanism"), "interruption": ("commands",), "alert_to_recovery_end": ("commands", "mechanism"), "recovery_latency": ("commands", "mechanism"), "request_latency": ("requests",), "rfm_overlap": ("requests", "commands")}
+OBSERVES = {name: ("commands",) for name in MEASURES} | {"episode_counts": ("commands", "mechanism"), "interruption": ("commands",), "alert_latency": ("commands", "mechanism"), "recovery_latency": ("commands", "mechanism"), "request_latency": ("requests",), "rfm_overlap": ("requests", "commands")} | {name: () for name in ("stimulus_rows", "mapping_support", "bank_exclusivity")} | {name: ("commands",) for name in ("act_row_containment", "ordered_input", "refab_rank_offset")} | {name: ("commands", "mechanism") for name in ("storms", "mitigation_work", "abo_delay", "recovery_classification", "rank_offsets", "refresh_phase", "refresh_collision")}
 USES = {name: ("command_parser",) for name in MEASURES} | {
     "episode_counts": ("command_parser", "timing", "episode:refresh", "episode:periodic_rfm", "episode:abo_recovery", "prac_event_parser"),
     "interruption": ("command_parser", "timing", "interruption"),
-    "alert_to_recovery_end": ("command_parser", "timing", "prac_event_parser", "episode:abo_recovery", "alert_to_recovery_end"),
+    "alert_latency": ("command_parser", "timing", "prac_event_parser", "episode:abo_recovery", "alert_latency"),
     "recovery_latency": ("command_parser", "timing", "prac_event_parser", "episode:abo_recovery", "recovery_latency"),
     "request_latency": ("latency_log_parser",),
     "rfm_overlap": ("latency_log_parser", "command_parser", "timing"),
+    "stimulus_rows": ("stimulus_reader", "mapping_support", "stimulus_rows"), "mapping_support": ("mapping_support",), "bank_exclusivity": ("stimulus_reader", "mapping_support", "bank_exclusivity"),
+    "act_row_containment": ("command_parser", "stimulus_reader", "mapping_support", "act_row_containment"), "ordered_input": ("command_parser", "stimulus_reader", "mapping_support", "ordered_input"),
+    "storms": ("command_parser", "timing", "prac_event_parser", "episode:abo_recovery", "abo_storm"),
+    "mitigation_work": ("command_parser", "timing", "prac_event_parser", "episode:abo_recovery", "abo_storm", "stimulus_reader", "mapping_support", "mitigation_work"),
+    "abo_delay": ("command_parser", "timing", "prac_event_parser", "episode:abo_recovery", "episode:abo_delay", "abo_delay"),
+    "recovery_classification": ("command_parser", "timing", "prac_event_parser", "episode:abo_recovery", "recovery_classification"),
+    "rank_offsets": ("command_parser", "timing", "prac_event_parser", "episode:abo_recovery", "rank_offsets"), "refresh_phase": ("command_parser", "timing", "prac_event_parser", "episode:abo_recovery", "refresh_phase"),
+    "refab_rank_offset": ("command_parser", "refab_rank_offset"), "refresh_collision": ("command_parser", "timing", "prac_event_parser", "episode:abo_recovery", "refresh_collision"),
 }
 # Verified from source: BHO3Core::tick copies s_insts_retired into s_insts_recorded until the core reaches
 # num_expected_insts or the cycle limit (wmb PRACLeak/ramulator2/src/frontend/impl/processor/bhO3/bhcore.cpp:145
@@ -316,7 +341,7 @@ def contract(a, b, intervention, warmup, user_limitations):
         evidence_rows = [{"window": "warmup_to_end", "measures": sorted(name for name, spec in (MEASURES | EPISODE_MEASURES).items() if spec["window"] == "warmup_to_end"), "rule": WINDOWS["warmup_to_end"],
                           "start_cycle": warmup, "end_cycle_a": ends[0], "end_cycle_b": ends[1], "clock_domain": "controller cycles", "end_source": "MemorySystem/memory_system_cycles",
                           "window_length_a": None if ends[0] is None else ends[0] - warmup, "window_length_b": None if ends[1] is None else ends[1] - warmup, "equal_length_required": False},
-                         {"window": "whole_run", "measures": sorted(name for name, spec in (MEASURES | EPISODE_MEASURES).items() if spec["window"] == "whole_run"), "rule": WINDOWS["whole_run"],
+                         {"window": "whole_run", "measures": sorted(name for name, spec in (MEASURES | EPISODE_MEASURES | ANALYSIS_MEASURES).items() if spec["window"] == "whole_run"), "rule": WINDOWS["whole_run"],
                           "first_recorded_cycle_a": a["summary"]["first_cycle"], "last_recorded_cycle_a": a["summary"]["last_cycle"], "first_recorded_cycle_b": b["summary"]["first_cycle"], "last_recorded_cycle_b": b["summary"]["last_cycle"]},
                          {"window": "core_logging_prefix", "measures": sorted(REQUEST_MEASURES), "rule": WINDOWS["core_logging_prefix"]}]
         assessment = "inconclusive" if None in ends else "satisfied" if all(warmup < end for end in ends) else "violated"
@@ -324,7 +349,7 @@ def contract(a, b, intervention, warmup, user_limitations):
 
     observation = {side: observed_kinds(item)["commands"] for side, item in (("a", a), ("b", b))}
     fields["observation_equivalence"] = field("checked", "satisfied" if observation["a"] == observation["b"] else "violated", [observation], "command trace only; each measure is assessed over the event kinds it observes")
-    fields["measurement_equivalence"] = field("checked", "satisfied", [{"measures": {name: spec_hash(spec) for name, spec in sorted((MEASURES | EPISODE_MEASURES | REQUEST_MEASURES).items())}, "definitions": definitions()}], "both runs measured by the same definitions in one invocation; each measure lists the definition hashes it uses")
+    fields["measurement_equivalence"] = field("checked", "satisfied", [{"measures": {name: spec_hash(spec) for name, spec in sorted((MEASURES | EPISODE_MEASURES | REQUEST_MEASURES | ANALYSIS_MEASURES).items())}, "definitions": definitions()}], "both runs measured by the same definitions in one invocation; each measure lists the definition hashes it uses")
 
     ends = {}
     for side, item in (("a", a), ("b", b)):
@@ -402,12 +427,18 @@ def streams(a, b, context):
 
 def definitions():
     """Hashes of every parser, timing rule, episode and measure definition a measure can use."""
+    import abo_analysis
     import episodes
     import latency_log
     import prac_events
     source = lambda *objects: spec_hash("".join(inspect.getsource(item) for item in objects))
+    analysis = {"stimulus_reader": source(abo_analysis.trace_addresses, abo_analysis.rocorabach, abo_analysis.flat_bank, abo_analysis.stimuli), "mapping_support": spec_hash(abo_analysis.MAPPING_SUPPORT),
+                "stimulus_rows": spec_hash(abo_analysis.STIMULUS_ROWS), "act_row_containment": spec_hash(abo_analysis.ACT_ROW_CONTAINMENT), "ordered_input": spec_hash(abo_analysis.ORDERED_INPUT),
+                "bank_exclusivity": spec_hash(abo_analysis.BANK_EXCLUSIVITY), "abo_storm": spec_hash(abo_analysis.STORM), "mitigation_work": spec_hash(abo_analysis.MITIGATION_WORK), "abo_delay": spec_hash(abo_analysis.ABO_DELAY),
+                "recovery_classification": spec_hash(abo_analysis.RECOVERY_CLASSIFICATION), "rank_offsets": spec_hash(abo_analysis.RANK_OFFSETS), "refresh_phase": spec_hash(abo_analysis.REFRESH_PHASE),
+                "refab_rank_offset": spec_hash(abo_analysis.REFAB_RANK_OFFSET), "refresh_collision": spec_hash(abo_analysis.REFRESH_COLLISION)}
     return {"command_parser": PARSER_VERSION, "prac_event_parser": source(prac_events), "latency_log_parser": source(latency_log), "timing": source(episodes.timing),
-            "interruption": spec_hash(episodes.INTERRUPTION), "alert_to_recovery_end": spec_hash(episodes.ALERT_TO_RECOVERY_END), "recovery_latency": spec_hash(episodes.RECOVERY_LATENCY)} | {f"episode:{name}": spec_hash(spec) for name, spec in episodes.EPISODES.items()}
+            "interruption": spec_hash(episodes.INTERRUPTION), "alert_latency": spec_hash(episodes.ALERT_LATENCY), "recovery_latency": spec_hash(episodes.RECOVERY_LATENCY)} | {f"episode:{name}": spec_hash(spec) for name, spec in episodes.EPISODES.items()} | analysis
 
 
 def observed_kinds(item):
@@ -536,11 +567,11 @@ def run_level(run, warmup):
             counts["counts"]["abo_recovery"] = len(found)
             counts["right_censored"] += sum(1 for item in found if item["censoring"] != "none")
             out["episode_counts"]["excluded"]["right_censored"] = counts["right_censored"]
-        out |= {"alert_to_recovery_end": recovery["alert_to_recovery_end"], "recovery_latency": recovery["recovery_latency"], "provisional": recovery.get("provisional", []), "recovery_limitations": recovery.get("limitations", [])}
+        out |= {"alert_latency": recovery["alert_latency"], "recovery_latency": recovery["recovery_latency"], "provisional": recovery.get("provisional", []), "recovery_limitations": recovery.get("limitations", [])}
     except EvidenceError as error:
         if out["episode_counts"]["value"]:
             out["episode_counts"]["value"]["counts"]["abo_recovery"] = "not_modeled"
-        out |= {"alert_to_recovery_end": absent(error), "recovery_latency": absent(error)}
+        out |= {"alert_latency": absent(error), "recovery_latency": absent(error)}
     return out | request_level(run, record["timing"])
 
 
@@ -598,9 +629,9 @@ def describe(item, render):
 def episode_lines(side, level):
     lines = [f"Episodes {side}: " + describe(level["episode_counts"], lambda v: ", ".join(f"{k} {n}" for k, n in v["counts"].items()) + f"; right-censored {v['right_censored']}")]
     lines.append(f"Interruption {side}: " + describe(level["interruption"], lambda v: ", ".join(f"channel/rank {r} {x['value']:.5f}" for r, x in sorted(v.items()))))
-    for name in ("alert_to_recovery_end", "recovery_latency"):
+    for name in ("alert_latency", "recovery_latency"):
         item = level[name]
-        if "derived_end" not in item:
+        if "status" in item:
             lines.append(f"{name} {side}: {describe(item, None)}")
             continue
         lines.append(f"{name} {side}: " + "; ".join(f"{end} " + describe(item[end], lambda v: f"n {v['count']}, median {shown(v['median'])}, max {shown(v['max'])} controller cycles") + f", excluded {item[end]['excluded']}" for end in item))

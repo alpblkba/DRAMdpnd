@@ -1,6 +1,6 @@
 # Measures
 
-Version: 0.5 (draft)
+Version: 0.6 (draft)
 
 A measure is comparable across runs only when its population, denominator, window and incomplete-observation rule are the same. Silently including or dropping observations cut by the end of a run changes tail values, and when two configurations run for different lengths that change looks like an architectural effect. This contract fixes those rules for phase 1. Changing any rule increments the measure's version.
 
@@ -57,7 +57,7 @@ Every comparative use depends on `intervention` and `controlled_variables`. The 
 | Measure | Also depends on | Implemented as |
 | --- | --- | --- |
 | Activation exposure, protection coverage | `workload_equivalence`, `observation_window`, `observation_equivalence`, `measurement_equivalence` | not implemented |
-| Detection, response and recovery latency, response window ACTs | `observation_window`, `observation_equivalence`, `measurement_equivalence` | `alert_to_recovery_end`, `recovery_latency` |
+| Detection, response and recovery latency, response window ACTs | `observation_window`, `observation_equivalence`, `measurement_equivalence` | `alert_latency`, `recovery_latency` |
 | Detection and mitigation coverage | `observation_window`, `observation_equivalence`, `measurement_equivalence`, `termination_condition` | not implemented |
 | Interruption | `observation_window`, `observation_equivalence` | `interruption` |
 | Deadline compliance, availability | `workload_equivalence`, `observation_window`, `measurement_equivalence`, `termination_condition` | not implemented |
@@ -66,6 +66,11 @@ Every comparative use depends on `intervention` and `controlled_variables`. The 
 | Command alignment over the whole run | `observation_equivalence`, `measurement_equivalence` | `command_alignment` |
 | Episode counts over the whole run | `workload_equivalence`, `observation_equivalence`, `measurement_equivalence`, `termination_condition` | `episode_counts` |
 | Request latency and RFM overlap of one logged core | `workload_equivalence` over the core's scope, `observation_equivalence`, `measurement_equivalence`, `termination_condition` | `request_latency`, `rfm_overlap` |
+| Stimulus-side inputs: N_stim and rotation, address mapping support, ACT-row containment, ordered ACT input, workload-level bank exclusivity | `observation_equivalence`, `measurement_equivalence` | `stimulus_rows`, `mapping_support`, `act_row_containment`, `ordered_input`, `bank_exclusivity` |
+| Storm segmentation and storm count over the whole run | `workload_equivalence`, `observation_equivalence`, `measurement_equivalence`, `termination_condition` | `storms` |
+| Per-storm mitigation work, `abo_delay`, per-pair clean recovery classification, inter-rank offsets, refresh phase, REFab rank offset and refresh collision, per episode or per storm over the whole run | `observation_equivalence`, `measurement_equivalence` | `mitigation_work`, `abo_delay`, `recovery_classification`, `rank_offsets`, `refresh_phase`, `refab_rank_offset`, `refresh_collision` |
+
+`alert_latency` 0.4 was named `alert_to_recovery_end` up to 0.3, and its values were keyed `derived_end` and `delay_end`; they are now keyed `alert_to_derived_end` and `alert_to_delay_end`. No alias is kept, and a stored output under the old name or version is refused on read ([episodes](episodes.md)).
 
 Whole-run measures do not depend on `observation_window`, because they count every record of a run whatever warm-up is declared. A measure that depends on `observation_window` has no controlled result unless a warm-up end is declared and lies inside both runs. The window then runs from that cycle to the end of each run's command stream under the same rule. The two window lengths are reported, and they are required to be equal only where this table's notes say so.
 
@@ -82,6 +87,7 @@ These measures are computed by `scripts/abo_analysis.py` on PRACLeak runs with P
 | `N_stim` per bank | The distinct rows of the aggressor stimulus, read through the recorded address mapping (`rule:e1.aggressor_rows`) | The whole stimulus file | `not_modeled`, with the failing condition as the reason, unless the run is PRACLeak `c4809a8` with the BHO3 frontend, `NoTranslation`, `BHDRAMSystem`, `DDR5-VRR`, `RoCoRaBaCh` without further mapper keys, and an organization preset in the adapter's table with only `channel` and `rank` overridden, both powers of two; also `not_modeled` for a stimulus with store addresses. Never replaced by a trace count |
 | Rotation of the stimulus | The same accesses | The whole stimulus file | Reports whether rows repeat in one fixed order, and the smallest and largest access count per row |
 | Distinct ACT rows per bank and ACT-row containment | `ACT` commands of the native trace: whether the bank's distinct ACT rows lie inside the stimulus rows. It says nothing about which core caused an ACT | Whole run | Reported apart from `N_stim`; `not_modeled` where `N_stim` is |
+| Ordered ACT input to the stimulus bank | The rows of the `ACT` commands to the bank of `N_stim`, in issue order, inside a window [start, end) the caller declares, or the whole run. The window is never defined through alerts, storms or other mechanism outputs. Reports whether the sequence repeats one fixed order of the `N_stim` rows, that order (the order of first `ACT` in the window), the number of deviations and their positions. A deviation is an `ACT` whose row is not the successor, in that order, of the most recent `ACT` to a stimulus row; an `ACT` to another row is a deviation and is no predecessor | The declared window | `not_modeled` where `N_stim` is; `not_observed` when the window holds no `ACT` to the bank. Equal counts per row do not make the sequence ordered |
 | Bank exclusivity, workload level | The load and store addresses of every other stimulus of the run, through the same mapping | The whole stimulus files | Any access to the bank makes the bank not exclusive. None leaves exclusivity unknown (`inconclusive`), since requests beyond the listed stimuli are not established for the frontend; it is never inferred from ACT rows |
 | `N_cross`, `N_tgt`, `M_ops`, `M_rep` in the aggressor bank | Complete storms. `N_cross`: distinct rows with a `threshold_crossing` after the previous storm's last `delay_end`, up to this storm's last `delay_end`. `N_tgt` and `M_ops`: distinct rows and number of `mitigation_target` events from the storm's first alert to its last `delay_end`. `M_rep` = `M_ops` minus `N_tgt`. The attribution is by time interval: no crossing is matched to the target or the ABO that followed it | Whole run | As for storms. No quantity is derived from another, and none from `N_stim` |
 | Counter value at reset | `mitigation_target` events of those storms | Whole run | `not_modeled` without the PRAC debug log |
@@ -91,6 +97,12 @@ These measures are computed by `scripts/abo_analysis.py` on PRACLeak runs with P
 | Phase of each episode | Complete episodes: the alert minus each rank's last REFab issue | Whole run | Episodes before a rank's first REFab excluded and counted |
 | REFab offset between ranks | The k-th REFab of each rank minus the k-th REFab of rank 0 | Whole run | Unpaired REFab counted |
 | Collision flags, issue-inside and busy-overlap | Complete episodes, window [alert, alert + W) with W supplied by the caller (`rule:fp.periodic_phase_collision`) | Whole run | `not_modeled` without W; windows that reach past the run's end excluded and counted. W is never derived from the observed episode |
+
+### Roles and definition instances
+
+Every measure definition declares `role = "input"` or `role = "output"`, and the role is part of its hashed definition. Inputs observe what the tested mechanism receives: the stimulus through the address mapping, address mapping support, ACT-row containment and ordered ACT input. Workload-level bank exclusivity is also an input-side fact, reported and never used as an applicability condition. Outputs are every measure computed from alerts, crossings, targets, recoveries, episodes or storms, and every command-level and request-level measure, since the command stream carries the mechanism's commands. An applicability condition reads inputs and declared configuration only.
+
+Parameters that change a value are part of the hashed definition instance: G and `G_basis` for storms and per-storm work, W for refresh collision, the boundary pair and scope for recovery latency and the clean classification, and the stimulus and window for the input measures. Two results computed with different parameters are not measurement-equivalent.
 
 ## Activation exposure
 

@@ -13,8 +13,9 @@ import measures
 from evidence import EvidenceError
 from measures import shown
 
-# prac_dram_controller.cpp:169-175: the PREAs are enqueued once next_recovery_cycle - m_clk <= nRP + 5.
+# rule:pracleak.recovery_prea_lead: the PREAs are enqueued once next_recovery_cycle - m_clk <= nRP + 5 (prac_dram_controller.cpp:170-176).
 SETUP_SLACK = episodes.RECOVERY_SETUP_SLACK
+# The issue gates below encode rule:pracleak.recovery_queue, rule:pracleak.recovery_prea_lead, rule:pracleak.head_of_line and rule:pracleak.pending_refab_issue.
 QUEUE_RULE = ("PRAC queue: one PREA per rank, then RFMab alternating ranks, FIFO (prac_dram_controller.cpp:170-183). "
               "A command issues at the first cycle that is at or after its gate (PREA: recovery start - nRP - 5; RFMab: recovery start + 1, "
               "since RFMab is held in PRE_RECOVERY, :291-293), after its queue predecessor, after its rank is ready (prior REFab + tRFC, "
@@ -118,7 +119,7 @@ distribution = measures.distribution
 
 
 def refresh_classes(records, commands, timing):
-    """Episodes per refresh class, with alert_to_recovery_end and recovery latency per class (controller cycles)."""
+    """Episodes per refresh class, with alert_latency and recovery latency per class (controller cycles)."""
     refab = by_rank(commands, "REFab")
     rfmab = by_rank(commands, "RFMab")
     groups = {}
@@ -130,9 +131,9 @@ def refresh_classes(records, commands, timing):
     out = {}
     for name, items in sorted(groups.items()):
         out[name] = {"count": len(items), "abos": [index for index, _, _ in items], "prior_rfmab_in_progress_at_start": sum(1 for *_, prior in items if prior)}
-        for label, start, ends in (("alert_to_recovery_end", "start", episodes.ALERT_ENDS), ("recovery_latency", "backoff_start", ("derived_end", "backoff_end"))):
+        for label, start, ends in (("alert_latency", "start", episodes.ALERT_ENDS), ("recovery_latency", "backoff_start", ("derived_end", "backoff_end"))):
             for end in ends:
-                out[name][f"{label}.{end}"] = distribution([e[end] - e[start] for _, e, _ in items if complete(e) and e[start] is not None and not (start == "backoff_start" and e.get("backoff_start_ambiguous"))])
+                out[name][f"{label}.alert_to_{end}" if label == "alert_latency" else f"{label}.{end}"] = distribution([e[end] - e[start] for _, e, _ in items if complete(e) and e[start] is not None and not (start == "backoff_start" and e.get("backoff_start_ambiguous"))])
         out[name]["ambiguous_backoff_start"] = sum(1 for _, e, _ in items if e.get("backoff_start_ambiguous"))
     return out
 
@@ -318,7 +319,7 @@ def overlapping(spans, begin, end):
 
 # Measures for the mitigation-work, recovery-duration and refresh-collision questions. Values are controller cycles of the native trace.
 # They report values and statuses, never satisfied or violated.
-STORM = {"version": "1", "rule": "rule:analysis.abo_storm", "grouping": "maximal runs of consecutive abo_recovery episodes whose alert gaps are below G (controller cycles)",
+STORM = {"version": "1", "role": "output", "rule": "rule:analysis.abo_storm", "grouping": "maximal runs of consecutive abo_recovery episodes whose alert gaps are below G (controller cycles)",
          "stable_range": "the G over which the segmentation is unchanged: from the largest within-storm gap plus one to the smallest between-storm gap",
          "separation": "clean when the segmentation has within-storm and between-storm gaps and the smallest between-storm gap is at least four times the lower end of the stable range; otherwise storm-based results are inconclusive. The factor of four is a provisional analysis heuristic",
          "G_basis": "explicit when the caller supplies G; default_tREFI otherwise, an exploratory default. Registering G before a run belongs to the expectation layer",
@@ -351,7 +352,7 @@ def storms(records, gap, end_cycle, basis="explicit"):
 MAPPED_ORG = {"DDR5_16Gb_x8": {"bankgroup": 8, "bank": 4, "row": 1 << 16, "column": (1 << 10) // 16}}  # DDR5-VRR.cpp:18
 # The adapter reproduces the mapping only where every input it rests on is the one read at c4809a8: the BHO3 trace format (bhcore.cpp:30-47),
 # NoTranslation as the identity (no_translation.cpp:22-27), the BHDRAMSystem mapper call, and an organization from the preset with only channel and rank overridden.
-MAPPING_SUPPORT = {"revision": "c4809a8", "Frontend/impl": "BHO3", "Frontend/Translation/impl": "NoTranslation", "MemorySystem/impl": "BHDRAMSystem", "MemorySystem/DRAM/impl": "DDR5-VRR",
+MAPPING_SUPPORT = {"version": "0.1", "role": "input", "revision": "c4809a8", "Frontend/impl": "BHO3", "Frontend/Translation/impl": "NoTranslation", "MemorySystem/impl": "BHDRAMSystem", "MemorySystem/DRAM/impl": "DDR5-VRR",
                    "MemorySystem/AddrMapper/impl": "RoCoRaBaCh", "org_keys": ("preset", "channel", "rank")}
 
 
@@ -451,14 +452,48 @@ def act_rows(commands, bankgroups, banks):
     return out
 
 
-MITIGATION_WORK = {"version": "0.2", "rules": ["rule:e1.aggressor_rows", "rule:prac.rfm.target_selection", "rule:analysis.abo_storm"], "bank": "the single bank of the aggressor stimulus, from N_stim; never from the trace or the mechanism events",
+ORDERED_INPUT = {"version": "0.1", "role": "input", "rule": "rule:fp.work_grouping",
+                 "sequence": "the rows of the ACT commands to the stimulus bank (from STIMULUS_ROWS) issued in the window [start, end) of controller cycles, in issue order; the window is declared by the caller, or the whole run [0, end cycle) when none is declared, and is never defined through alerts, storms or other mechanism outputs",
+                 "order": "the stimulus rows in the order of their first ACT inside the window; a window that starts inside a rotation gives a rotation of the same cyclic order",
+                 "deviation": "an ACT whose row is not the successor, in the order, of the most recent ACT to a stimulus row; an ACT to a row outside the stimulus is a deviation and is not used as a predecessor; the first ACT of the window is never a deviation",
+                 "cyclic": "true when every stimulus row has an ACT in the window and there is no deviation",
+                 "incomplete": "not_modeled where STIMULUS_ROWS is; not_observed when the window holds no ACT to the bank"}
+
+
+def ordered_input(commands, bank, rows, bankgroups, banks, window):
+    """ORDERED_INPUT over the ACT stream to `bank` (channel/flat bank key) in window = (start, end) controller cycles."""
+    start, end = window
+    sequence = [(c["cycle"], c["address"][4]) for c in commands if c["command"] == "ACT" and start <= c["cycle"] < end
+                and f"{c['address'][0]}/{c['address'][1] * bankgroups * banks + c['address'][2] * banks + c['address'][3]}" == bank]
+    if not sequence:
+        return measures.result("not_observed", {"bank": bank, "window": [start, end], "acts": 0}, {})
+    stimulus = set(rows)
+    order = list(dict.fromkeys(row for _, row in sequence if row in stimulus))
+    successor = {row: order[(i + 1) % len(order)] for i, row in enumerate(order)}
+    deviations, previous = [], None
+    for index, (cycle, row) in enumerate(sequence):
+        if index and (row not in stimulus or previous is None or successor[previous] != row):
+            deviations.append([index, cycle, row])
+        if row in stimulus:
+            previous = row
+    missing = sorted(stimulus - set(order))
+    value = {"bank": bank, "window": [start, end], "acts": len(sequence), "order": order, "cyclic": not missing and not deviations, "deviations": len(deviations),
+             "deviation_positions": deviations, "foreign_acts": sum(1 for _, row in sequence if row not in stimulus), "stimulus_rows_without_act": missing}
+    return measures.result("observed", value, {})
+
+
+STIMULUS_ROWS = {"version": "0.1", "role": "input", "rule": "rule:e1.aggressor_rows", "value": "per channel/flat bank, the distinct rows of one stimulus through the address mapping (N_stim), its access count, whether it repeats one fixed order, and the smallest and largest access count per row",
+                 "applicability": "not_modeled unless MAPPING_SUPPORT holds; not_modeled for a stimulus with store addresses"}
+ACT_ROW_CONTAINMENT = {"version": "0.1", "role": "input", "value": "whether the distinct ACT rows of the stimulus bank in the native trace lie inside the stimulus rows; it says nothing about which core caused an ACT", "incomplete": "not_modeled where STIMULUS_ROWS is"}
+BANK_EXCLUSIVITY = {"version": "0.1", "role": "input", "value": "workload level: the other stimuli's load and store addresses mapped to the bank; any access makes it not exclusive, none leaves it unknown",
+                    "use": "a reported fact; never an applicability condition"}
+MITIGATION_WORK = {"version": "0.3", "role": "output", "rules": ["rule:e1.aggressor_rows", "rule:prac.rfm.target_selection", "rule:pracleak.rfm_target_max_counter", "rule:analysis.abo_storm"], "bank": "the single bank of the aggressor stimulus, from N_stim; never from the trace or the mechanism events",
                    "per_storm": "complete storms only. N_cross: distinct rows with a threshold_crossing after the previous storm's last delay end and up to this storm's last delay end; the attribution is by time interval and matches no crossing to the target or the ABO that followed it. N_tgt and M_ops: distinct rows and number of mitigation_target events in the bank from the storm's first alert to its last delay end. M_rep = M_ops - N_tgt. reset_counts: the counter each target held when the debug log printed it.",
-                   "act_row_containment": "observed: whether the distinct ACT rows of the bank in the native trace lie inside the stimulus rows; it says nothing about which core caused an ACT",
-                   "bank_exclusivity": "workload level: the other stimuli mapped to the bank; any access makes it not exclusive, none leaves it unknown"}
+                   "parameters": "G and G_basis of the storm segmentation"}
 
 
-def mitigation_work(run, records, commands, record, found, core):
-    """Stimulus, trace and mechanism quantities of the aggressor bank, kept apart (MITIGATION_WORK)."""
+def mitigation_work(run, records, commands, record, found, core, input_window=None):
+    """Stimulus, trace and mechanism quantities of the aggressor bank, kept apart: STIMULUS_ROWS, ACT_ROW_CONTAINMENT, ORDERED_INPUT and BANK_EXCLUSIVITY are inputs, MITIGATION_WORK per storm is an output."""
     from compare import flatten_yaml
     config = flatten_yaml(evidence.safe_file(run, evidence.verify(run)["metadata"]["configuration"]["file"]).read_text())
     import prac_events
@@ -468,11 +503,12 @@ def mitigation_work(run, records, commands, record, found, core):
     out = {"definition": MITIGATION_WORK, "stimulus": stimulus, "trace_rows": trace}
     if stimulus["status"] != "observed" or not stimulus["value"]["single_bank"]:
         reason = stimulus.get("reason") or "the stimulus spans several banks"
-        return out | {"act_row_containment": measures.result("not_modeled", None, {}, reason), "bank_exclusivity": measures.result("not_modeled", None, {}, reason), "per_storm": measures.result("not_modeled", None, {}, reason)}
+        return out | {name: measures.result("not_modeled", None, {}, reason) for name in ("act_row_containment", "ordered_input", "bank_exclusivity", "per_storm")}
     bank, item = next(iter(stimulus["value"]["banks"].items()))
     rows = per_bank.get(bank, Counter())
     foreign = {row: n for row, n in rows.items() if row not in set(item["rows"])}
     out["act_row_containment"] = measures.result("observed", {"bank": bank, "trace_distinct_rows": len(rows), "contained": not foreign, "stimulus_rows_without_act": sorted(set(item["rows"]) - set(rows)), "foreign_rows": len(foreign), "foreign_acts": sum(foreign.values())}, {})
+    out["ordered_input"] = ordered_input(commands, bank, item["rows"], *prac_events.ORGANIZATION[config["MemorySystem/DRAM/org/preset"]], input_window or (0, record["end_cycle"]))
     out["bank_exclusivity"] = bank_exclusivity(run, config, core, bank)
     out["per_storm"] = storm_work(records, record["mechanism_events"], found, int(bank.split("/")[1]), record["abo_threshold"]) | {"bank": bank, "N_stim": item["N_stim"]}
     return out
@@ -496,7 +532,7 @@ def storm_work(records, events, found, flat, threshold):
     return measures.result(status, None if status == "inconclusive" else per_storm, found["excluded"], reason) | {"threshold": threshold}
 
 
-RECOVERY_CLASSIFICATION = {"version": "0.2", "interval": "per boundary pair, [backoff_start, end) with the end of that pair (episodes.RECOVERY_LATENCY)",
+RECOVERY_CLASSIFICATION = {"version": "0.2", "role": "output", "interval": "per boundary pair, [backoff_start, end) with the end of that pair (episodes.RECOVERY_LATENCY)",
                            "scope": "the channel pairs (derived_end, backoff_end) look at the commands of every rank; derived_end_rank<r> looks at rank r only",
                            "refresh": "a REFab in scope whose busy interval [issue, issue + tRFC) intersects the pair's interval",
                            "prior_rfm": "an RFMab of another episode in scope whose busy interval [issue, issue + tRFM) intersects the pair's interval",
@@ -511,7 +547,7 @@ def recovery_classification(records, commands, timing):
     trfc, trfm = timing["tRFC"]["cycles"], timing["tRFM"]["cycles"]
     usable = [(i, e) for i, e in enumerate(records) if complete(e) and e.get("backoff_start") is not None and not e.get("backoff_start_ambiguous")]
     pairs = {}
-    for end in episodes.recovery_ends([e for _, e in usable]):
+    for end in episodes.recovery_latency_ends([e for _, e in usable]):
         rank = int(end.removeprefix("derived_end_rank")) if end.startswith("derived_end_rank") else None
         clean, values = [], []
         for index, e in usable:
@@ -524,6 +560,12 @@ def recovery_classification(records, commands, timing):
         pairs[end] = {"scope": "channel" if rank is None else f"rank {rank}", "clean": len(clean), "abos": clean, "latency": distribution(values)}
     return {"definition": RECOVERY_CLASSIFICATION, "pairs": pairs,
             "excluded": {"incomplete": sum(1 for e in records if not complete(e)), "ambiguous_start": sum(1 for e in records if complete(e) and (e.get("backoff_start") is None or e.get("backoff_start_ambiguous")))}}
+
+
+RANK_OFFSETS = {"version": "0.1", "role": "output", "value": "per complete episode, each rank's first recovery RFMab and first recovery PREA minus rank 0's, controller cycles", "incomplete": "censored episodes are excluded and counted"}
+REFRESH_PHASE = {"version": "0.1", "role": "output", "value": "per complete episode and rank, the alert minus that rank's last REFab issue at or before the alert, controller cycles", "incomplete": "censored episodes and episodes before a rank's first REFab are excluded and counted"}
+REFAB_RANK_OFFSET = {"version": "0.1", "role": "output", "value": "the k-th REFab of each rank minus the k-th REFab of rank 0 (all_bank_refresh.cpp:40-54)", "incomplete": "unpaired REFab are counted"}
+ABO_DELAY = {"version": "0.1", "role": "output", "episode": "abo_delay", "value": "ACT count and elapsed controller cycles of complete abo_delay episodes", "incomplete": "right-censored episodes are excluded and counted"}
 
 
 def rank_offsets(records, trp):
@@ -567,7 +609,7 @@ def refab_rank_offset(commands):
     return {f"rank{rank}-rank0": distribution([b - a for a, b in zip(base, cycles)]) | {"unpaired": abs(len(cycles) - len(base))} for rank, cycles in sorted(refab.items()) if rank != 0}
 
 
-REFRESH_COLLISION = {"version": "0.1", "rule": "rule:fp.periodic_phase_collision", "window": "[alert, alert + W), W in controller cycles supplied by the caller and never derived from the observed episode",
+REFRESH_COLLISION = {"version": "0.1", "role": "output", "rule": "rule:fp.periodic_phase_collision", "window": "[alert, alert + W), W in controller cycles supplied by the caller and never derived from the observed episode",
                      "issue_inside": "a REFab of the rank issues inside the window", "busy_overlap": "a REFab's [issue, issue + tRFC) on the rank intersects the window",
                      "incomplete": "censored episodes and windows that reach past the run's end cycle are excluded and counted"}
 
@@ -591,20 +633,33 @@ def refresh_collision(records, commands, trfc, window, end_cycle):
     return measures.result("observed" if used else "not_observed", value, excluded) | {"definition": REFRESH_COLLISION, "W": window}
 
 
-def summary(run, storm_gap=None, window=None, aggressor="aggressor.trace"):
-    """The ABO analyses of one run, as data. storm_gap defaults to tREFI; window (W, controller cycles) has no default."""
+def summary(run, storm_gap=None, window=None, aggressor="aggressor.trace", input_window=None):
+    """The ABO analyses of one run, as data. storm_gap defaults to tREFI; window (W, controller cycles) has no default; input_window (start, end) bounds ORDERED_INPUT and defaults to the whole run.
+    `instances` names, for each output, the definition instance it was computed under (measures.instance)."""
     records, commands, timing, record = load(run)
     classes = refresh_classes(records, commands, timing)
     trefi, trfc = timing["tREFI"]["cycles"], timing["tRFC"]["cycles"]
     found = storms(records, trefi, record["end_cycle"], "default_tREFI") if storm_gap is None else storms(records, storm_gap, record["end_cycle"])
     delays = episodes.abo_delay(records, commands)
+    classification = recovery_classification(records, commands, timing)
+    storm_parameters = {"G": found["G"], "G_basis": found["G_basis"]}
+    instances = {"storms": measures.instance("abo_storm", STORM, **storm_parameters), "mitigation_work.per_storm": measures.instance("mitigation_work", MITIGATION_WORK, **storm_parameters),
+                 "mitigation_work.stimulus": measures.instance("stimulus_rows", STIMULUS_ROWS, core=aggressor), "mitigation_work.mapping_support": measures.instance("mapping_support", MAPPING_SUPPORT, core=aggressor),
+                 "mitigation_work.act_row_containment": measures.instance("act_row_containment", ACT_ROW_CONTAINMENT, core=aggressor),
+                 # A whole-run window enters the instance by name, since its end cycle differs per run; a declared window enters with its bounds.
+                 "mitigation_work.ordered_input": measures.instance("ordered_input", ORDERED_INPUT, core=aggressor, window=list(input_window) if input_window else "whole_run"),
+                 "mitigation_work.bank_exclusivity": measures.instance("bank_exclusivity", BANK_EXCLUSIVITY, core=aggressor),
+                 "abo_delay": measures.instance("abo_delay", ABO_DELAY), "rank_offsets": measures.instance("rank_offsets", RANK_OFFSETS), "refresh_phase": measures.instance("refresh_phase", REFRESH_PHASE),
+                 "refab_rank_offset": measures.instance("refab_rank_offset", REFAB_RANK_OFFSET), "refresh_collision": measures.instance("refresh_collision", REFRESH_COLLISION, W=window)}
+    instances |= {f"recovery_classification.{end}": measures.instance("recovery_classification", RECOVERY_CLASSIFICATION, pair=end, scope=item["scope"]) for end, item in classification["pairs"].items()}
     return {"run_id": run.name, "episodes": len(records), "timing": {k: timing[k]["cycles"] for k in ("tRP", "tRFC", "tRFM", "tREFI")},
             "late_prea": late_prea(records, timing["tRP"]["cycles"]), "rank_gaps": rank_gaps(records), "refresh_classes": classes,
             "conditional_queue_accounting": account(records, commands, timing), "periodicity": periodicity(records, classes, trefi, found),
-            "abo_delay": {"definition": episodes.EPISODES["abo_delay"], "acts": dict(Counter(e["acts"] for e in delays if e["censoring"] == "none")), "elapsed": distribution([e["elapsed"] for e in delays if e["censoring"] == "none"]), "excluded": {"right_censored": sum(1 for e in delays if e["censoring"] != "none")}},
-            "storms": found, "mitigation_work": mitigation_work(run, records, commands, record, found, aggressor),
-            "recovery_classification": recovery_classification(records, commands, timing), "rank_offsets": rank_offsets(records, timing["tRP"]["cycles"]),
-            "refresh_phase": refresh_phase(records, commands), "refab_rank_offset": refab_rank_offset(commands), "refresh_collision": refresh_collision(records, commands, trfc, window, record["end_cycle"])}
+            "abo_delay": {"definition": ABO_DELAY, "acts": dict(Counter(e["acts"] for e in delays if e["censoring"] == "none")), "elapsed": distribution([e["elapsed"] for e in delays if e["censoring"] == "none"]), "excluded": {"right_censored": sum(1 for e in delays if e["censoring"] != "none")}},
+            "storms": found, "mitigation_work": mitigation_work(run, records, commands, record, found, aggressor, input_window),
+            "recovery_classification": classification, "rank_offsets": rank_offsets(records, timing["tRP"]["cycles"]),
+            "refresh_phase": refresh_phase(records, commands), "refab_rank_offset": refab_rank_offset(commands), "refresh_collision": refresh_collision(records, commands, trfc, window, record["end_cycle"]),
+            "instances": instances}
 
 
 def text(result):
@@ -637,6 +692,8 @@ def text(result):
     lines.append("Stimulus rows per bank (address mapping): " + ("; ".join(f"{bank} N_stim {v['N_stim']}, fixed rotation {v['fixed_rotation']}, accesses per row {v['accesses_per_row']}" for bank, v in stimulus["value"]["banks"].items()) if stimulus["status"] == "observed" else f"{stimulus['status']} ({stimulus['reason']})"))
     contained = work["act_row_containment"]
     lines.append("ACT-row containment in that bank (native trace): " + (f"{contained['value']['trace_distinct_rows']} distinct rows, contained in the stimulus rows: {contained['value']['contained']}; ACTs to other rows {contained['value']['foreign_acts']}; stimulus rows without an ACT {contained['value']['stimulus_rows_without_act'] or 'none'}" if contained["status"] == "observed" else f"{contained['status']} ({contained['reason']})"))
+    ordered = work["ordered_input"]
+    lines.append("Ordered ACT input to that bank: " + (f"window {ordered['value']['window']}, {ordered['value']['acts']} ACTs, order {ordered['value'].get('order')}, cyclic {ordered['value'].get('cyclic')}, deviations {ordered['value'].get('deviations')}, ACTs to other rows {ordered['value'].get('foreign_acts')}" if ordered["value"] else f"{ordered['status']} ({ordered['reason']})"))
     exclusive = work["bank_exclusivity"]
     lines.append(f"Bank exclusivity (workload level): {exclusive['status']}" + (f"; other stimuli's accesses to the bank {exclusive['other_stimulus_accesses']}" if "other_stimulus_accesses" in exclusive else "")
                  + (f"; exclusive {exclusive['value']['exclusive']}" if exclusive["value"] else f" ({exclusive['reason']})"))

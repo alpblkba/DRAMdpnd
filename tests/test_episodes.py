@@ -99,16 +99,16 @@ class EpisodeTests(unittest.TestCase):
         self.assertEqual(episodes.latency([], "start", 0, 3000, 625)["delay_end"]["status"], "not_observed")
 
     def test_recovery_end_is_split_into_named_boundary_pairs(self):
-        # abo_recovery 0.3: the DELAY to NORMAL boundary is delay_end, the RECOVERY to DELAY boundary backoff_end, and derived completion is per channel and per rank.
+        # abo_recovery 0.3 onward: the DELAY to NORMAL boundary is delay_end, the RECOVERY to DELAY boundary backoff_end, and derived completion is per channel and per rank.
         definition = episodes.EPISODES["abo_recovery"]
-        self.assertEqual((definition["version"], episodes.RECOVERY_LATENCY["version"], episodes.ALERT_TO_RECOVERY_END["version"]), ("0.3", "0.4", "0.3"))
+        self.assertEqual((definition["version"], episodes.RECOVERY_LATENCY["version"], episodes.ALERT_LATENCY["version"]), ("0.4", "0.4", "0.4"))
         self.assertIn("recovery_end", definition["deprecated"])
         self.assertTrue(definition["boundaries"]["derived_end"].startswith("derived") and definition["boundaries"]["delay_end"].startswith("observed"))
         found = self.recovery_fixture()
         self.assertNotIn("mechanism_end", found[0])
         self.assertEqual(found[0]["derived_end_rank"], {0: 970, 1: 980})
-        self.assertEqual(episodes.recovery_ends(found), ("derived_end", "backoff_end", "derived_end_rank0", "derived_end_rank1"))
-        backoff = episodes.latency(found, "backoff_start", 0, 3000, 625, episodes.recovery_ends(found))
+        self.assertEqual(episodes.recovery_latency_ends(found), ("derived_end", "backoff_end", "derived_end_rank0", "derived_end_rank1"))
+        backoff = episodes.latency(found, "backoff_start", 0, 3000, 625, episodes.recovery_latency_ends(found))
         self.assertEqual({end: item["value"]["median"] for end, item in backoff.items()}, {"derived_end": 680, "backoff_end": 120, "derived_end_rank0": 670, "derived_end_rank1": 680})
         # An event stream that still names the old boundary leaves the delay end unset, so the episode is censored, not silently completed.
         def transition(cycle, state, to):
@@ -124,6 +124,17 @@ class EpisodeTests(unittest.TestCase):
         delay, censored = episodes.abo_delay(found, commands)
         self.assertEqual((delay["start"], delay["end"], delay["acts"], delay["elapsed"], delay["censoring"]), (420, 450, 2, 30, "none"))
         self.assertEqual((censored["acts"], censored["censoring"]), (None, "right"))
+
+    def test_alert_latency_replaces_alert_to_recovery_end_without_an_alias(self):
+        # The measure and its value keys are renamed without aliases (episodes contract), and the old names are gone.
+        found = self.recovery_fixture()
+        result = episodes.alert_latency(found, 0, 3000, 625)
+        self.assertEqual({key: item["value"]["median"] for key, item in result.items() if item["status"] == "observed"}, {"alert_to_derived_end": 880, "alert_to_delay_end": 350})
+        self.assertFalse(hasattr(episodes, "ALERT_TO_RECOVERY_END") or hasattr(episodes, "recovery_ends"))
+        self.assertEqual(set(episodes.ALERT_LATENCY["pairs"]), {"alert_to_derived_end", "alert_to_delay_end"})
+        # recovery_start is a named boundary of abo_recovery 0.4, as the episode records already carry it.
+        self.assertTrue(episodes.EPISODES["abo_recovery"]["boundaries"]["recovery_start"].startswith("observed"))
+        self.assertEqual(found[0]["recovery_start"], 400)
 
     def test_prea_before_the_recovery_setup_point_makes_the_backoff_start_ambiguous(self):
         # Audit F10: a PREA issued before the recovery PREAs could be enqueued (prac_dram_controller.cpp:169-175) would become the back-off start.

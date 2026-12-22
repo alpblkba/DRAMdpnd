@@ -126,7 +126,7 @@ class AboAnalysisTests(unittest.TestCase):
         self.assertEqual(abo_analysis.late_prea(records, 58)["excluded"], {"incomplete": 1})
         classes = abo_analysis.refresh_classes(records, commands, timing())
         self.assertEqual((classes["none"]["abos"], classes["censored"]["abos"]), ([0], [1]))
-        self.assertEqual(classes["censored"]["alert_to_recovery_end.derived_end"]["count"], 0)
+        self.assertEqual(classes["censored"]["alert_latency.alert_to_derived_end"]["count"], 0)
         self.assertEqual(abo_analysis.tail_group(["censored", "issued_during_recovery"]), "inconclusive")
 
     def test_rank_keyed_analyses_refuse_more_than_one_channel(self):
@@ -313,3 +313,65 @@ class MitigationRecoveryRefreshMeasures(unittest.TestCase):
         # Boundaries: an issue at alert + W is outside; a busy interval ending exactly at the alert does not overlap.
         edge = abo_analysis.refresh_collision([e], [command(812, "REFab", 0), command(712 - 471, "REFab", 1)], 471, 100, 10000)["value"]
         self.assertEqual((edge["0"]["issue_inside"]["numerator"], edge["1"]["busy_overlap"]["numerator"]), (0, 0))
+
+
+def act(cycle, row, bank=0, rank=0):
+    return {"cycle": cycle, "command": "ACT", "address": (0, rank, 0, bank, row, 0)}
+
+
+class OrderedInput(unittest.TestCase):
+    """ORDERED_INPUT on hand-built ACT streams to flat bank 0/0 (8 bank groups x 4 banks), stimulus rows 1 to 4."""
+
+    def run_on(self, rows, window=(0, 10 ** 6), extra=()):
+        return abo_analysis.ordered_input([act(10 * i, row) for i, row in enumerate(rows)] + list(extra), "0/0", [1, 2, 3, 4], 8, 4, window)
+
+    def test_a_perfect_rotation_is_cyclic(self):
+        value = self.run_on([1, 2, 3, 4] * 3)["value"]
+        self.assertEqual((value["cyclic"], value["order"], value["deviations"], value["acts"], value["window"]), (True, [1, 2, 3, 4], 0, 12, [0, 10 ** 6]))
+
+    def test_one_swapped_pair_breaks_three_successions(self):
+        value = self.run_on([1, 2, 3, 4, 1, 3, 2, 4, 1, 2, 3, 4])["value"]
+        self.assertEqual((value["cyclic"], value["deviations"], [p[0] for p in value["deviation_positions"]]), (False, 3, [5, 6, 7]))
+
+    def test_a_row_outside_the_stimulus_is_one_deviation_and_not_a_predecessor(self):
+        value = self.run_on([1, 2, 9, 3, 4, 1])["value"]
+        self.assertEqual((value["cyclic"], value["deviations"], value["deviation_positions"], value["foreign_acts"]), (False, 1, [[2, 20, 9]], 1))
+
+    def test_equal_counts_with_a_changing_order_are_not_cyclic(self):
+        value = self.run_on([1, 2, 3, 4, 2, 1, 4, 3])["value"]
+        self.assertEqual((value["cyclic"], value["deviations"], [p[0] for p in value["deviation_positions"]]), (False, 4, [4, 5, 6, 7]))
+
+    def test_a_window_that_starts_inside_a_rotation_gives_a_rotated_order(self):
+        # ACTs at cycles 0 to 70; the window [20, 80) starts at row 3 and leaves the ACT at 80 and another bank's ACT out.
+        value = self.run_on([1, 2, 3, 4, 1, 2, 3, 4, 1], window=(20, 80), extra=[act(25, 7, bank=1)])["value"]
+        self.assertEqual((value["cyclic"], value["order"], value["deviations"], value["acts"]), (True, [3, 4, 1, 2], 0, 6))
+
+    def test_a_stimulus_row_without_an_act_is_not_cyclic_and_an_empty_window_is_not_observed(self):
+        value = self.run_on([1, 2, 3, 1, 2, 3])["value"]
+        self.assertEqual((value["cyclic"], value["deviations"], value["stimulus_rows_without_act"]), (False, 0, [4]))
+        self.assertEqual(self.run_on([1, 2], window=(100, 200))["status"], "not_observed")
+
+
+class DefinitionInstances(unittest.TestCase):
+    def test_every_analysis_definition_has_a_role_inside_its_hash(self):
+        for name in ("STORM", "MAPPING_SUPPORT", "STIMULUS_ROWS", "ACT_ROW_CONTAINMENT", "ORDERED_INPUT", "BANK_EXCLUSIVITY", "MITIGATION_WORK", "ABO_DELAY", "RECOVERY_CLASSIFICATION", "RANK_OFFSETS", "REFRESH_PHASE", "REFAB_RANK_OFFSET", "REFRESH_COLLISION"):
+            spec = getattr(abo_analysis, name)
+            self.assertIn(spec["role"], ("input", "output"), name)
+            self.assertNotEqual(abo_analysis.measures.spec_hash(spec), abo_analysis.measures.spec_hash({k: v for k, v in spec.items() if k != "role"}), name)
+        self.assertEqual({name for name in ("MAPPING_SUPPORT", "STIMULUS_ROWS", "ACT_ROW_CONTAINMENT", "ORDERED_INPUT", "BANK_EXCLUSIVITY") if getattr(abo_analysis, name)["role"] == "input"},
+                         {"MAPPING_SUPPORT", "STIMULUS_ROWS", "ACT_ROW_CONTAINMENT", "ORDERED_INPUT", "BANK_EXCLUSIVITY"})
+
+    def test_parameters_that_change_a_value_change_the_instance_hash(self):
+        instance = abo_analysis.measures.instance
+        base = instance("abo_storm", abo_analysis.STORM, G=6222, G_basis="default_tREFI")
+        self.assertEqual(base["hash"], instance("abo_storm", abo_analysis.STORM, G_basis="default_tREFI", G=6222)["hash"])
+        for other in (instance("abo_storm", abo_analysis.STORM, G=6222, G_basis="explicit"), instance("abo_storm", abo_analysis.STORM, G=6224, G_basis="default_tREFI")):
+            self.assertNotEqual(base["hash"], other["hash"])
+        pair = lambda end, scope: instance("recovery_classification", abo_analysis.RECOVERY_CLASSIFICATION, pair=end, scope=scope)["hash"]
+        self.assertEqual(len({pair("derived_end", "channel"), pair("derived_end_rank0", "rank 0"), pair("derived_end_rank0", "channel")}), 3)
+        self.assertNotEqual(instance("refresh_collision", abo_analysis.REFRESH_COLLISION, W=None)["hash"], instance("refresh_collision", abo_analysis.REFRESH_COLLISION, W=1000)["hash"])
+        # A whole-run input window is named, not bounded, so runs of different length share the instance; a declared window does not.
+        whole = instance("ordered_input", abo_analysis.ORDERED_INPUT, core="aggressor.trace", window="whole_run")["hash"]
+        self.assertNotEqual(whole, instance("ordered_input", abo_analysis.ORDERED_INPUT, core="aggressor.trace", window=[0, 11619282])["hash"])
+        with self.assertRaises(ValueError):
+            instance("unroled", {"version": "0.1"})

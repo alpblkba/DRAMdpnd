@@ -121,7 +121,7 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(window["assessment"], "satisfied")
         bounds = {row["window"]: row for row in window["evidence"]}
         self.assertEqual((bounds["warmup_to_end"]["start_cycle"], bounds["warmup_to_end"]["end_cycle_a"], bounds["warmup_to_end"]["window_length_b"]), (35, 40, 5))
-        self.assertEqual(bounds["warmup_to_end"]["measures"], ["alert_to_recovery_end", "interruption", "recovery_latency"])
+        self.assertEqual(bounds["warmup_to_end"]["measures"], ["alert_latency", "interruption", "recovery_latency"])
         self.assertEqual((bounds["whole_run"]["last_recorded_cycle_a"], sorted(bounds)), (30, ["core_logging_prefix", "warmup_to_end", "whole_run"]))
         self.assertEqual(compare.compare(self.root / "wmb/a", self.root / "wmb/b", intervention=[], warmup=40)["contract"]["observation_window"]["assessment"], "violated")
 
@@ -241,8 +241,20 @@ class CompareTests(unittest.TestCase):
         with self.assertRaises(evidence.EvidenceError):
             compare.flatten_yaml("Frontend: {impl: BHO3}\n")
 
+    def test_every_measure_has_a_role_and_hashed_definitions(self):
+        hashes = compare.definitions()
+        tables = compare.MEASURES | compare.EPISODE_MEASURES | compare.REQUEST_MEASURES | compare.ANALYSIS_MEASURES
+        for name, spec in tables.items():
+            self.assertIn(spec["role"], ("input", "output"), name)
+            self.assertTrue(compare.USES[name] and all(key in hashes for key in compare.USES[name]), name)
+            self.assertIn(name, compare.OBSERVES)
+        self.assertEqual(sorted(name for name, spec in tables.items() if spec["role"] == "input"), ["act_row_containment", "bank_exclusivity", "mapping_support", "ordered_input", "stimulus_rows"])
+        # The analysis definitions enter measurement equivalence: a change to one changes the hash its measures carry.
+        for key in ("abo_storm", "mitigation_work", "recovery_classification", "refresh_collision", "mapping_support", "rank_offsets", "refresh_phase", "ordered_input", "alert_latency"):
+            self.assertIn(key, hashes)
+
     def test_version_constants_match_their_contract_documents(self):
-        documents = {"CONTRACT_VERSION": ROOT / "docs/contracts/comparison-contract.md"}
+        documents = {"CONTRACT_VERSION": ROOT / "docs/contracts/comparison-contract.md", "FORMAT_VERSION": ROOT / "docs/contracts/capsules.md"}
         found = {}
         for path in (ROOT / "scripts").glob("*.py"):
             found.update(re.findall(r'^([A-Z_]+_VERSION) = "(\d+\.\d+)"$', path.read_text(), re.M))
@@ -252,13 +264,13 @@ class CompareTests(unittest.TestCase):
 
     def test_quantiles_follow_the_stated_convention_and_empty_groups_are_unavailable(self):
         self.assertEqual([measures.quantile([1, 2, 3, 4], 0.5), measures.quantile(list(range(1, 101)), 0.99), measures.quantile([5], 0.01)], [3, 100, 5])
-        for name in ("alert_to_recovery_end", "recovery_latency", "request_latency"):
+        for name in ("alert_latency", "recovery_latency", "request_latency"):
             self.assertEqual((compare.EPISODE_MEASURES | compare.REQUEST_MEASURES)[name]["statistics"], measures.QUANTILE_RULE, name)
         self.assertIn(measures.QUANTILE_RULE, (ROOT / "docs/contracts/measures.md").read_text())
         self.assertEqual(measures.distribution([]), {"count": 0, "min": None, "median": None, "max": None, "mean": None})
         self.assertEqual((measures.shown(None, ".1f"), measures.shown(0.0, ".1f")), ("n/a", "0.0"))
         absent = measures.result("not_modeled", None, {}, "fixture")
-        level = {name: absent for name in ("episode_counts", "interruption", "alert_to_recovery_end", "recovery_latency")}
+        level = {name: absent for name in ("episode_counts", "interruption", "alert_latency", "recovery_latency")}
         level["request_latency"] = measures.result("observed", {"probe.trace": measures.result("observed", {"count": 1, "mean_ns": 1.0, "p99_ns": 1.0, "max_ns": 1.0, "logged_until_core_cycle": 5}, {})}, {})
         level["rfm_overlap"] = measures.result("observed", {"probe.trace": measures.result("observed", {"numerator": 0, "denominator": 1, "value": 0.0, "mean_overlapping_ns": None, "mean_other_ns": 1.0}, {})}, {})
         level["request_scope"] = {}
@@ -356,7 +368,7 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(result["measures"]["command_counts"]["claim_level"], "controlled")
 
     def test_two_end_latency_results_are_gated_per_end(self):
-        # A run with debug events reports alert_to_recovery_end and recovery_latency per end, not as one result.
+        # A run with debug events reports alert_latency and recovery_latency per end, not as one result.
         observed = {"derived_end": measures.result("observed", {"count": 1}, {}), "delay_end": measures.result("observed", {"count": 1}, {})}
         censored = dict(observed, delay_end=measures.result("inconclusive", None, {}, "every episode in the window is censored"))
         kept = compare.gate_on_status({"claim_level": "controlled", "reasons": []}, [("a", observed), ("b", observed)])
@@ -370,7 +382,7 @@ class CompareTests(unittest.TestCase):
         fields = {name: {"basis": "checked", "assessment": "satisfied"} for name in compare.FIELDS}
         fields["observation_window"] = {"basis": "unknown", "assessment": "inconclusive"}
         measures = compare.validity(fields, ("VALID", "VALID"), compare.EPISODE_MEASURES | compare.MEASURES)
-        for name in ("interruption", "alert_to_recovery_end", "recovery_latency"):
+        for name in ("interruption", "alert_latency", "recovery_latency"):
             self.assertEqual(measures[name]["claim_level"], "exploratory", name)
         for name in ("command_counts", "command_alignment", "episode_counts"):
             self.assertEqual(measures[name]["claim_level"], "controlled", name)
@@ -378,7 +390,7 @@ class CompareTests(unittest.TestCase):
     def test_measure_dependencies_match_the_measures_contract_table(self):
         text = (ROOT / "docs/contracts/measures.md").read_text().split("### Contract dependencies", 1)[1].split("\n\n## ", 1)[0]
         common = {"intervention", "controlled_variables"}
-        code = compare.MEASURES | compare.EPISODE_MEASURES | compare.REQUEST_MEASURES
+        code = compare.MEASURES | compare.EPISODE_MEASURES | compare.REQUEST_MEASURES | compare.ANALYSIS_MEASURES
         seen = []
         for row in [line for line in text.splitlines() if line.startswith("| ") and "`" in line.split("|")[3]]:
             also, implemented = row.split("|")[2], row.split("|")[3]
@@ -393,7 +405,7 @@ class CompareTests(unittest.TestCase):
         result = self.pair(intervention=[], with_episodes=True)
         self.assertEqual(result["contract"]["observation_equivalence"]["assessment"], "satisfied")
         self.assertEqual(result["measures"]["command_counts"]["observation_equivalence"]["assessment"], "satisfied")
-        for name in ("alert_to_recovery_end", "recovery_latency", "episode_counts"):
+        for name in ("alert_latency", "recovery_latency", "episode_counts"):
             self.assertEqual(result["measures"][name]["observation_equivalence"]["assessment"], "inconclusive", name)
             self.assertIn("mechanism", result["measures"][name]["observation_equivalence"]["note"], name)
         self.assertIn("episode:abo_recovery", result["measures"]["recovery_latency"]["definition_hashes"])
@@ -447,7 +459,7 @@ class CompareTests(unittest.TestCase):
         fields["workload_equivalence"]["assessment"] = "violated"
         levels = compare.validity(fields, ("VALID", "VALID"), compare.EPISODE_MEASURES | compare.REQUEST_MEASURES)
         # measures.md "Contract dependencies": latency and interruption do not depend on workload_equivalence; counts and request latency do.
-        self.assertEqual({name: measure["claim_level"] for name, measure in levels.items()}, {"episode_counts": "exploratory", "interruption": "controlled", "alert_to_recovery_end": "controlled", "recovery_latency": "controlled", "request_latency": "exploratory", "rfm_overlap": "exploratory"})
+        self.assertEqual({name: measure["claim_level"] for name, measure in levels.items()}, {"episode_counts": "exploratory", "interruption": "controlled", "alert_latency": "controlled", "recovery_latency": "controlled", "request_latency": "exploratory", "rfm_overlap": "exploratory"})
 
 
 if __name__ == "__main__":

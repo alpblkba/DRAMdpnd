@@ -92,6 +92,9 @@ def load_metadata(run):
         status, code = data["execution_status"], data.get("exit_status")
         if (status == "SUCCESS" and code != 0) or (status == "FAILED" and (not isinstance(code, int) or isinstance(code, bool) or code == 0)) or (status in ("INTERRUPTED", "INCOMPLETE") and code is not None):
             return None, "metadata.json has contradictory execution status and exit code"
+        registration = data.get("registration")
+        if registration is not None and (not isinstance(registration, dict) or not re.fullmatch(r"[0-9a-f]{64}", str(registration.get("snapshot_sha256"))) or not isinstance(registration.get("record"), str)):
+            return None, "metadata.json has a malformed registration"
         environment = data.get("environment")
         if not isinstance(data.get("source_repository"), str) or not data["source_repository"] or not isinstance(data.get("simulator_executable"), str) or not data["simulator_executable"] or not isinstance(data.get("simulator_sha256"), str) or not re.fullmatch(r"[0-9a-f]{64}", data["simulator_sha256"]) or not isinstance(environment, dict) or not isinstance(environment.get("kind"), str) or not isinstance(environment.get("image"), str) or not isinstance(environment.get("image_id"), str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", environment["image_id"]) or environment["image_id"] not in data["command"] or not isinstance(data.get("host"), dict) or not isinstance(data["host"].get("system"), str) or not isinstance(data["host"].get("architecture"), str):
             return None, "metadata.json lacks required executable or environment identity"

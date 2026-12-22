@@ -15,6 +15,7 @@ Status: draft. These definitions remain provisional pending technical review. Th
 | [Instrumentation](instrumentation.md) | The Controlled Instrumentation Exception and the three-profile transparency test |
 | [Reference replay](reference-replay.md) | The toyDRAM replay model and the provenance of its rules |
 | [Rule register](rules.md) | Registered rules, their provenance axes, parameter bindings and `rules check` |
+| [Capsules](capsules.md) | Sealed snapshots of run evidence, expectation records, registration and the evaluation order |
 
 ## How to read a contract
 
@@ -37,6 +38,8 @@ DRAMdpnd keeps several status axes apart. They answer different questions, and a
 | `claim_level` | One stated result | `exploratory`, `controlled`, `candidate_finding` |
 | `defined_by` | One registered rule | `jedec`, `mechanism_paper`, `controller_policy`, `experiment`, `analysis`, `first_principles` |
 | `verification` | One registered rule | `verified`, `derived`, `pending`, `not_in_source`, `conflicting` |
+| `expectation_class` | One evaluated expectation record | `independent`, `implementation_consistency`, `diagnostic` ([capsules](capsules.md)) |
+| `registration` | One expectation record | `retrospective`, `prospective` |
 
 `verified` is narrow. It says that a rule's statement was checked against its primary source at the revision recorded in `verified_against`. It does not say that an implementation conforms, that the rule holds for other configurations or revisions, that a measurement is correct or that a mechanism is safe ([rule register](rules.md)).
 
