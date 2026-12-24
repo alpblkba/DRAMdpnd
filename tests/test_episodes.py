@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 import test_suite_isolation  # noqa: E402,F401  the suite uses a temporary event cache
+from test_tiers import needs  # noqa: E402
 import episodes
 import evidence
 from evidence import EvidenceError
@@ -161,7 +162,7 @@ class EpisodeTests(unittest.TestCase):
         with self.assertRaisesRegex(EvidenceError, "before the previous recovery ended"):
             episodes.abo_recovery([events[0], events[0]], [], TIMING, 3000)
 
-    @unittest.skipUnless(any(((evidence.load_metadata(r)[0] or {}).get("experiment") or {}).get("configuration") == "Z_baseline" for r in evidence.discover()), "no E1 Z_baseline run in this checkout")
+    @needs("evidence", any(((evidence.load_metadata(r)[0] or {}).get("experiment") or {}).get("configuration") == "Z_baseline" for r in evidence.discover()), "no E1 Z_baseline run in this checkout")
     def test_real_baseline_run(self):
         run = next(r for r in evidence.discover() if ((evidence.load_metadata(r)[0] or {}).get("experiment") or {}).get("configuration") == "Z_baseline")
         record = episodes.run_episodes(run)

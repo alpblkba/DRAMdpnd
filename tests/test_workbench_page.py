@@ -16,7 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 import test_suite_isolation  # noqa: E402,F401  the suite uses a temporary event cache
+from test_tiers import needs  # noqa: E402
 import capsule  # noqa: E402
+import view_model  # noqa: E402
 import workbench_page  # noqa: E402
 from test_cli_compat import load_cli  # noqa: E402
 
@@ -147,12 +149,8 @@ class Route(unittest.TestCase):
 CAPSULE = ROOT / "runs/capsules/e1-refs-sweep/20261222T022145Z-fb36446bdfbd"
 
 
-@unittest.skipUnless(CAPSULE.is_dir(), "the e1-refs-sweep capsule is not on this machine")
-class Open(unittest.TestCase):
-    """The command on the stored capsule, with its page and renderer in a temporary directory. The native comparison is left to `capsule check`."""
-    @classmethod
-    def setUpClass(cls):
-        cls.checked = capsule.check(CAPSULE, identity=lambda run: None)
+class OpenCommand:
+    """Runs `open capsule` with its page and renderer in a temporary directory. A subclass says where the capsule or the document comes from."""
 
     def run_open(self, *arguments, change=None, terminal=False, environment=()):
         cli = load_cli()
@@ -164,12 +162,64 @@ class Open(unittest.TestCase):
             out, err = io.StringIO(), io.StringIO()
             out.isatty = lambda: terminal
             with mock.patch.object(workbench_page, "write", lambda *a, **k: real_write(*a, output=output, directory=copy, **k)), mock.patch.object(workbench_page, "renderer_source", lambda directory=copy: real_source(directory)), \
-                    mock.patch.object(capsule, "check", lambda path: self.checked if Path(path) == CAPSULE else result("INVALID", "0.1", ["old format"])), mock.patch.object(cli.webbrowser, "open") as browser, \
+                    self.source(), mock.patch.object(cli.webbrowser, "open") as browser, \
                     mock.patch.dict(os.environ, dict(environment)), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
                 if "CI" not in dict(environment):
                     os.environ.pop("CI", None)
                 code = cli.main(["open", "capsule", *arguments])
             return code, out.getvalue(), err.getvalue(), output.read_text() if output.is_file() else None, browser.call_count, output
+
+
+class OpenSynthetic(OpenCommand, unittest.TestCase):
+    """The command on the committed synthetic document, which stands in for the capsule and its document."""
+
+    @contextlib.contextmanager
+    def source(self):
+        def build(folder, check=None, renderer=None, page_directory=None):
+            document = json.loads((ROOT / "tests/fixtures/view-model/synthetic.json").read_text())
+            document["sources"]["renderer"] = renderer
+            self.assertEqual(view_model.problems(document), [])
+            return document
+        with mock.patch.object(workbench_page, "select", lambda reference: (Path("synthetic/20260101T000000Z-000000000000"), {}, [])), mock.patch.object(view_model, "build", build):
+            yield
+
+    def test_the_page_holds_the_document_and_the_address_names_the_view(self):
+        code, out, err, page, opened, output = self.run_open("synthetic", "--view", "evidence", "--print", terminal=True)
+        self.assertEqual((code, opened), (0, 0))
+        source = json.loads((ROOT / "tests/fixtures/view-model/synthetic.json").read_text())["sources"]["capsule"]
+        self.assertEqual(out, f"{output.as_uri()}#/capsule/{source['name']}/{source['capsule_id']}/evidence\n")
+        self.assertEqual(json.loads(re.search(r'id="view-model">(.*?)</script>', page, re.S)[1])["sources"]["capsule"], source)
+
+    def test_a_browser_opens_only_on_a_terminal_outside_ci(self):
+        for terminal, environment, count in ((True, [], 1), (False, [], 0), (True, [("CI", "1")], 0), (True, [("CI", "")], 0)):
+            self.assertEqual(self.run_open("synthetic", terminal=terminal, environment=environment)[4], count, (terminal, environment))
+
+    def test_a_bundle_that_differs_from_its_manifest_writes_no_page(self):
+        code, out, err, page, _, _ = self.run_open("synthetic", "--print", change=lambda copy: (copy / "bundle/renderer.css").write_text("body{}"))
+        self.assertEqual((code, out, page), (1, "", None))
+        self.assertIn("does not match its provenance manifest: renderer.css differs", err)
+
+    def test_a_stale_renderer_writes_a_page_that_says_so(self):
+        code, _, err, page, _, _ = self.run_open("synthetic", "--print", change=lambda copy: (copy / "src/main.ts").write_text("export {};\n"))
+        self.assertEqual(code, 0)
+        self.assertIn("warning: the renderer bundle is older than its sources (src/main.ts changed after the bundle was built)", err)
+        self.assertIn('"state":"stale"', page)
+
+    def test_a_refused_view_writes_nothing(self):
+        for arguments in (("--measure", "none"), ("--pair", "a:b"), ("--measure", "none", "--view", "evidence")):
+            found = self.run_open("synthetic", *arguments)
+            self.assertEqual((found[0], found[1], found[3]), (2, "", None), arguments)
+
+
+@needs("evidence", CAPSULE.is_dir(), "the e1-refs-sweep capsule is not on this machine")
+class Open(OpenCommand, unittest.TestCase):
+    """The command on the stored capsule. The native comparison is left to `capsule check`."""
+    @classmethod
+    def setUpClass(cls):
+        cls.checked = capsule.check(CAPSULE, identity=lambda run: None)
+
+    def source(self):
+        return mock.patch.object(capsule, "check", lambda path: self.checked if Path(path) == CAPSULE else result("INVALID", "0.1", ["old format"]))
 
     def test_print_writes_the_page_and_prints_its_address_only(self):
         code, out, err, page, opened, output = self.run_open("e1-refs-sweep", "--measure", "recovery_latency.derived_end", "--print", terminal=True)

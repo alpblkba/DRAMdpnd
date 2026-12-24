@@ -460,7 +460,7 @@ class Atlas(unittest.TestCase):
         (self.tmp / "bad.json").write_text("{}")
         with self.assertRaises(atlas.RecordError):
             atlas.registration_entry(self.tmp / "bad.json")
-        refused = subprocess.run([str(ROOT / "bin/dramdpnd"), "wmb", "--experiment", "e1/E_abo_debug", "--registration", str(self.tmp / "bad.json")], capture_output=True, text=True, check=False)
+        refused = subprocess.run([sys.executable, str(ROOT / "bin/dramdpnd"), "wmb", "--experiment", "e1/E_abo_debug", "--registration", str(self.tmp / "bad.json")], capture_output=True, text=True, check=False)
         self.assertEqual((refused.returncode, refused.stderr.strip()), (2, "wmb: registration snapshot lacks a SHA-256 and a record id"))
 
     # Cross-run applicability.

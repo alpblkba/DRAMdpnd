@@ -1,6 +1,6 @@
 # View model contract
 
-Version: 0.2 (draft). These definitions remain provisional pending technical review.
+Version: 0.3 (draft). These definitions remain provisional pending technical review.
 
 A view model is one JSON document that holds everything a page about one capsule shows. Python builds it from a sealed [capsule](capsules.md), and a renderer draws it. The document contains stored values, the validity a [comparison contract](comparison-contract.md) gave them, and labels. It adds no measure, and building it computes no difference, ratio or statistic. A few episodes are recomputed from native evidence, and they are marked as such.
 
@@ -37,6 +37,7 @@ The check is a record with a time and a platform (operating system and architect
 | `measures` | The outputs shown in detail, with their values in every run |
 | `charts` | What a chart draws, as references to quantities |
 | `episodes` | A few episodes per run, recomputed from native evidence, or `null` for a capsule without the stored classification they are chosen by |
+| `omitted` | The sections this document leaves out, each with its reason. An empty list means that nothing is left out |
 | `outputs` | Every stored output of every run with its status and reason, shown in detail or not |
 | `statements` | Sentences with a kind |
 | `expectations` | The message and command shown while no evaluation is rendered |
@@ -44,6 +45,17 @@ The check is a record with a time and a platform (operating system and architect
 | `vocabulary`, `glossary` | The content package |
 
 An object has exactly the fields its definition names. An unknown field is an error, so a document cannot carry a value that no reader checks.
+
+### Omitted sections
+
+`omitted` describes an omission and never permits one. Whoever validates a document names a validation profile, and the profile alone decides what may be missing:
+
+| Profile | Used for | Sections that may be left out |
+| --- | --- | --- |
+| `page` | A generated page | None |
+| `terminal_report` | A report in the terminal, which does not read native evidence | `episodes`, when `omitted` states it |
+
+An omission that is not stated is an error in every profile, and so is a statement about a section that is present. `episodes` is `null` without an entry in `omitted` only for a capsule without the stored classification, because such a capsule has no episodes to leave out. The renderer draws no document whose `omitted` is not empty.
 
 ## Quantity
 
@@ -118,6 +130,22 @@ The choice reads one sealed result, `recovery_classification.derived_end`, and n
 
 The classification looks at the interval from `backoff_start` to `derived_end`. An episode is shown from its alert to the later of `derived_end` and `delay_end`, so a clean episode can also show an overlap outside the classified interval.
 
+Validation checks both groups, their order and their number against this rule. The clean group follows from the sealed list. No sealed output states which episodes the classification covers, so that set comes from the recomputation. Generating a document recomputes each run once, and the check uses the result of that recomputation and no value of the document.
+
+### Durations
+
+Each duration behind a derived boundary or a busy interval is listed per run in `durations`. `name` is the identity of its parameter in the rule register. Three statements about it stay apart:
+
+| Fields | Statement |
+| --- | --- |
+| `cycles`, `evidence_class`, `source`, `printed_by_run` | The value derived from the configuration recorded with the run. The sealed configuration must give the same value. `printed_by_run` holds the value the run printed, or `null` when it printed none. A printed value that differs stops generation |
+| `register_binding` | The register's binding of the parameter, with its value, unit and source tree, or `null`. `note` then says that the register holds none |
+| `rule` | The rule that the register gives for the parameter and the verification of that rule |
+
+A binding is found by parameter, source tree, experiment, configuration and unit. A binding that differs from the derived value is an error. A matching binding says that the register and the configuration agree. It does not say that the value was checked against the DDR5 standard, which only `rule` reports.
+
+The register states these parameters in `nCK` and an episode counts controller cycles. The measures already convert controller cycles with the tCK of the timing preset ([clock domains](../measurements.md#clock-domains)), which treats the two as the same clock for the source trees named there. This contract relies on that equivalence and adds no other conversion. A parameter in another unit counts as not bound.
+
 ### Boundaries
 
 Boundary names, relations and wording come from the `abo_recovery` definition ([episodes](episodes.md#boundaries-of-abo_recovery)). A boundary has a lane: its rank, or the whole channel for a boundary of the channel. `cycle` is a position in the native trace and not a duration, so it has no nanosecond form.
@@ -128,7 +156,7 @@ Boundary names, relations and wording come from the `abo_recovery` definition ([
 | --- | --- | --- |
 | `issue` | The boundary is placed at the issue of the command | `backoff_start` (provisional mapping), `rfm_issue` |
 | `same_cycle` | The boundary is a recorded state transition, and the trace holds the command at the same cycle | `backoff_end`, `delay_end` |
-| `computed_from` | The boundary is the command's cycle plus a configured duration | `derived_end`, `derived_end_rank` |
+| `computed_from` | The boundary is the cycle of an `RFMab` plus `tRFM` | `derived_end`, `derived_end_rank` |
 
 `alert` and `recovery_start` are mechanism events without a command, so both fields are `null`.
 
@@ -142,7 +170,7 @@ An overlap is a busy interval that intersects the episode: `REFab` from its issu
 
 ## Statements
 
-`kind` is `background`, `observation`, `derived`, `interpretation` or `limitation`. Version 0.2 emits only `limitation`, with the capsule's text verbatim and the runs it limits.
+`kind` is `background`, `observation`, `derived`, `interpretation` or `limitation`. This version emits only `limitation`, with the capsule's text verbatim and the runs it limits.
 
 ## Content package
 
@@ -154,7 +182,7 @@ A glossary term that describes DDR5 behaviour names its register rules. Their ve
 
 Validation has two layers. Both report every problem they find, and an invalid document is not written.
 
-Document validation checks what the document shows on its own: structure, references between its parts and the invariants below. Capsule binding checks the document against the capsule it cites: every sealed value, status, reason and exclusion, the pair contracts, the limitations, the register at capsule time and every source reference. A generated page passes both. A document that cites no capsule on disk, such as a test fixture, can pass only the first. No field turns binding off.
+Document validation checks what the document shows on its own: structure, references between its parts and the invariants below. Capsule binding checks the document against the capsule it cites: every sealed value, status, reason and exclusion, the pair contracts, the limitations, the register at capsule time and every source reference. A generated page passes both. A document that cites no capsule on disk, such as a test fixture, can pass only the first. No field turns binding off. The binding layer receives the capsule check, the recomputation and the profile from its caller and takes none of them from the document.
 
 The TypeScript decoder checks structure and references, not the scientific invariants. Shared fixtures in `tests/fixtures/view-model/` hold both sides to the same decision.
 
@@ -170,10 +198,12 @@ The TypeScript decoder checks structure and references, not the scientific invar
 | Every label term is in the glossary, and every emitted value is in the vocabulary | Document |
 | A measure or chart states exactly the validity of its stored pairs, and the weakest where it covers several | Document |
 | Checked, declared and blocking conditions partition the dependencies, and a declared condition is never listed as checked | Document |
+| A document leaves out only what its profile allows, and `omitted` states it | Document |
 | Coverage lists every pair of runs, and an uncovered pair is stated | Document |
 | Input programs and completed work are never merged into one statement | Document |
 | Every reconstructed item is marked `reconstructed_native`; a run shows episodes exactly when its state is `available` | Document |
 | A linked command fits its boundary: the same cycle, or a stated duration earlier for a derived boundary | Document |
+| A duration equals its register binding and the printed value, and a missing binding is stated | Document |
 | An overlap is `associated`, has a stated duration and intersects its episode | Document |
 | Origins are correct, and a register difference is stated | Document |
 | An `associated` relation is not worded as a cause | Document |
@@ -182,6 +212,10 @@ The TypeScript decoder checks structure and references, not the scientific invar
 | Sealed values, statuses, reasons, pair contracts and limitations equal the capsule | Binding |
 | Every source reference resolves | Binding |
 | The state of each run follows from the native verification and the definition hashes, and the chosen episodes follow from the sealed classification | Binding |
+| The recorded check and the current register are the ones used to make the document | Binding |
+| Each duration agrees in the recomputation, the register and the document | Binding |
+| A derived end lies `tRFM` after its `RFMab`, a refresh interval lasts `tRFC` and another `RFMab` interval lasts `tRFM` | Binding |
+| Every reconstructed episode equals the recomputed one | Binding |
 | Every command row equals the native trace line it cites | Binding |
 
 ## Versioning

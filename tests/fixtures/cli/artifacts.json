@@ -1,0 +1,724 @@
+[
+ {
+  "name": "artifacts: wmb without its source",
+  "argv": [
+   "wmb"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: source unavailable or wrong revision (expected c4809a89299f47d7f02b7f922453cd8f7647e479, found none)\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: qprac without its source",
+  "argv": [
+   "qprac"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "qprac: source unavailable or wrong revision (expected 6fd217e102c01e21fd2ba1ff300c3e0460b91c41, found none)\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: chronus without its source",
+  "argv": [
+   "chronus"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "chronus: source unavailable or wrong revision (expected 881a097a4c10f58953011c3ecf737e8f66d30bc0, found none)\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: ramulator without its source",
+  "argv": [
+   "ramulator"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "ramulator: source unavailable or wrong revision (expected 7bead6cb7c4b03e095c6d4769ae3181a8e0bf6da, found none)\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: wmb --relative without its source",
+  "argv": [
+   "wmb",
+   "--relative"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: source unavailable or wrong revision (expected c4809a89299f47d7f02b7f922453cd8f7647e479, found none)\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: wmb without its build",
+  "argv": [
+   "wmb"
+  ],
+  "prepare": [
+   "source checkout"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: build unavailable (external/wmb/PRACLeak/ramulator2/build-linux/ramulator2)\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: wmb without an image",
+  "argv": [
+   "wmb"
+  ],
+  "prepare": [
+   "simulator binary"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: Linux ARM64 Docker image unavailable (ramulator2-ramulator2:latest); run dramdpnd doctor\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: wmb behind a link",
+  "argv": [
+   "wmb"
+  ],
+  "prepare": [
+   "linked runs"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: run directory must not be a symbolic link\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: wmb on a terminal",
+  "argv": [
+   "wmb"
+  ],
+  "terminal": [
+   "stdin",
+   "stdout",
+   "stderr"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: source unavailable or wrong revision (expected c4809a89299f47d7f02b7f922453cd8f7647e479, found none)\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: wmb ramviz",
+  "argv": [
+   "wmb",
+   "ramviz"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb ramviz: unavailable; native text command traces are not RAM2BIN; no bridge has been validated\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: wmb perfetto",
+  "argv": [
+   "wmb",
+   "perfetto"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb perfetto: unavailable; no compatible Perfetto trace workflow has been validated\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: qprac ramviz",
+  "argv": [
+   "qprac",
+   "ramviz"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "qprac ramviz: unavailable; native text command traces are not RAM2BIN; no bridge has been validated\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: qprac perfetto",
+  "argv": [
+   "qprac",
+   "perfetto"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "qprac perfetto: unavailable; no compatible Perfetto trace workflow has been validated\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: chronus ramviz",
+  "argv": [
+   "chronus",
+   "ramviz"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "chronus ramviz: unavailable; native text command traces are not RAM2BIN; no bridge has been validated\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: chronus perfetto",
+  "argv": [
+   "chronus",
+   "perfetto"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "chronus perfetto: unavailable; no compatible Perfetto trace workflow has been validated\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: ramulator perfetto",
+  "argv": [
+   "ramulator",
+   "perfetto"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "ramulator perfetto: unavailable; no compatible Perfetto trace workflow has been validated\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: ramulator ramviz without its source",
+  "argv": [
+   "ramulator",
+   "ramviz"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "ramulator ramviz: unavailable; upstream source revision does not match the pin\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: ramulator ramviz with modified files",
+  "argv": [
+   "ramulator",
+   "ramviz"
+  ],
+  "prepare": [
+   "viewer",
+   "modified viewer checkout"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "ramulator ramviz: unavailable; tracked upstream files differ from the pin\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: ramulator ramviz without a build",
+  "argv": [
+   "ramulator",
+   "ramviz"
+  ],
+  "prepare": [
+   "viewer checkout"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "ramulator ramviz: unavailable; upstream RamViz build missing\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: ramulator ramviz without a run",
+  "argv": [
+   "ramulator",
+   "ramviz"
+  ],
+  "prepare": [
+   "viewer",
+   "no upstream run"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "ramulator ramviz: unavailable; run 'dramdpnd ramulator' to record a native RAM2BIN trace\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: ramulator ramviz",
+  "argv": [
+   "ramulator",
+   "ramviz"
+  ],
+  "prepare": [
+   "viewer"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": [
+    "http://localhost:1/invented"
+   ]
+  }
+ },
+ {
+  "name": "artifacts: ramulator ramviz with a failing viewer",
+  "argv": [
+   "ramulator",
+   "ramviz"
+  ],
+  "prepare": [
+   "failing viewer"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "ramulator ramviz: invented viewer failure\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: an experiment without its workloads",
+  "argv": [
+   "wmb",
+   "--experiment",
+   "e1/E_abo_debug"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: workloads missing in experiments/e1/traces: observer.trace, aggressor.trace, probe.trace, flush.trace; run experiments/e1/gen_traces.py first\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: an experiment without the source",
+  "argv": [
+   "wmb",
+   "--experiment",
+   "e1/E_abo_debug"
+  ],
+  "prepare": [
+   "experiment workloads"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: source unavailable or wrong revision (expected c4809a89299f47d7f02b7f922453cd8f7647e479, found none)\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: an experiment --relative",
+  "argv": [
+   "wmb",
+   "--experiment",
+   "e1/E_abo_debug",
+   "--relative"
+  ],
+  "prepare": [
+   "experiment workloads"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: source unavailable or wrong revision (expected c4809a89299f47d7f02b7f922453cd8f7647e479, found none)\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: an experiment without an image",
+  "argv": [
+   "wmb",
+   "--experiment",
+   "e1/E_abo_debug"
+  ],
+  "prepare": [
+   "experiment workloads",
+   "simulator binary"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: Linux ARM64 Docker image unavailable (ramulator2-ramulator2:latest); run dramdpnd doctor\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: an unsafe experiment",
+  "argv": [
+   "wmb",
+   "--experiment",
+   "../e1"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: experiment must be EXPERIMENT/CONFIGURATION, such as e1/A_abo\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: an unknown experiment",
+  "argv": [
+   "wmb",
+   "--experiment",
+   "missing/A"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: experiment definition unreadable: [Errno 2] No such file or directory: '<workspace>/experiments/missing/experiment.json'\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: an unknown configuration",
+  "argv": [
+   "wmb",
+   "--experiment",
+   "e1/missing"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: configuration missing is not part of experiment e1\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: an experiment of another artifact",
+  "argv": [
+   "qprac",
+   "--experiment",
+   "e1/E_abo_debug"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "qprac: experiment e1 runs on wmb, not qprac\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: a malformed definition",
+  "argv": [
+   "wmb",
+   "--experiment",
+   "e1/E_abo_debug"
+  ],
+  "prepare": [
+   "malformed definition"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: experiment definition unreadable: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: a definition without workloads",
+  "argv": [
+   "wmb",
+   "--experiment",
+   "e1/E_abo_debug"
+  ],
+  "prepare": [
+   "definition without workloads"
+  ],
+  "result": {
+   "exit_code": 1,
+   "stdout": [],
+   "stderr": [
+    "Traceback (most recent call last):\n",
+    "KeyError: 'workload_dir'\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: a definition with a long timeout",
+  "argv": [
+   "wmb",
+   "--experiment",
+   "e1/E_abo_debug"
+  ],
+  "prepare": [
+   "definition with a long timeout"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: timeout_seconds must be an integer from 1 to 3600\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: a registered experiment",
+  "argv": [
+   "wmb",
+   "--experiment",
+   "e1/E_abo_debug",
+   "--registration",
+   "atlas/example.v1.snapshot.json"
+  ],
+  "prepare": [
+   "experiment workloads",
+   "simulator binary",
+   "atlas record",
+   "registered record"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: Linux ARM64 Docker image unavailable (ramulator2-ramulator2:latest); run dramdpnd doctor\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: a registration that is refused without an experiment",
+  "argv": [
+   "wmb",
+   "--registration",
+   "missing.json"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: registration snapshot unreadable: [Errno 2] No such file or directory: 'missing.json'\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: a registration without a value",
+  "argv": [
+   "wmb",
+   "--experiment",
+   "e1/E_abo_debug",
+   "--registration"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "--registration needs a snapshot file written by dramdpnd atlas register\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: an unreadable registration",
+  "argv": [
+   "wmb",
+   "--experiment",
+   "e1/E_abo_debug",
+   "--registration",
+   "missing.json"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: registration snapshot unreadable: [Errno 2] No such file or directory: 'missing.json'\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "artifacts: a malformed registration",
+  "argv": [
+   "wmb",
+   "--experiment",
+   "e1/E_abo_debug",
+   "--registration",
+   "atlas/bad.json"
+  ],
+  "prepare": [
+   "malformed snapshot"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "wmb: registration snapshot lacks a SHA-256 and a record id\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ }
+]

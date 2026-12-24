@@ -17,6 +17,7 @@ Status: draft. These definitions remain provisional pending technical review. Th
 | [Rule register](rules.md) | Registered rules, their provenance axes, parameter bindings and `rules check` |
 | [Capsules](capsules.md) | Sealed snapshots of run evidence, expectation records, registration and the evaluation order |
 | [View model](view-model.md) | The document a page is drawn from: quantities, evidence boundaries, comparison coverage and validation |
+| [Command line](cli.md) | The commands, their routing, output streams, JSON schemas, exit codes and the compatibility rule |
 
 ## How to read a contract
 

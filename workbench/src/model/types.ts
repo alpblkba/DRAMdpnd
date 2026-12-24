@@ -1,6 +1,6 @@
-// The view model, version 0.2, written by hand from docs/contracts/view-model.md. null means "no value" and is never replaced by another value.
+// The view model, version 0.3, written by hand from docs/contracts/view-model.md. null means "no value" and is never replaced by another value.
 
-export const SUPPORTED_VERSION = "0.2";
+export const SUPPORTED_VERSION = "0.3";
 
 export const CAPSULE_STATUS = ["VALID"] as const;
 export const EVIDENCE_STATUS = ["VALID", "UNVERIFIED", "INVALID", "INCOMPLETE", "UNSUPPORTED"] as const;
@@ -128,7 +128,9 @@ export interface EpisodeBoundary { id: string; boundary: string; relation: Relat
 export interface Overlap { id: string; kind: string; relation: Relation; lane: string; start: number; end: number; command: string | null; provenance: Provenance }
 export interface Command { id: string; cycle: number; command: string; lane: string; address: string[]; source_file: string; source_line: number; provenance: Provenance }
 export interface Episode { id: string; index: number; group: EpisodeGroup; start: number; end: number; lanes: Lane[]; boundaries: EpisodeBoundary[]; overlaps: Overlap[]; commands: { total: number; rows: Command[] }; provenance: Provenance }
-export interface EpisodeRun { run_id: string; configuration: string; state: Reconstruction; differing_definitions: string[]; durations: { name: string; cycles: number; evidence_class: EvidenceClass; source: string }[]; episodes: Episode[] }
+/** A timing parameter's value from the run's configuration, the register's binding of it and the verification of its rule, which are three separate statements. */
+export interface Duration { name: string; cycles: number; evidence_class: EvidenceClass; source: string; printed_by_run: number | null; register_binding: { value: number; unit: string; tree: string } | null; rule: { rule: string; verification: Verification } | null; note: string | null }
+export interface EpisodeRun { run_id: string; configuration: string; state: Reconstruction; differing_definitions: string[]; durations: Duration[]; episodes: Episode[] }
 export interface Episodes { episode_type: string; version: string; classification: string; rule: string; per_group: number; address_levels: string[]; terms: string[]; runs: EpisodeRun[]; provenance: Provenance }
 export interface Output { run_id: string; output_key: string; definition: string; version: string; instance_sha256: string; status: Status; reason: Reason | null; detail: boolean; source: Source }
 export interface Statement { kind: StatementKind; text: string; scope: Scope; runs: string[]; source: Source }
@@ -148,6 +150,7 @@ export interface ViewModel {
   measures: Measure[];
   charts: Chart[];
   episodes: Episodes | null;
+  omitted: { section: string; reason: string }[];
   outputs: Output[];
   statements: Statement[];
   expectations: { message: string; command: string };

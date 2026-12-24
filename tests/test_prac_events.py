@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 import test_suite_isolation  # noqa: E402,F401  the suite uses a temporary event cache
+from test_tiers import needs  # noqa: E402
 import evidence
 import prac_events
 from evidence import EvidenceError
@@ -84,7 +85,7 @@ class PracEventTests(unittest.TestCase):
             self.assertIn(prac_events.CAPABILITIES[name]["capability"], ("present", "absent"))
         self.assertTrue(prac_events.CAPABILITIES["backoff_start"]["provisional"])
 
-    @unittest.skipUnless(any((evidence.load_metadata(r)[0] or {}).get("experiment", {}) and (evidence.load_metadata(r)[0] or {}).get("experiment", {}).get("configuration") == "E_abo_debug" for r in evidence.discover()), "no E_abo_debug run in this checkout")
+    @needs("evidence", any((evidence.load_metadata(r)[0] or {}).get("experiment", {}) and (evidence.load_metadata(r)[0] or {}).get("experiment", {}).get("configuration") == "E_abo_debug" for r in evidence.discover()), "no E_abo_debug run in this checkout")
     def test_real_debug_run_links_every_line(self):
         run = next(r for r in evidence.discover() if ((evidence.load_metadata(r)[0] or {}).get("experiment") or {}).get("configuration") == "E_abo_debug")
         result = prac_events.run_events(run)

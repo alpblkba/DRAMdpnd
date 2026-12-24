@@ -12,20 +12,22 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 import test_suite_isolation  # noqa: E402,F401  the suite uses a temporary event cache
+from test_tiers import needs  # noqa: E402
 import evidence
 
 
+@needs("docker")
 class HarnessSmoke(unittest.TestCase):
     def run_artifact(self, artifact):
         if os.environ.get("DRAMDPND_INTEGRATION") != "1":
-            self.skipTest("Docker integration runs only with DRAMDPND_INTEGRATION=1 (scripts/check_release.py --integration)")
+            self.skipTest("docker: Docker integration runs only with DRAMDPND_INTEGRATION=1 (scripts/check_release.py --integration)")
         try:
             image = subprocess.run(["docker", "image", "inspect", "ramulator2-ramulator2:latest"], capture_output=True, timeout=5)
         except (OSError, subprocess.TimeoutExpired):
-            self.skipTest("local Linux ARM64 Docker image unavailable")
+            self.skipTest("docker: local Linux ARM64 Docker image unavailable")
         if image.returncode:
-            self.skipTest("local Linux ARM64 Docker image unavailable")
-        result = subprocess.run([str(ROOT / "bin/dramdpnd"), artifact], cwd=ROOT, capture_output=True, text=True, timeout=75)
+            self.skipTest("docker: local Linux ARM64 Docker image unavailable")
+        result = subprocess.run([sys.executable, str(ROOT / "bin/dramdpnd"), artifact], cwd=ROOT, capture_output=True, text=True, timeout=75)
         self.assertEqual(result.returncode, 0, result.stderr)
         run = Path(result.stdout.strip().split("output: ")[-1])
         metadata = json.loads((run / "metadata.json").read_text())

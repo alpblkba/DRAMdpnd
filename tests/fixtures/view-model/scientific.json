@@ -1346,6 +1346,74 @@
      ]
     }
    ]
+  },
+  {
+   "name": "episodes left out without a statement",
+   "valid": false,
+   "expect": "leaves out episodes",
+   "edits": [
+    {
+     "path": [
+      "episodes"
+     ],
+     "set": null
+    }
+   ]
+  },
+  {
+   "name": "a duration away from its register binding",
+   "valid": false,
+   "expect": "disagrees with its register binding",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "durations",
+      0,
+      "register_binding",
+      "value"
+     ],
+     "set": 81
+    }
+   ]
+  },
+  {
+   "name": "a duration away from the printed value",
+   "valid": false,
+   "expect": "disagrees with its register binding or with the value the run printed",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "durations",
+      0,
+      "printed_by_run"
+     ],
+     "set": 79
+    }
+   ]
+  },
+  {
+   "name": "a missing register binding that is not stated",
+   "valid": false,
+   "expect": "has neither a register binding nor the statement",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "durations",
+      1,
+      "note"
+     ],
+     "set": null
+    }
+   ]
   }
  ]
 }

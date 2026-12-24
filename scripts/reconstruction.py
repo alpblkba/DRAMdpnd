@@ -2,11 +2,13 @@
 
 A capsule seals the classification of its episodes and not the episodes themselves. This module recomputes a few of them with the existing analysis, when the run's native evidence verifies and every definition is the one the capsule recorded.
 """
+import copy
 import multiprocessing
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import evidence
+import rules
 from evidence import EvidenceError
 
 EPISODE_TYPE = "abo_recovery"
@@ -19,6 +21,9 @@ RULE = (f"For each run, the first {PER_GROUP} episodes by index that the stored 
 ADDRESS_LEVELS = ["channel", "rank", "bank group", "bank", "row", "column"]
 TERMS = ["recovery_episode", "alert", "back_off", "maintenance_operation", "prea", "rfmab", "refresh", "trfm", "activation", "rank", "channel", "controller_cycle"]
 CHANNEL = "channel"
+# The command that starts each busy interval and the timing parameter that states its length.
+LENGTH = {"derived_end": ("RFMab", "tRFM"), "derived_end_rank": ("RFMab", "tRFM"), "refab_busy": ("REFab", "tRFC"), "other_rfmab_busy": ("RFMab", "tRFM")}
+CLOCK = "nCK"  # The register's unit for a timing parameter. The measures already convert controller cycles with the preset's tCK, which makes this the same clock (docs/measurements.md, "Clock domains").
 
 
 def differing_definitions(manifest, current):
@@ -85,8 +90,8 @@ def episode(run_id, index, group, record, commands, timing):
     return {"id": f"{run_id}:{index}", "index": index, "group": group, "start": begin, "end": end, "lanes": lanes, "boundaries": boundaries, "overlaps": overlaps, "commands": {"total": len(inside), "rows": rows}} | PROVENANCE
 
 
-def recompute(run_id, clean, cache):
-    """The chosen episodes of one run and the durations behind their derived ends and busy intervals. The recomputed classification must equal the stored one."""
+def recompute(run_id, clean, configuration, cache):
+    """What the native evidence of one run establishes: the episodes the classification covers, the durations behind derived ends and busy intervals, and the chosen episodes. The recomputed classification must equal the stored one, and the sealed configuration must give the same durations as the run's own."""
     import abo_analysis
     import episodes
     evidence.CACHE["enabled"], evidence.EVENT_CACHE = cache
@@ -99,43 +104,100 @@ def recompute(run_id, clean, cache):
     if again != clean:
         raise EvidenceError(f"{run_id}: the recomputed classification differs from the stored result {CLASSIFICATION}")
     covered = [index for index, item in enumerate(records) if abo_analysis.complete(item) and item["backoff_start"] is not None and not item["backoff_start_ambiguous"]]
-    durations = [{"name": name, "cycles": timing[name]["cycles"], "evidence_class": timing[name]["evidence_class"], "source": timing[name]["source"]} for name in ("tRFC", "tRFM")]
-    return durations, [episode(run_id, index, group, records[index], commands, timing) for group, index in choose(clean, covered)]
+    sealed = episodes.timing(configuration)
+    durations = [{"name": name, "cycles": timing[name]["cycles"], "evidence_class": timing[name]["evidence_class"], "source": timing[name]["source"], "printed_by_run": timing[name]["printed_by_run"]} for name in ("tRFC", "tRFM")]
+    if "not_modeled" in sealed or any(sealed[item["name"]]["cycles"] != item["cycles"] for item in durations):
+        raise EvidenceError(f"{run_id}: the sealed configuration gives other durations than the run's own")
+    return {"covered": covered, "durations": durations, "episodes": [episode(run_id, index, group, records[index], commands, timing) for group, index in choose(clean, covered)]}
 
 
-def section(manifest, native_verification, outputs, current):
-    """The reconstructed episodes of every run, or None for a capsule without the stored classification that the choice needs."""
+def established(manifest, native_verification, outputs, configurations, current):
+    """{run: what recompute() found} for every run whose episodes can be shown. A document is made from this and checked against it, so one operation needs it once."""
+    if not applies(outputs):
+        return {}
+    differing = differing_definitions(manifest, current)
+    ready = [run["run_id"] for run in manifest["runs"] if state_of(run["run_id"], native_verification, differing) == "available"]
+    if not ready:
+        return {}
+    # One process per run, because each parses its whole trace. A new process does not inherit the cache settings, so they travel with the call.
+    cache = (evidence.CACHE["enabled"], Path(evidence.EVENT_CACHE))
+    with ProcessPoolExecutor(min(len(ready), 4), mp_context=multiprocessing.get_context("spawn")) as pool:
+        return dict(zip(ready, pool.map(recompute, ready, [outputs[run][CLASSIFICATION]["output"]["value"]["abos"] for run in ready], [configurations[run] for run in ready], [cache] * len(ready))))
+
+
+def register_part(name, run, register):
+    """What the rule register says about a duration of this run. The binding is found by parameter, source tree, experiment, configuration and unit; the rule's verification is a separate statement."""
+    parameter = next((item for item in register.get("parameter", []) if item["id"] == name), {})
+    found = [binding for item, binding in rules.bindings(register, run["experiment"]["name"], run["experiment"]["configuration"], run["simulator_revision"]) if item["id"] == name and item.get("unit") == CLOCK]
+    if len(found) > 1:
+        raise EvidenceError(f"{run['run_id']}: the register binds {name} more than once")
+    rule = next((item for item in register.get("rule", []) if item["id"] == parameter.get("rule")), None)
+    return {"register_binding": {"value": found[0]["value"], "unit": CLOCK, "tree": found[0]["tree"]} if found else None, "rule": {"rule": rule["id"], "verification": rule["verification"]} if rule else None,
+            "note": None if found else f"The register holds no binding of {name} in {CLOCK} for this run's source tree, experiment and configuration."}
+
+
+def heading():
+    """The part of the section that is the same for every capsule."""
     import episodes
-    runs = [run["run_id"] for run in manifest["runs"]]
+    return {"episode_type": EPISODE_TYPE, "version": episodes.EPISODES[EPISODE_TYPE]["version"], "classification": CLASSIFICATION, "rule": RULE, "per_group": PER_GROUP, "address_levels": ADDRESS_LEVELS, "terms": TERMS}
+
+
+def section(manifest, native_verification, outputs, current, register, found):
+    """The reconstructed episodes of every run, or None for a capsule without the stored classification that the choice needs. `found` is what established() returned."""
     if not applies(outputs):
         return None
-    differing = differing_definitions(manifest, current)
-    states = {run: state_of(run, native_verification, differing) for run in runs}
-    ready, found = [run for run in runs if states[run] == "available"], {}
-    if ready:
-        # One process per run, because each parses its whole trace. A new process does not inherit the cache settings, so they travel with the call.
-        cache = (evidence.CACHE["enabled"], Path(evidence.EVENT_CACHE))
-        with ProcessPoolExecutor(min(len(ready), 4), mp_context=multiprocessing.get_context("spawn")) as pool:
-            found = dict(zip(ready, pool.map(recompute, ready, [outputs[run][CLASSIFICATION]["output"]["value"]["abos"] for run in ready], [cache] * len(ready))))
-    return {"episode_type": EPISODE_TYPE, "version": episodes.EPISODES[EPISODE_TYPE]["version"], "classification": CLASSIFICATION, "rule": RULE, "per_group": PER_GROUP, "address_levels": ADDRESS_LEVELS, "terms": TERMS,
-            "runs": [{"run_id": run["run_id"], "configuration": run["experiment"]["configuration"], "state": states[run["run_id"]], "differing_definitions": differing if states[run["run_id"]] == "definition_mismatch" else [],
-                      "durations": found.get(run["run_id"], ([], []))[0], "episodes": found.get(run["run_id"], ([], []))[1]} for run in manifest["runs"]]} | PROVENANCE
+    differing, runs = differing_definitions(manifest, current), []
+    for run in manifest["runs"]:
+        state, own = state_of(run["run_id"], native_verification, differing), found.get(run["run_id"], {"durations": [], "episodes": []})
+        runs.append({"run_id": run["run_id"], "configuration": run["experiment"]["configuration"], "state": state, "differing_definitions": differing if state == "definition_mismatch" else [],
+                     "durations": [item | register_part(item["name"], run, register) for item in own["durations"]], "episodes": own["episodes"]})
+    return copy.deepcopy(heading() | {"runs": runs} | PROVENANCE)
 
 
-def binding_problems(section_, manifest, native_verification, outputs, current):
-    """Every place where the section differs from the capsule's stored classification or from the native trace lines it cites."""
+def binding_problems(section_, manifest, native_verification, outputs, current, register, found):
+    """Every place where the section differs from the capsule's stored classification, the recomputation, the register or the native trace lines it cites. Nothing it compares against comes from the section."""
     out, differing = [], differing_definitions(manifest, current)
-    if [run["run_id"] for run in section_["runs"]] != [run["run_id"] for run in manifest["runs"]]:
+    if [[run["run_id"], run["configuration"]] for run in section_["runs"]] != [[run["run_id"], run["experiment"]["configuration"]] for run in manifest["runs"]]:
         return ["the reconstructed runs differ from the capsule"]
-    for row in section_["runs"]:
+    if {key: section_[key] for key in heading()} != heading():
+        out.append("the reconstructed episodes state another definition or rule than the one applied")
+    for row, run in zip(section_["runs"], manifest["runs"]):
         run_id = row["run_id"]
         if row["state"] != state_of(run_id, native_verification, differing) or row["differing_definitions"] != (differing if row["state"] == "definition_mismatch" else []):
             out.append(f"episodes of {run_id}: the state does not follow from the native verification and the definitions")
         if row["state"] != "available":
             continue
-        clean = outputs[run_id][CLASSIFICATION]["output"]["value"]["abos"]
-        if [item["index"] for item in row["episodes"] if item["group"] == "clean"] != sorted(clean)[:PER_GROUP] or any(item["index"] in clean for item in row["episodes"] if item["group"] != "clean"):
-            out.append(f"episodes of {run_id}: the choice does not follow from the stored classification")
+        own = found.get(run_id)
+        if own is None:
+            out.append(f"episodes of {run_id}: nothing was recomputed from the native evidence")
+            continue
+        if [(item["group"], item["index"]) for item in row["episodes"]] != choose(outputs[run_id][CLASSIFICATION]["output"]["value"]["abos"], own["covered"]):
+            out.append(f"episodes of {run_id}: the choice does not follow from the stored classification and the episodes it covers")
+        if [item["name"] for item in row["durations"]] != [item["name"] for item in own["durations"]]:
+            out.append(f"episodes of {run_id}: the durations are not those the episodes use")
+            continue
+        for stated, native in zip(row["durations"], own["durations"]):
+            part = register_part(native["name"], run, register)
+            bound = part["register_binding"]
+            if stated["cycles"] != native["cycles"] or bound and bound["value"] != native["cycles"]:
+                out.append(f"episodes of {run_id}: {native['name']} is {native['cycles']} cycles in the recomputation, {bound['value'] if bound else 'not bound'} in the register and {stated['cycles']} in the document")
+            if {key: stated[key] for key in native if key != "cycles"} != {key: native[key] for key in native if key != "cycles"}:
+                out.append(f"episodes of {run_id}: how {native['name']} was derived differs from the recomputation")
+            if {key: stated[key] for key in part} != part:
+                out.append(f"episodes of {run_id}: what the register says about {native['name']} differs from the register")
+        cycles = {item["name"]: item["cycles"] for item in own["durations"]}
+        for item in row["episodes"]:
+            commands = {command["id"]: command for command in item["commands"]["rows"]}
+            for part in item["boundaries"]:
+                command, length = LENGTH.get(part["boundary"], (None, None))
+                if length and (part["command"] is None or commands[part["command"]]["command"] != command or part["cycle"] - commands[part["command"]]["cycle"] != cycles[length]):
+                    out.append(f"episode {item['id']}: {part['id']} is not {length} after its {command}")
+            for part in item["overlaps"]:
+                command, length = LENGTH.get(part["kind"], (None, None))
+                if length is None or part["end"] - part["start"] != cycles[length] or part["command"] is not None and commands[part["command"]]["command"] != command:
+                    out.append(f"episode {item['id']}: {part['id']} is not a {command} interval of {length}")
+        if row["episodes"] != own["episodes"]:
+            out.append(f"episodes of {run_id}: an episode differs from the recomputed one")
         cited = {}
         for item in row["episodes"]:
             for command in item["commands"]["rows"]:

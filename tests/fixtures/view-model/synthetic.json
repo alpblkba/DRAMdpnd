@@ -1,5 +1,5 @@
 {
- "view_model_version": "0.2",
+ "view_model_version": "0.3",
  "generated_at": "2026-01-02T00:00:00+00:00",
  "generator": {
   "revision": null,
@@ -4532,13 +4532,28 @@
       "name": "synthetic_length",
       "cycles": 80,
       "evidence_class": "config_derived",
-      "source": "synthetic source"
+      "source": "synthetic source",
+      "printed_by_run": 80,
+      "register_binding": {
+       "value": 80,
+       "unit": "synthetic clock",
+       "tree": "synthetic@revision"
+      },
+      "rule": {
+       "rule": "synthetic.rule",
+       "verification": "pending"
+      },
+      "note": null
      },
      {
       "name": "synthetic_busy",
       "cycles": 50,
       "evidence_class": "config_derived",
-      "source": "synthetic source"
+      "source": "synthetic source",
+      "printed_by_run": null,
+      "register_binding": null,
+      "rule": null,
+      "note": "The register holds no binding of synthetic_busy for this run."
      }
     ],
     "episodes": [
@@ -5253,13 +5268,28 @@
       "name": "synthetic_length",
       "cycles": 80,
       "evidence_class": "config_derived",
-      "source": "synthetic source"
+      "source": "synthetic source",
+      "printed_by_run": 80,
+      "register_binding": {
+       "value": 80,
+       "unit": "synthetic clock",
+       "tree": "synthetic@revision"
+      },
+      "rule": {
+       "rule": "synthetic.rule",
+       "verification": "pending"
+      },
+      "note": null
      },
      {
       "name": "synthetic_busy",
       "cycles": 50,
       "evidence_class": "config_derived",
-      "source": "synthetic source"
+      "source": "synthetic source",
+      "printed_by_run": null,
+      "register_binding": null,
+      "rule": null,
+      "note": "The register holds no binding of synthetic_busy for this run."
      }
     ],
     "episodes": [
@@ -5949,6 +5979,7 @@
   ],
   "provenance": "reconstructed_native"
  },
+ "omitted": [],
  "outputs": [
   {
    "run_id": "synthetic-run-w",
@@ -6215,6 +6246,66 @@
    "source": {
     "file": "outputs/synthetic-run-z.json",
     "key": "synthetic_gamma",
+    "run_id": "synthetic-run-z"
+   }
+  },
+  {
+   "run_id": "synthetic-run-w",
+   "output_key": "recovery_classification.derived_end",
+   "definition": "recovery_classification",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000004",
+   "status": "observed",
+   "reason": null,
+   "detail": false,
+   "source": {
+    "file": "outputs/synthetic-run-w.json",
+    "key": "recovery_classification.derived_end",
+    "run_id": "synthetic-run-w"
+   }
+  },
+  {
+   "run_id": "synthetic-run-x",
+   "output_key": "recovery_classification.derived_end",
+   "definition": "recovery_classification",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000004",
+   "status": "observed",
+   "reason": null,
+   "detail": false,
+   "source": {
+    "file": "outputs/synthetic-run-x.json",
+    "key": "recovery_classification.derived_end",
+    "run_id": "synthetic-run-x"
+   }
+  },
+  {
+   "run_id": "synthetic-run-y",
+   "output_key": "recovery_classification.derived_end",
+   "definition": "recovery_classification",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000004",
+   "status": "observed",
+   "reason": null,
+   "detail": false,
+   "source": {
+    "file": "outputs/synthetic-run-y.json",
+    "key": "recovery_classification.derived_end",
+    "run_id": "synthetic-run-y"
+   }
+  },
+  {
+   "run_id": "synthetic-run-z",
+   "output_key": "recovery_classification.derived_end",
+   "definition": "recovery_classification",
+   "version": "0.0",
+   "instance_sha256": "0000000000000000000000000000000000000000000000000000000000000004",
+   "status": "observed",
+   "reason": null,
+   "detail": false,
+   "source": {
+    "file": "outputs/synthetic-run-z.json",
+    "key": "recovery_classification.derived_end",
     "run_id": "synthetic-run-z"
    }
   }
@@ -6963,6 +7054,12 @@
     "technical": "synthetic_gamma",
     "plain": "Synthetic gamma",
     "explanation": "An invented output.",
+    "review": "draft"
+   },
+   "recovery_classification.derived_end": {
+    "technical": "recovery_classification.derived_end",
+    "plain": "Synthetic classification",
+    "explanation": "Synthetic entry that stands for the stored classification.",
     "review": "draft"
    }
   },

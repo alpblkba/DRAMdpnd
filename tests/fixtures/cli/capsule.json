@@ -1,0 +1,690 @@
+[
+ {
+  "name": "capsule: build",
+  "argv": [
+   "capsule",
+   "build",
+   "invented",
+   "--runs",
+   "20260101T000000Z-aaaaa0",
+   "20260101T000001Z-aaaaa1",
+   "--pairs",
+   "20260101T000000Z-aaaaa0:20260101T000001Z-aaaaa1",
+   "--intervention",
+   "config/MemorySystem/BHDRAMController/plugins/PRAC/ControllerPlugin/abo_recovery_refs",
+   "--storm-gap",
+   "9000",
+   "--window",
+   "2000"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "capsule runs/capsules/invented/<id of invented 1>; manifest sha256 <manifest sha256 of invented 1>\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/capsules/invented/<id of invented 1>/configuration/20260101T000000Z-aaaaa0.json",
+    "runs/capsules/invented/<id of invented 1>/configuration/20260101T000001Z-aaaaa1.json",
+    "runs/capsules/invented/<id of invented 1>/limitations.json",
+    "runs/capsules/invented/<id of invented 1>/manifest.json",
+    "runs/capsules/invented/<id of invented 1>/outputs/20260101T000000Z-aaaaa0.json",
+    "runs/capsules/invented/<id of invented 1>/outputs/20260101T000001Z-aaaaa1.json",
+    "runs/capsules/invented/<id of invented 1>/pairs/20260101T000000Z-aaaaa0__20260101T000001Z-aaaaa1.json"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: build without pairs",
+  "argv": [
+   "capsule",
+   "build",
+   "invented",
+   "--runs",
+   "20260101T000000Z-aaaaa0"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "capsule runs/capsules/invented/<id of invented 1>; manifest sha256 <manifest sha256 of invented 1>\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/capsules/invented/<id of invented 1>/configuration/20260101T000000Z-aaaaa0.json",
+    "runs/capsules/invented/<id of invented 1>/limitations.json",
+    "runs/capsules/invented/<id of invented 1>/manifest.json",
+    "runs/capsules/invented/<id of invented 1>/outputs/20260101T000000Z-aaaaa0.json"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: build under an invalid name",
+  "argv": [
+   "capsule",
+   "build",
+   "Invented",
+   "--runs",
+   "20260101T000000Z-aaaaa0"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "capsule: capsule name must be lowercase letters, digits and hyphens\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: build of an unknown run",
+  "argv": [
+   "capsule",
+   "build",
+   "invented",
+   "--runs",
+   "missing"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "capsule: run ID is not found: missing\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: build of invalid evidence",
+  "argv": [
+   "capsule",
+   "build",
+   "invented",
+   "--runs",
+   "20260101T000000Z-aaaaa0",
+   "altered"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "capsule: every run's native evidence must be VALID: altered: INVALID\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: build with a pair outside the runs",
+  "argv": [
+   "capsule",
+   "build",
+   "invented",
+   "--runs",
+   "20260101T000000Z-aaaaa0",
+   "--pairs",
+   "20260101T000000Z-aaaaa0:20260101T000001Z-aaaaa1"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "capsule: pair 20260101T000000Z-aaaaa0:20260101T000001Z-aaaaa1 names a run outside --runs\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: build with a malformed pair",
+  "argv": [
+   "capsule",
+   "build",
+   "invented",
+   "--runs",
+   "20260101T000000Z-aaaaa0",
+   "--pairs",
+   "20260101T000000Z-aaaaa0"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "usage: dramdpnd capsule [-h] {build,check} ...\n",
+    "dramdpnd capsule: error: pair '20260101T000000Z-aaaaa0' is not A:B\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "capsule: build with a storm gap of zero",
+  "argv": [
+   "capsule",
+   "build",
+   "invented",
+   "--runs",
+   "20260101T000000Z-aaaaa0",
+   "--storm-gap",
+   "0"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "usage: dramdpnd capsule [-h] {build,check} ...\n",
+    "dramdpnd capsule: error: --storm-gap and --window must be positive\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "capsule: build with a window of zero",
+  "argv": [
+   "capsule",
+   "build",
+   "invented",
+   "--runs",
+   "20260101T000000Z-aaaaa0",
+   "--window",
+   "0"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "usage: dramdpnd capsule [-h] {build,check} ...\n",
+    "dramdpnd capsule: error: --storm-gap and --window must be positive\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "capsule: build without runs",
+  "argv": [
+   "capsule",
+   "build",
+   "invented"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "usage: dramdpnd capsule build [-h] --runs RUN [RUN ...] [--pairs [A:B ...]]\n",
+    "                              [--intervention PATH] [--storm-gap CYCLES]\n",
+    "                              [--window CYCLES]\n",
+    "                              name\n",
+    "dramdpnd capsule build: error: the following arguments are required: --runs\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "capsule: build the same content again",
+  "argv": [
+   "capsule",
+   "build",
+   "synthetic",
+   "--runs",
+   "20260101T000000Z-aaaaa0",
+   "20260101T000001Z-aaaaa1",
+   "--pairs",
+   "20260101T000000Z-aaaaa0:20260101T000001Z-aaaaa1",
+   "--intervention",
+   "config/MemorySystem/BHDRAMController/plugins/PRAC/ControllerPlugin/abo_recovery_refs",
+   "--storm-gap",
+   "9000"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "capsule: <workspace>/runs/capsules/synthetic/<id of synthetic 1> exists; a capsule is never modified\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: check",
+  "argv": [
+   "capsule",
+   "check",
+   "synthetic"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "VALID: <workspace>/runs/capsules/synthetic/<id of synthetic 1> (format 0.2, manifest sha256 <manifest sha256 of synthetic 1>)\n",
+    "  documentation incomplete: no annotations.json; intent and findings are written by a person\n",
+    "  native verification 20260101T000000Z-aaaaa0 verified, 20260101T000001Z-aaaaa1 verified\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: check one identity",
+  "argv": [
+   "capsule",
+   "check",
+   "synthetic/<id of synthetic 1>"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "VALID: <workspace>/runs/capsules/synthetic/<id of synthetic 1> (format 0.2, manifest sha256 <manifest sha256 of synthetic 1>)\n",
+    "  documentation incomplete: no annotations.json; intent and findings are written by a person\n",
+    "  native verification 20260101T000000Z-aaaaa0 verified, 20260101T000001Z-aaaaa1 verified\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: check --json",
+  "argv": [
+   "capsule",
+   "check",
+   "synthetic",
+   "--json"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "{\n",
+    "  \"status\": \"VALID\",\n",
+    "  \"issues\": [],\n",
+    "  \"capsule\": \"<workspace>/runs/capsules/synthetic/<id of synthetic 1>\",\n",
+    "  \"capsule_id\": \"<id of synthetic 1>\",\n",
+    "  \"manifest_sha256\": \"<manifest sha256 of synthetic 1>\",\n",
+    "  \"format_version\": \"0.2\",\n",
+    "  \"native_verification\": {\n",
+    "    \"20260101T000000Z-aaaaa0\": \"verified\",\n",
+    "    \"20260101T000001Z-aaaaa1\": \"verified\"\n",
+    "  },\n",
+    "  \"documentation\": \"incomplete\",\n",
+    "  \"annotations_sha256\": null,\n",
+    "  \"note\": \"no annotations.json; intent and findings are written by a person\",\n",
+    "  \"limitations\": []\n",
+    "}\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: check with notes",
+  "argv": [
+   "capsule",
+   "check",
+   "synthetic"
+  ],
+  "prepare": [
+   "annotated capsule"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "VALID: <workspace>/runs/capsules/synthetic/<id of synthetic 1> (format 0.2, manifest sha256 <manifest sha256 of synthetic 1>)\n",
+    "  documentation complete\n",
+    "  native verification 20260101T000000Z-aaaaa0 verified, 20260101T000001Z-aaaaa1 verified\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: check with malformed notes",
+  "argv": [
+   "capsule",
+   "check",
+   "synthetic"
+  ],
+  "prepare": [
+   "malformed notes"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "VALID: <workspace>/runs/capsules/synthetic/<id of synthetic 1> (format 0.2, manifest sha256 <manifest sha256 of synthetic 1>)\n",
+    "  documentation malformed: annotations.json unreadable: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n",
+    "  native verification 20260101T000000Z-aaaaa0 verified, 20260101T000001Z-aaaaa1 verified\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: check without the native runs",
+  "argv": [
+   "capsule",
+   "check",
+   "synthetic"
+  ],
+  "prepare": [
+   "no native runs"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "VALID: <workspace>/runs/capsules/synthetic/<id of synthetic 1> (format 0.2, manifest sha256 <manifest sha256 of synthetic 1>)\n",
+    "  documentation incomplete: no annotations.json; intent and findings are written by a person\n",
+    "  native verification 20260101T000000Z-aaaaa0 unavailable, 20260101T000001Z-aaaaa1 unavailable\n",
+    "  native evidence of 20260101T000000Z-aaaaa0 is not on this machine; its stored outputs were checked against the seal only\n",
+    "  native evidence of 20260101T000001Z-aaaaa1 is not on this machine; its stored outputs were checked against the seal only\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: check an altered capsule",
+  "argv": [
+   "capsule",
+   "check",
+   "synthetic"
+  ],
+  "prepare": [
+   "altered capsule"
+  ],
+  "result": {
+   "exit_code": 1,
+   "stdout": [
+    "INVALID: <workspace>/runs/capsules/synthetic/<id of synthetic 1> (format 0.2, manifest sha256 <manifest sha256 of synthetic 1>)\n",
+    "  documentation incomplete: no annotations.json; intent and findings are written by a person\n",
+    "  native verification 20260101T000000Z-aaaaa0 verified, 20260101T000001Z-aaaaa1 verified\n",
+    "  outputs/20260101T000001Z-aaaaa1.json: hash differs from the manifest\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: check an altered capsule --json",
+  "argv": [
+   "capsule",
+   "check",
+   "synthetic",
+   "--json"
+  ],
+  "prepare": [
+   "altered capsule"
+  ],
+  "result": {
+   "exit_code": 1,
+   "stdout": [
+    "{\n",
+    "  \"status\": \"INVALID\",\n",
+    "  \"issues\": [\n",
+    "    \"outputs/20260101T000001Z-aaaaa1.json: hash differs from the manifest\"\n",
+    "  ],\n",
+    "  \"capsule\": \"<workspace>/runs/capsules/synthetic/<id of synthetic 1>\",\n",
+    "  \"capsule_id\": \"<id of synthetic 1>\",\n",
+    "  \"manifest_sha256\": \"<manifest sha256 of synthetic 1>\",\n",
+    "  \"format_version\": \"0.2\",\n",
+    "  \"native_verification\": {\n",
+    "    \"20260101T000000Z-aaaaa0\": \"verified\",\n",
+    "    \"20260101T000001Z-aaaaa1\": \"verified\"\n",
+    "  },\n",
+    "  \"documentation\": \"incomplete\",\n",
+    "  \"annotations_sha256\": null,\n",
+    "  \"note\": \"no annotations.json; intent and findings are written by a person\",\n",
+    "  \"limitations\": []\n",
+    "}\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: check takes the newest",
+  "argv": [
+   "capsule",
+   "check",
+   "synthetic"
+  ],
+  "prepare": [
+   "second capsule"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "VALID: <workspace>/runs/capsules/synthetic/<id of synthetic 2> (format 0.2, manifest sha256 <manifest sha256 of synthetic 2>)\n",
+    "  documentation incomplete: no annotations.json; intent and findings are written by a person\n",
+    "  native verification 20260101T000000Z-aaaaa0 verified, 20260101T000001Z-aaaaa1 verified\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: check an unknown name",
+  "argv": [
+   "capsule",
+   "check",
+   "missing"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "capsule: no capsule named missing\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: check an unknown identity",
+  "argv": [
+   "capsule",
+   "check",
+   "synthetic/20260101T000000Z-000000000000"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "capsule: no capsule synthetic/20260101T000000Z-000000000000\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: check an unsafe name",
+  "argv": [
+   "capsule",
+   "check",
+   "../synthetic"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "capsule: capsule reference '../synthetic' is not NAME or NAME/CAPSULE_ID\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: check on a terminal",
+  "argv": [
+   "capsule",
+   "check",
+   "synthetic"
+  ],
+  "terminal": [
+   "stdin",
+   "stdout",
+   "stderr"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "VALID: <workspace>/runs/capsules/synthetic/<id of synthetic 1> (format 0.2, manifest sha256 <manifest sha256 of synthetic 1>)\n",
+    "  documentation incomplete: no annotations.json; intent and findings are written by a person\n",
+    "  native verification 20260101T000000Z-aaaaa0 verified, 20260101T000001Z-aaaaa1 verified\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "capsule: no action",
+  "argv": [
+   "capsule"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "usage: dramdpnd capsule [-h] {build,check} ...\n",
+    "dramdpnd capsule: error: the following arguments are required: action\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "capsule: --help",
+  "argv": [
+   "capsule",
+   "--help"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "usage: dramdpnd capsule [-h] {build,check} ...\n",
+    "\n",
+    "Build or check a sealed capsule of existing run evidence\n",
+    "(docs/contracts/capsules.md).\n",
+    "\n",
+    "positional arguments:\n",
+    "  {build,check}\n",
+    "    build        assemble a new capsule under runs/capsules/NAME/ from\n",
+    "                 existing runs; never runs a simulation\n",
+    "    check        verify every file against the manifest and every run against\n",
+    "                 its native evidence\n",
+    "\n",
+    "options:\n",
+    "  -h, --help     show this help message and exit\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "capsule: build --help",
+  "argv": [
+   "capsule",
+   "build",
+   "--help"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "usage: dramdpnd capsule build [-h] --runs RUN [RUN ...] [--pairs [A:B ...]]\n",
+    "                              [--intervention PATH] [--storm-gap CYCLES]\n",
+    "                              [--window CYCLES]\n",
+    "                              name\n",
+    "\n",
+    "positional arguments:\n",
+    "  name\n",
+    "\n",
+    "options:\n",
+    "  -h, --help            show this help message and exit\n",
+    "  --runs RUN [RUN ...]\n",
+    "  --pairs [A:B ...]     declared run pairs, each stored with its comparison\n",
+    "                        contract\n",
+    "  --intervention PATH   the deliberately changed path of every pair, such as\n",
+    "                        config/MemorySystem/.../abo_recovery_refs\n",
+    "  --storm-gap CYCLES    storm threshold G (default: tREFI, which marks storm\n",
+    "                        outputs exploratory)\n",
+    "  --window CYCLES       window length W for refresh collision (no default)\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "capsule: check --help",
+  "argv": [
+   "capsule",
+   "check",
+   "--help"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "usage: dramdpnd capsule check [-h] [--json] name\n",
+    "\n",
+    "positional arguments:\n",
+    "  name        NAME (its newest capsule) or NAME/CAPSULE_ID\n",
+    "\n",
+    "options:\n",
+    "  -h, --help  show this help message and exit\n",
+    "  --json\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ }
+]

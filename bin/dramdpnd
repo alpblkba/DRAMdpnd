@@ -1,12 +1,23 @@
 #!/usr/bin/env python3
 """Run bounded, original Ramulator2 artifact experiments."""
 
+import sys
+
+
+def require_python(version=sys.version_info):
+    """Exit with 2 on an interpreter without tomllib. This runs before the imports that need 3.11."""
+    if tuple(version[:2]) < (3, 11):
+        print("dramdpnd: Python 3.11 or later is required; this is Python " + ".".join(map(str, version[:3])), file=sys.stderr)
+        raise SystemExit(2)
+
+
+require_python()
+
 import json
 import os
 import platform
 import shutil
 import subprocess
-import sys
 import time
 import uuid
 import webbrowser
@@ -48,24 +59,34 @@ def load_experiment(name, reference):
     return f"experiments/{match[1]}/{match[2]}.yaml", source, definition["workloads"], timeout, record
 
 
-def execute(name, relative_output=False, experiment=None, registration=None):
-    if (ROOT / "runs").is_symlink() or (ROOT / "runs" / name).is_symlink():
-        print(f"{name}: run directory must not be a symbolic link", file=sys.stderr)
+class Refusal(EvidenceError):
+    """A run that is refused before anything is written or started."""
+
+
+def execute(*arguments):
+    """The artifact forms: `simulate` with their one-line refusal."""
+    try:
+        return simulate(*arguments)
+    except Refusal as error:
+        print(f"{arguments[0]}: {error}", file=sys.stderr)
         return 2
+
+
+def simulate(name, relative_output=False, experiment=None, registration=None):
+    if (ROOT / "runs").is_symlink() or (ROOT / "runs" / name).is_symlink():
+        raise Refusal("run directory must not be a symbolic link")
     spec = SOURCES[name]
     config_source, workload_source, workloads, timeout, experiment_record = ROOT / spec["config"], ROOT / "experiments", spec["workloads"], 60, None
     if experiment:
         try:
             config_source, workload_source, workloads, timeout, experiment_record = load_experiment(name, experiment)
         except EvidenceError as error:
-            print(f"{name}: {error}", file=sys.stderr)
-            return 2
+            raise Refusal(str(error)) from error
         config_source = ROOT / config_source
     image = image_id()
     problem = readiness(name, image)
     if problem:
-        print(f"{name}: {problem}", file=sys.stderr)
-        return 2
+        raise Refusal(problem)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run = ROOT / "runs" / name / f"{stamp}-{uuid.uuid4().hex[:6]}"
     run.mkdir(parents=True)
@@ -182,24 +203,27 @@ def write_metadata(run, metadata):
     temporary.replace(run / "metadata.json")
 
 
-def status():
+def status_rows():
+    """What `status` and `env status` show about each artifact."""
     image = image_id()
-    print("artifact  source       build        ready        valid  unverified  invalid  incomplete  trace       RamViz launch Perfetto export")
     for name, spec in SOURCES.items():
-        source = "available" if source_revision(spec) == spec["revision"] else "unavailable"
-        build = "available" if (ROOT / spec["binary"]).is_file() else "unavailable"
-        ready = "available" if not readiness(name, image) else "unavailable"
         records = [(run, verify(run)["status"]) for run in discover() if run.parent.name == name]
         checks = [state for _, state in records]
-        trace = "RAM2BIN" if name == "ramulator" else "text"
-        ramviz = "available" if name == "ramulator" and (ROOT / "external/ramulator2/visualizer/.output/server/index.mjs").is_file() and any(item in ("VALID", "UNVERIFIED") for item in checks) else "unavailable"
-        perfetto = "available" if any(analyze(run)["tCK_ps"] for run, state in records if state == "VALID") else "unverified"
-        print(f"{name:9} {source:12} {build:12} {ready:12} {checks.count('VALID'):5}  {checks.count('UNVERIFIED'):10}  {checks.count('INVALID'):7}  {checks.count('INCOMPLETE'):10}  {trace:10}  {ramviz:12} {perfetto}")
+        yield {"artifact": name, "source": "available" if source_revision(spec) == spec["revision"] else "unavailable", "build": "available" if (ROOT / spec["binary"]).is_file() else "unavailable", "ready": "available" if not readiness(name, image) else "unavailable",
+               "valid": checks.count("VALID"), "unverified": checks.count("UNVERIFIED"), "invalid": checks.count("INVALID"), "incomplete": checks.count("INCOMPLETE"), "trace": "RAM2BIN" if name == "ramulator" else "text",
+               "ramviz": "available" if name == "ramulator" and (ROOT / "external/ramulator2/visualizer/.output/server/index.mjs").is_file() and any(item in ("VALID", "UNVERIFIED") for item in checks) else "unavailable",
+               "perfetto": "available" if any(analyze(run)["tCK_ps"] for run, state in records if state == "VALID") else "unverified"}
+
+
+def status():
+    print("artifact  source       build        ready        valid  unverified  invalid  incomplete  trace       RamViz launch Perfetto export")
+    for row in status_rows():
+        print(f"{row['artifact']:9} {row['source']:12} {row['build']:12} {row['ready']:12} {row['valid']:5}  {row['unverified']:10}  {row['invalid']:7}  {row['incomplete']:10}  {row['trace']:10}  {row['ramviz']:12} {row['perfetto']}")
     print("All four native trace parsers and statistics readers are available at the pinned revisions; viewer interaction is checked separately.")
 
 
-def runs():
-    print("artifact  run ID                       execution    evidence     started UTC")
+def run_rows():
+    """The runs that `runs` and `runs list` show, each verified."""
     for run in discover():
         check = verify(run)
         metadata = check["metadata"] or {}
@@ -209,7 +233,13 @@ def runs():
         if execution == "LEGACY":
             execution = "SUCCESS" if metadata.get("exit_status") == 0 else "FAILED"
         started = metadata.get("started_at")
-        print(f"{run.parent.name:9} {run.name:28} {execution:12} {check['status']:12} {started.replace('+00:00', 'Z') if isinstance(started, str) else '-'}")
+        yield {"artifact": run.parent.name, "run_id": run.name, "execution_status": execution, "evidence_status": check["status"], "started_at": started.replace("+00:00", "Z") if isinstance(started, str) else None}
+
+
+def runs():
+    print("artifact  run ID                       execution    evidence     started UTC")
+    for row in run_rows():
+        print(f"{row['artifact']:9} {row['run_id']:28} {row['execution_status']:12} {row['evidence_status']:12} {row['started_at'] or '-'}")
 
 
 def inspect_run(run):
@@ -250,26 +280,32 @@ def verify_run(run):
 
 
 def doctor():
-    print(f"Host: {platform.system()} {platform.machine()} ({platform.platform()})")
+    for name, value in doctor_rows():
+        print(f"{name}: {value}")
+
+
+def doctor_rows():
+    """What `doctor` and `env doctor` report, as names and values."""
+    yield "Host", f"{platform.system()} {platform.machine()} ({platform.platform()})"
     # rules/*.toml is read with tomllib, added in Python 3.11 (docs/environment.md).
-    print(f"Python: {platform.python_version()}" + ("" if sys.version_info >= (3, 11) else "; error: Python 3.11 or later is required"))
+    yield "Python", platform.python_version() + ("" if sys.version_info >= (3, 11) else "; error: Python 3.11 or later is required")
     free = shutil.disk_usage(ROOT).free
-    print(f"Disk free: {free // (1024 ** 3)} GiB" + ("; warning: below 10 GiB, runs and the event cache may fail to write" if free < 10 * 1024 ** 3 else ""))
+    yield "Disk free", f"{free // (1024 ** 3)} GiB" + ("; warning: below 10 GiB, runs and the event cache may fail to write" if free < 10 * 1024 ** 3 else "")
     cache = evidence.EVENT_CACHE
     entries = [item for item in cache.iterdir() if item.is_file()] if cache.is_dir() else []
     try:
         budget = f"{evidence.cache_budget() / 1024 ** 2:.0f} MiB"
     except EvidenceError as error:
         budget = f"invalid ({error})"
-    print(f"Event cache: {len(entries)} entries, {sum(item.stat().st_size for item in entries) / 1024 ** 2:.1f} MiB of a {budget} budget, least recently used entries evicted first; DRAMDPND_EVENT_CACHE_BYTES overrides ({cache.relative_to(ROOT)})")
+    yield "Event cache", (f"{len(entries)} entries, {sum(item.stat().st_size for item in entries) / 1024 ** 2:.1f} MiB of a {budget} budget, least recently used entries evicted first; DRAMDPND_EVENT_CACHE_BYTES overrides ({cache.relative_to(ROOT)})")
     for tool, arguments in (("git", ["--version"]), ("cmake", ["--version"]), ("c++", ["--version"]), ("node", ["--version"]), ("npm", ["--version"])):
         path = shutil.which(tool)
         result = call(path, *arguments) if path else None
-        print(f"{tool}: {result.stdout.splitlines()[0] if result and result.returncode == 0 else 'unavailable'}")
+        yield tool, result.stdout.splitlines()[0] if result and result.returncode == 0 else "unavailable"
     image = image_id()
-    print(f"Docker ARM64 image: {image or 'unavailable'} ({IMAGE})")
-    for name, spec in SOURCES.items():
-        print(f"{name}: {readiness(name, image) or 'ready'}")
+    yield "Docker ARM64 image", f"{image or 'unavailable'} ({IMAGE})"
+    for name in SOURCES:
+        yield name, readiness(name, image) or "ready"
 
 
 def compare_runs(arguments):
@@ -301,10 +337,41 @@ def compare_runs(arguments):
     return 0
 
 
-def abo_runs(arguments):
-    import argparse
+def abo_result(options):
+    """The analysis that `abo` and `analyze prac` print."""
+    import abo_analysis
+    evidence.CACHE.update(enabled=not options.no_cache, reads=[])
+    run = run_path(options.run)
+    result = abo_analysis.summary(run, options.storm_gap, options.window)
+    if options.tail:
+        requests = run_path(options.requests) if options.requests else run
+        result["tail"] = abo_analysis.tail(run_path(options.tail), requests, run)
+    return result | {"cache": evidence.cache_report()}
+
+
+def abo_text(result):
     import abo_analysis
     from compare import cache_line
+    return abo_analysis.text(result) + (abo_analysis.tail_text(result["tail"]) if "tail" in result else "") + cache_line(result["cache"]) + "\n"
+
+
+def align_result(options):
+    """The alignment that `align` and `analyze align` print."""
+    import abo_analysis
+    evidence.CACHE.update(enabled=not options.no_cache, reads=[])
+    result = abo_analysis.probe_alignment(run_path(options.run_a), run_path(options.run_b), options.core)
+    result.pop("records_a"), result.pop("records_b")
+    return result | {"cache": evidence.cache_report()}
+
+
+def align_text(result):
+    import abo_analysis
+    from compare import cache_line
+    return abo_analysis.alignment_text(result) + cache_line(result["cache"]) + "\n"
+
+
+def abo_runs(arguments):
+    import argparse
     parser = argparse.ArgumentParser(prog="dramdpnd abo", description="ABO recovery analyses of a PRACLeak run with PRAC debug output.")
     parser.add_argument("run")
     parser.add_argument("--tail", metavar="BASE_RUN", help="list requests above BASE_RUN's maximum latency with the ABO episode they overlap")
@@ -316,31 +383,17 @@ def abo_runs(arguments):
     options = parser.parse_args(arguments)
     if (options.storm_gap is not None and options.storm_gap < 1) or (options.window is not None and options.window < 1):
         parser.error("--storm-gap and --window must be positive")
-    evidence.CACHE.update(enabled=not options.no_cache, reads=[])
     try:
-        run = run_path(options.run)
-        result = abo_analysis.summary(run, options.storm_gap, options.window)
-        if options.tail:
-            requests = run_path(options.requests) if options.requests else run
-            result["tail"] = abo_analysis.tail(run_path(options.tail), requests, run)
-        result["cache"] = evidence.cache_report()
+        result = abo_result(options)
     except EvidenceError as error:
         print(f"abo: refused; {error}", file=sys.stderr)
         return 2
-    if options.json:
-        print(json.dumps(result, indent=2, sort_keys=True, default=str))
-    else:
-        print(abo_analysis.text(result), end="")
-        if "tail" in result:
-            print(abo_analysis.tail_text(result["tail"]), end="")
-        print(cache_line(result["cache"]))
+    print(json.dumps(result, indent=2, sort_keys=True, default=str) + "\n" if options.json else abo_text(result), end="")
     return 0
 
 
 def align_runs(arguments):
     import argparse
-    import abo_analysis
-    from compare import cache_line
     parser = argparse.ArgumentParser(prog="dramdpnd align", description="Align one core's requests of two runs by stimulus.")
     parser.add_argument("run_a")
     parser.add_argument("run_b")
@@ -348,15 +401,12 @@ def align_runs(arguments):
     parser.add_argument("--no-cache", action="store_true", help="parse every native trace again and neither read nor write the derived event cache")
     parser.add_argument("--json", action="store_true")
     options = parser.parse_args(arguments)
-    evidence.CACHE.update(enabled=not options.no_cache, reads=[])
     try:
-        result = abo_analysis.probe_alignment(run_path(options.run_a), run_path(options.run_b), options.core)
+        result = align_result(options)
     except EvidenceError as error:
         print(f"align: refused; {error}", file=sys.stderr)
         return 2
-    result.pop("records_a"), result.pop("records_b")
-    result["cache"] = evidence.cache_report()
-    print(json.dumps(result, indent=2, sort_keys=True) if options.json else abo_analysis.alignment_text(result) + cache_line(result["cache"]), end="\n")
+    print(json.dumps(result, indent=2, sort_keys=True) + "\n" if options.json else align_text(result), end="")
     return 0
 
 
@@ -434,10 +484,18 @@ def open_command(arguments):
     return 0
 
 
+def atlas_evaluations(options):
+    """The evaluations that `atlas check` and `atlas evaluate` store and print."""
+    import atlas
+    import capsule
+    evidence.CACHE.update(enabled=False, reads=[])
+    folder = capsule.resolve(options.capsule)
+    return [atlas.evaluate(atlas.load(path), folder) for path in options.records]
+
+
 def atlas_command(arguments):
     import argparse
     import atlas
-    import capsule
     parser = argparse.ArgumentParser(prog="dramdpnd atlas", description="Register an expectation record or evaluate it against a capsule (docs/contracts/capsules.md).")
     commands = parser.add_subparsers(dest="action", required=True)
     register = commands.add_parser("register", help="write the registration snapshot beside RECORD; never overwrites one")
@@ -452,9 +510,7 @@ def atlas_command(arguments):
             target, data = atlas.register_record(atlas.load(options.record))
             print(f"registered {data['record']} version {data['record_version']}: snapshot {data['snapshot_sha256']} in {target}")
             return 0
-        evidence.CACHE.update(enabled=False, reads=[])
-        folder = capsule.resolve(options.capsule)
-        results = [atlas.evaluate(atlas.load(path), folder) for path in options.records]
+        results = atlas_evaluations(options)
     except EvidenceError as error:
         print(f"atlas: {error}", file=sys.stderr)
         return 2
@@ -490,26 +546,6 @@ def rules_check(arguments):
     return 1 if problems else 0
 
 
-def help_text():
-    print("Usage: dramdpnd {chronus|qprac|wmb|ramulator|status|doctor|runs|ui|help}")
-    print("       dramdpnd {inspect|verify|analyze|perfetto|figures} RUN_ID")
-    print("       dramdpnd ARTIFACT --experiment EXPERIMENT/CONFIGURATION [--relative] [--registration SNAPSHOT]")
-    print("       dramdpnd atlas register RECORD")
-    print("       dramdpnd atlas check RECORD... --capsule NAME[/CAPSULE_ID] [--json]")
-    print("       dramdpnd capsule build NAME --runs RUN... [--pairs A:B...] [--intervention PATH] [--storm-gap CYCLES] [--window CYCLES]")
-    print("       dramdpnd capsule check NAME[/CAPSULE_ID] [--json]")
-    print("       dramdpnd compare RUN_A RUN_B [--json] [--intervention PATH] [--warmup CYCLES] [--context N] [--episodes] [--no-cache]")
-    print("       dramdpnd analyze RUN_ID --summary; dramdpnd ARTIFACT --relative")
-    print("       dramdpnd abo RUN_ID [--tail BASE_RUN] [--requests RUN_ID] [--storm-gap CYCLES] [--window CYCLES] [--json] [--no-cache]; dramdpnd align RUN_A RUN_B [--core NAME] [--json] [--no-cache]")
-    print("       dramdpnd rules check [--pending]")
-    print("       dramdpnd ui --no-open")
-    print("       dramdpnd ramulator ramviz")
-    print("       dramdpnd open capsule NAME[/CAPSULE_ID] [--view VIEW] [--pair RUN_A:RUN_B] [--measure OUTPUT_KEY] [--print]")
-    print("Artifact commands run one bounded ordinary workload. Existing runs are never overwritten.")
-    print("Example: dramdpnd runs; dramdpnd inspect 20261125T015002Z-8747a8")
-    print("ramulator ramviz opens an existing validated upstream RAM2BIN recording.")
-
-
 def ramviz():
     visualizer = ROOT / "external/ramulator2/visualizer/.output/server/index.mjs"
     if source_revision(SOURCES["ramulator"]) != SOURCES["ramulator"]["revision"]:
@@ -537,10 +573,20 @@ def ramviz():
         return 2
 
 
-def main(argv):
-    if not argv or argv == ["help"] or argv == ["--help"]:
-        help_text()
-        return 0
+def analysis_text(result):
+    """The text of `analyze RUN --summary` and `runs analyze`."""
+    return "\n".join([
+        f"{result['artifact']}/{result['run_id']}: evidence {result['evidence_status']} ({result['trace_format']})",
+        f"Recorded commands: {result['event_count']}; ACT: {result['measurements']['recorded_activations']}; observed span: {result['span_cycles']} controller cycles",
+        f"Model period: {result['tCK_ps'] if result['tCK_ps'] is not None else 'unavailable'} ps; span: {result['measurements']['observed_span_ns'] if result['measurements']['observed_span_ns'] is not None else 'unavailable'} ns",
+        "Native commands: " + ", ".join(f"{key}={value}" for key, value in result["command_counts"].items()),
+        f"Native statistics: {len(result['native_statistics'])} entries from {result['statistics_source']}",
+        "Source evidence: " + (result["sample_events"][0]["source"] if result["sample_events"] else "unavailable"),
+    ]) + "\n"
+
+
+def compatibility(argv):
+    """Run a form that existed before the noun-verb tree and return its exit code, or None when `argv` is no such form (docs/contracts/cli.md)."""
     if argv == ["status"]:
         status()
         return 0
@@ -579,12 +625,7 @@ def main(argv):
                 return subprocess.run([str(python), str(ROOT / "scripts/figures.py"), run.name], check=False).returncode
             result = analyze(run)
             if len(argv) == 3:
-                print(f"{result['artifact']}/{result['run_id']}: evidence {result['evidence_status']} ({result['trace_format']})")
-                print(f"Recorded commands: {result['event_count']}; ACT: {result['measurements']['recorded_activations']}; observed span: {result['span_cycles']} controller cycles")
-                print(f"Model period: {result['tCK_ps'] if result['tCK_ps'] is not None else 'unavailable'} ps; span: {result['measurements']['observed_span_ns'] if result['measurements']['observed_span_ns'] is not None else 'unavailable'} ns")
-                print("Native commands: " + ", ".join(f"{key}={value}" for key, value in result["command_counts"].items()))
-                print(f"Native statistics: {len(result['native_statistics'])} entries from {result['statistics_source']}")
-                print("Source evidence: " + (result["sample_events"][0]["source"] if result["sample_events"] else "unavailable"))
+                print(analysis_text(result), end="")
             else:
                 print(json.dumps(result, indent=2))
             return 0
@@ -628,8 +669,14 @@ def main(argv):
         argv = argv[:at] + argv[at + 2:]
     if argv[0] in SOURCES and len(argv) in (3, 4) and argv[1] == "--experiment" and argv[3:] in ([], ["--relative"]):
         return execute(argv[0], len(argv) == 4, argv[2], registration)
-    help_text()
-    return 2
+    return None
+
+
+def main(argv):
+    from types import SimpleNamespace
+    import cli
+    code = compatibility(argv) if argv and not cli.is_new(argv) else None
+    return cli.main(argv, SimpleNamespace(**globals())) if code is None else code
 
 
 if __name__ == "__main__":

@@ -81,7 +81,7 @@ class EvidenceTests(unittest.TestCase):
 
     def test_cli_rejects_unsupported_visualization_and_bad_id(self):
         for args in (("chronus", "ramviz"), ("verify", "../private"), ("unknown",)):
-            result = subprocess.run([str(ROOT / "bin/dramdpnd"), *args], capture_output=True, text=True)
+            result = subprocess.run([sys.executable, str(ROOT / "bin/dramdpnd"), *args], capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
 
     def test_versioned_identity_and_units(self):

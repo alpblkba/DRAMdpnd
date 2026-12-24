@@ -11,10 +11,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 import test_suite_isolation  # noqa: E402,F401  the suite uses a temporary event cache
+from test_tiers import needs  # noqa: E402
 import capsule  # noqa: E402
 import compare  # noqa: E402
 import evidence  # noqa: E402
 import reconstruction  # noqa: E402
+import rules  # noqa: E402
 import view_model  # noqa: E402
 
 CAPSULE = ROOT / "runs/capsules/e1-refs-sweep/20261222T022145Z-fb36446bdfbd"
@@ -83,10 +85,36 @@ class Choice(unittest.TestCase):
         self.assertEqual(states, ["available", "definition_mismatch", "data_unavailable", "data_unavailable"])
 
     def test_a_capsule_without_the_stored_classification_has_no_section(self):
-        self.assertIsNone(reconstruction.section({"runs": [{"run_id": "run"}]}, {"run": "verified"}, {"run": {}}, {}))
+        self.assertIsNone(reconstruction.section({"runs": [{"run_id": "run"}]}, {"run": "verified"}, {"run": {}}, {}, {}, {}))
+        self.assertEqual(reconstruction.established({"runs": [{"run_id": "run"}]}, {"run": "verified"}, {"run": {}}, {}, {}), {})
 
 
-@unittest.skipUnless(CAPSULE.is_dir(), "the e1-refs-sweep capsule is not on this machine")
+class RegisterPart(unittest.TestCase):
+    """A duration's binding is found by parameter, source tree, experiment, configuration and unit, and the verification of its rule is stated apart."""
+    RUN = {"run_id": "run", "simulator_revision": "abc1234def", "experiment": {"name": "e", "configuration": "C"}}
+
+    def register(self, **changes):
+        binding = {"tree": "sim@abc1234", "experiment": "e", "configurations": ["B", "C"], "value": 50, "locator": "model.cpp:1"}
+        parameter = {"id": "tRFM", "rule": "some.rule", "unit": "nCK"}
+        return {"rule": [{"id": "some.rule", "verification": "pending"}], "parameter": [parameter | {key: value for key, value in changes.items() if key in ("id", "unit")} | {"binding": [binding | {key: value for key, value in changes.items() if key in binding}]}]}
+
+    def test_a_binding_and_the_verification_of_its_rule_are_two_statements(self):
+        self.assertEqual(reconstruction.register_part("tRFM", self.RUN, self.register()), {"register_binding": {"value": 50, "unit": "nCK", "tree": "sim@abc1234"}, "rule": {"rule": "some.rule", "verification": "pending"}, "note": None})
+
+    def test_every_part_of_the_identity_counts_and_the_locator_does_not(self):
+        for changes in ({"tree": "sim@def"}, {"tree": "sim"}, {"experiment": "f"}, {"configurations": ["B"]}, {"unit": "ns"}, {"id": "tRFC", "locator": "configuration, tRFM"}):
+            with self.subTest(changes=changes):
+                part = reconstruction.register_part("tRFM", self.RUN, self.register(**changes))
+                self.assertEqual((part["register_binding"], part["note"]), (None, "The register holds no binding of tRFM in nCK for this run's source tree, experiment and configuration."))
+
+    def test_two_bindings_for_one_run_are_refused(self):
+        register = self.register()
+        register["parameter"][0]["binding"] *= 2
+        with self.assertRaisesRegex(evidence.EvidenceError, "binds tRFM more than once"):
+            reconstruction.register_part("tRFM", self.RUN, register)
+
+
+@needs("evidence", CAPSULE.is_dir(), "the e1-refs-sweep capsule is not on this machine")
 class RealCapsule(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -100,12 +128,33 @@ class RealCapsule(unittest.TestCase):
         try:
             evidence.run_path(cls.runs[-1])
         except evidence.EvidenceError as error:
-            raise unittest.SkipTest("the native evidence is not on this machine") from error
-        cls.document = view_model.build(CAPSULE, check=cls.check)
+            raise unittest.SkipTest("evidence: the native evidence is not on this machine") from error
+        real, cls.calls = reconstruction.established, []
+        with mock.patch.object(reconstruction, "established", lambda *arguments: cls.calls.append(real(*arguments)) or cls.calls[-1]):
+            cls.document = view_model.build(CAPSULE, check=cls.check)
+        cls.found, cls.register = cls.calls[0], rules.load()
         cls.section = cls.document["episodes"]
 
-    def bound(self, section, native=None, current=None):
-        return reconstruction.binding_problems(section, self.manifest, native or self.native, self.outputs, current or compare.definitions())
+    def bound(self, section, native=None, current=None, register=None, found=None):
+        return reconstruction.binding_problems(section, self.manifest, native or self.native, self.outputs, current or compare.definitions(), register or self.register, self.found if found is None else found)
+
+    def test_one_build_recomputes_once_and_shares_nothing_with_the_document(self):
+        self.assertEqual((len(self.calls), list(self.found)), (1, self.runs[-1:]))
+        self.assertIsNot(self.section["runs"][-1]["episodes"], self.found[self.runs[-1]]["episodes"])
+        self.assertIsNot(self.section["runs"][-1]["episodes"][0]["boundaries"][0], self.found[self.runs[-1]]["episodes"][0]["boundaries"][0])
+
+    def test_each_duration_agrees_in_the_evidence_the_register_and_the_document(self):
+        found = {item["name"]: (item["cycles"], item["register_binding"], item["printed_by_run"], item["note"], item["rule"]["verification"]) for item in self.section["runs"][-1]["durations"]}
+        binding = lambda value: {"value": value, "unit": "nCK", "tree": "pracleak@c4809a8"}
+        verification = {rule["id"]: rule["verification"] for rule in self.register["rule"]}
+        self.assertEqual(found, {"tRFC": (471, binding(471), None, None, verification["ddr5.refresh.timing"]), "tRFM": (560, binding(560), 560, None, verification["ddr5.rfm.duration_and_spacing"])})
+
+    def test_a_run_without_a_register_binding_says_so(self):
+        register = copy.deepcopy(self.register)
+        next(item for item in register["parameter"] if item["id"] == "tRFM")["binding"] = []
+        section = reconstruction.section(self.manifest, self.native, self.outputs, compare.definitions(), register, self.found)
+        self.assertEqual([(item["name"], item["register_binding"] is None, item["note"] is None) for item in section["runs"][-1]["durations"]], [("tRFC", False, True), ("tRFM", True, False)])
+        self.assertEqual(self.bound(section, register=register), [])
 
     def test_each_run_states_whether_it_was_recomputed(self):
         self.assertEqual([(row["state"], len(row["episodes"])) for row in self.section["runs"]], [("data_unavailable", 0), ("data_unavailable", 0), ("available", 6)])
@@ -125,13 +174,44 @@ class RealCapsule(unittest.TestCase):
 
     def test_the_cited_lines_are_the_native_trace_s(self):
         self.assertEqual(self.bound(self.section), [])
-        edits = {"differs from the native trace": lambda s: s["runs"][-1]["episodes"][0]["commands"]["rows"][0].update(cycle=1), "does not follow from the stored classification": lambda s: s["runs"][-1]["episodes"].pop(0),
-                 "state does not follow": lambda s: s["runs"][0].update(state="available"), "runs differ": lambda s: s["runs"].pop()}
+        run, episodes, durations = lambda s: s["runs"][-1], lambda s: s["runs"][-1]["episodes"], lambda s: s["runs"][-1]["durations"]
+        part = lambda s, name: next(item for episode in episodes(s) for item in episode["boundaries"] + episode["overlaps"] if name in (item.get("boundary"), item.get("kind")))
+        length = {item["name"]: item["cycles"] for item in durations(self.section)}
+        other = lambda s: next(row["id"] for row in episodes(s)[0]["commands"]["rows"] if row["command"] != "RFMab")
+        edits = {"differs from the native trace": lambda s: episodes(s)[0]["commands"]["rows"][0].update(cycle=1),
+                 "the choice does not follow": lambda s: episodes(s).pop(0), "choice does not follow from the stored": lambda s: episodes(s).pop(), "does not follow from the stored classification": lambda s: episodes(s)[-1].update(index=episodes(s)[-1]["index"] + 1),
+                 "and the episodes it covers": lambda s: episodes(s).reverse(), "from the stored classification and the episodes": lambda s: run(s).update(episodes=episodes(s)[:3]), "state another definition or rule": lambda s: s.update(per_group=2),
+                 "state does not follow": lambda s: s["runs"][0].update(state="available"), "runs differ": lambda s: s["runs"].pop(), "the reconstructed runs differ": lambda s: s["runs"][0].update(configuration="another"),
+                 "the durations are not those": lambda s: durations(s).pop(), "560 in the register and 561 in the document": lambda s: durations(s)[1].update(cycles=561),
+                 "how tRFM was derived differs": lambda s: durations(s)[1].update(printed_by_run=None), "how tRFC was derived": lambda s: durations(s)[0].update(source="another line"),
+                 "what the register says about tRFM differs": lambda s: durations(s)[1].update(register_binding=None), "what the register says about tRFC": lambda s: durations(s)[0]["rule"].update(verification="conflicting"),
+                 "is not tRFM after its RFMab": lambda s: part(s, "derived_end").update(cycle=part(s, "derived_end")["cycle"] - length["tRFM"] + length["tRFC"]), "not tRFM after": lambda s: part(s, "derived_end_rank").update(command=other(s)),
+                 "is not a REFab interval of tRFC": lambda s: part(s, "refab_busy").update(end=part(s, "refab_busy")["start"] + length["tRFM"]), "an episode differs from the recomputed one": lambda s: part(s, "alert").update(text="another wording")}
         for expected, change in edits.items():
             changed = copy.deepcopy(self.section)
             change(changed)
             with self.subTest(case=expected):
                 self.assertTrue(any(expected in problem for problem in self.bound(changed)), self.bound(changed))
+
+    def test_the_section_is_judged_by_the_recomputation_and_the_register_it_is_given(self):
+        run, register = self.runs[-1], copy.deepcopy(self.register)
+        next(item for item in register["parameter"] if item["id"] == "tRFM")["binding"][0]["value"] = 559
+        self.assertTrue(any("tRFM is 560 cycles in the recomputation, 559 in the register and 560 in the document" in problem for problem in self.bound(self.section, register=register)))
+        self.assertEqual(self.bound(self.section, found={}), [f"episodes of {run}: nothing was recomputed from the native evidence"])
+        first = self.found[run]["episodes"][3]["index"]
+        fewer = {run: self.found[run] | {"covered": [index for index in self.found[run]["covered"] if index != first]}}
+        self.assertEqual(self.bound(self.section, found=fewer), [f"episodes of {run}: the choice does not follow from the stored classification and the episodes it covers"])
+
+    def test_a_group_with_fewer_episodes_than_the_rule_takes_must_show_them_all(self):
+        run = self.runs[-1]
+        kept = self.found[run]["episodes"][3]["index"]
+        clean = self.outputs[run][reconstruction.CLASSIFICATION]["output"]["value"]["abos"]
+        few = {run: self.found[run] | {"covered": [*clean, kept], "episodes": self.found[run]["episodes"][:4]}}
+        short = copy.deepcopy(self.section)
+        del short["runs"][-1]["episodes"][4:]
+        self.assertEqual(self.bound(short, found=few), [])
+        del short["runs"][-1]["episodes"][3]
+        self.assertTrue(any("the choice does not follow" in problem for problem in self.bound(short, found=few)))
 
     def test_a_changed_definition_shows_no_episode(self):
         changed = compare.definitions() | {"timing": "0" * 64}
@@ -142,12 +222,40 @@ class RealCapsule(unittest.TestCase):
         self.assertTrue(any("state does not follow" in problem for problem in self.bound(self.section, current=changed)))
 
     def test_a_document_that_leaves_the_section_out_is_refused(self):
-        self.assertIn("the reconstructed episodes are left out", view_model.binding_problems(self.document | {"episodes": None}, CAPSULE, ROOT / "runs/workbench/capsules" / CAPSULE.name))
+        self.assertIn("the reconstructed episodes are left out", self.bound_document(self.document | {"episodes": None}))
+        self.assertNotIn("the reconstructed episodes are left out", self.bound_document(self.document | {"episodes": None}, "terminal_report"))
+
+    def bound_document(self, document, profile="page"):
+        return view_model.binding_problems(document, CAPSULE, ROOT / "runs/workbench/capsules" / CAPSULE.name, self.check, self.found, profile)
+
+    def test_a_document_cannot_state_its_own_native_verification(self):
+        changed = copy.deepcopy(self.document)
+        changed["check"]["native_verification"][-1]["state"] = "unavailable"
+        changed["episodes"]["runs"][-1].update(state="data_unavailable", durations=[], episodes=[])
+        self.assertEqual(view_model.problems(changed), [])
+        found = self.bound_document(changed)
+        self.assertTrue(any("the recorded check differs" in problem for problem in found) and any("the state does not follow" in problem for problem in found), found)
+
+    def test_a_terminal_report_reads_no_native_evidence(self):
+        with mock.patch.object(reconstruction, "established", side_effect=AssertionError("native evidence was read")):
+            document = view_model.build(CAPSULE, check=self.check, profile="terminal_report")
+        self.assertEqual((document["episodes"], [item["section"] for item in document["omitted"]]), (None, ["episodes"]))
+        same = {key: value for key, value in document.items() if key not in ("episodes", "omitted", "generated_at", "check")}
+        self.assertEqual(same, {key: self.document[key] for key in same})
+        self.assertTrue(any("the page profile does not allow" in problem for problem in view_model.problems(document)))
 
     def test_a_classification_that_differs_stops_the_page(self):
         with mock.patch.object(reconstruction.evidence, "text_events", lambda *_: iter(())), mock.patch("episodes.run_abo_recovery", lambda run: {"episode_records": [], "timing": TIMING}), \
                 mock.patch("abo_analysis.recovery_classification", lambda *_: {"pairs": {"derived_end": {"abos": [0]}}}), self.assertRaisesRegex(evidence.EvidenceError, "recomputed classification differs"):
-            reconstruction.recompute(self.runs[-1], [1], (evidence.CACHE["enabled"], evidence.EVENT_CACHE))
+            reconstruction.recompute(self.runs[-1], [1], {}, (evidence.CACHE["enabled"], evidence.EVENT_CACHE))
+
+    def test_a_sealed_configuration_with_other_durations_stops_the_page(self):
+        sealed = json.loads((CAPSULE / f"configuration/{self.runs[-1]}.json").read_text())
+        timing = {name: {"cycles": item["cycles"], "evidence_class": "config_derived", "source": "", "printed_by_run": None} for name, item in ((part["name"], part) for part in self.found[self.runs[-1]]["durations"])}
+        for changes in ({"MemorySystem/DRAM/RFM/BRC": "4"}, {"MemorySystem/DRAM/impl": "DDR5"}):
+            with self.subTest(changes=changes), mock.patch.object(reconstruction.evidence, "text_events", lambda *_: iter(())), mock.patch("episodes.run_abo_recovery", lambda run: {"episode_records": [], "timing": timing}), \
+                    mock.patch("abo_analysis.recovery_classification", lambda *_: {"pairs": {"derived_end": {"abos": []}}}), self.assertRaisesRegex(evidence.EvidenceError, "the sealed configuration gives other durations"):
+                reconstruction.recompute(self.runs[-1], [], sealed | changes, (evidence.CACHE["enabled"], evidence.EVENT_CACHE))
 
 
 if __name__ == "__main__":

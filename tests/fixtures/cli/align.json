@@ -1,0 +1,213 @@
+[
+ {
+  "name": "align: two runs",
+  "argv": [
+   "align",
+   "20260101T000000Z-aaaaa0",
+   "20260101T000001Z-aaaaa1"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Aligned 30 probe.trace requests by stimulus (one_to_one (verified per run)). Latency difference B minus A, core cycles: min 0, p01 0, median 0, mean 250.00, p99 1500, max 1500; zero 25, positive 5, negative 0\n",
+    "Event cache: no entries read; results meant as evidence use --no-cache\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "align: --json --no-cache",
+  "argv": [
+   "align",
+   "20260101T000000Z-aaaaa0",
+   "20260101T000001Z-aaaaa1",
+   "--json",
+   "--no-cache"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "{\n",
+    "  \"aligned\": 30,\n",
+    "  \"cache\": {\n",
+    "    \"enabled\": false,\n",
+    "    \"entries\": [],\n",
+    "    \"trust\": \"a payload hash detects corruption and staleness, not deliberate rewriting of payload and hash; evidence results use --no-cache\"\n",
+    "  },\n",
+    "  \"core\": \"probe.trace\",\n",
+    "  \"difference_b_minus_a\": {\n",
+    "    \"count\": 30,\n",
+    "    \"max\": 1500,\n",
+    "    \"mean\": 250.0,\n",
+    "    \"median\": 0,\n",
+    "    \"min\": 0,\n",
+    "    \"negative\": 0,\n",
+    "    \"p01\": 0,\n",
+    "    \"p99\": 1500,\n",
+    "    \"positive\": 5,\n",
+    "    \"zero\": 25\n",
+    "  },\n",
+    "  \"mapping\": \"one_to_one (verified per run)\",\n",
+    "  \"unit\": \"core cycles\"\n",
+    "}\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "align: another core",
+  "argv": [
+   "align",
+   "20260101T000000Z-aaaaa0",
+   "20260101T000001Z-aaaaa1",
+   "--core",
+   "aggressor.trace"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "align: refused; aggressor.trace: stimulus mapping is not one_to_one in both runs; requests cannot be aligned\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "align: an unknown core",
+  "argv": [
+   "align",
+   "20260101T000000Z-aaaaa0",
+   "20260101T000001Z-aaaaa1",
+   "--core",
+   "missing.trace"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "align: refused; missing.trace: stimulus mapping is not one_to_one in both runs; requests cannot be aligned\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "align: a run without a request log",
+  "argv": [
+   "align",
+   "20260101T000000Z-aaaaa0",
+   "plain"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "align: refused; the configuration has no BHO3 frontend with latency_path; request completions are absent\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "align: an unknown run",
+  "argv": [
+   "align",
+   "20260101T000000Z-aaaaa0",
+   "missing"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "align: refused; run ID is not found: missing\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "align: one run",
+  "argv": [
+   "align",
+   "20260101T000000Z-aaaaa0"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "usage: dramdpnd align [-h] [--core CORE] [--no-cache] [--json] run_a run_b\n",
+    "dramdpnd align: error: the following arguments are required: run_b\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "align: --help",
+  "argv": [
+   "align",
+   "--help"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "usage: dramdpnd align [-h] [--core CORE] [--no-cache] [--json] run_a run_b\n",
+    "\n",
+    "Align one core's requests of two runs by stimulus.\n",
+    "\n",
+    "positional arguments:\n",
+    "  run_a\n",
+    "  run_b\n",
+    "\n",
+    "options:\n",
+    "  -h, --help   show this help message and exit\n",
+    "  --core CORE\n",
+    "  --no-cache   parse every native trace again and neither read nor write the\n",
+    "               derived event cache\n",
+    "  --json\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "align: on a terminal",
+  "argv": [
+   "align",
+   "20260101T000000Z-aaaaa0",
+   "20260101T000001Z-aaaaa1"
+  ],
+  "terminal": [
+   "stdin",
+   "stdout",
+   "stderr"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Aligned 30 probe.trace requests by stimulus (one_to_one (verified per run)). Latency difference B minus A, core cycles: min 0, p01 0, median 0, mean 250.00, p99 1500, max 1500; zero 25, positive 5, negative 0\n",
+    "Event cache: no entries read; results meant as evidence use --no-cache\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ }
+]

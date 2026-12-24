@@ -153,11 +153,16 @@ const episode = object<t.Episode>({
   commands: object<t.Episode["commands"]>({ total: int, rows: list(object<t.Command>({ id: str, cycle: int, command: str, lane: str, address: list(str), source_file: str, source_line: int, provenance })) }),
   provenance,
 });
+const rule = object<{ rule: string; verification: t.Verification }>({ rule: str, verification });
+const duration = object<t.Duration>({
+  name: str, cycles: int, evidence_class: evidenceClass, source: str, printed_by_run: maybe(int),
+  register_binding: maybe(object<{ value: number; unit: string; tree: string }>({ value: int, unit: str, tree: str })), rule: maybe(rule), note: maybe(str),
+});
 const episodes = object<t.Episodes>({
   episode_type: str, version: str, classification: str, rule: str, per_group: int, address_levels: list(str), terms: list(str),
   runs: list(object<t.EpisodeRun>({
     run_id: str, configuration: str, state: oneOf("reconstruction", t.RECONSTRUCTION), differing_definitions: list(str),
-    durations: list(object<t.EpisodeRun["durations"][number]>({ name: str, cycles: int, evidence_class: evidenceClass, source: str })), episodes: list(episode),
+    durations: list(duration), episodes: list(episode),
   })),
   provenance,
 });
@@ -176,13 +181,13 @@ const viewModel = object<t.ViewModel>({
     series: list(object<t.Series>({ run_id: str, configuration: str, setting: maybe(str), statistics: list(object<{ statistic: t.Statistic; quantity: string }>({ statistic: oneOf("statistic", t.STATISTIC), quantity: str })) })),
     claim_level: maybe(claimLevel), comparisons: list(str), caption: list(str),
   })),
-  episodes: maybe(episodes),
+  episodes: maybe(episodes), omitted: list(object<t.ViewModel["omitted"][number]>({ section: str, reason: str })),
   outputs: list(object<t.Output>({ run_id: str, output_key: str, definition: str, version: str, instance_sha256: str, status, reason, detail: bool, source })),
   statements: list(object<t.Statement>({ kind: oneOf("statement_kind", t.STATEMENT_KIND), text: str, scope, runs: list(str), source })),
   expectations: object<t.ViewModel["expectations"]>({ message: str, command: str }),
   handoff: object<t.ViewModel["handoff"]>({ commands: list(object<t.ViewModel["handoff"]["commands"][number]>({ command: str, purpose: str, run_id: maybe(str) })), legacy_page: maybe(str) }),
   vocabulary: map(map(object<t.Entry>({ technical: str, plain: str, explanation: str, review }))),
-  glossary: list(object<t.Term>({ id: str, technical: str, plain: str, definition: str, rules: list(object<{ rule: string; verification: t.Verification }>({ rule: str, verification })), review })),
+  glossary: list(object<t.Term>({ id: str, technical: str, plain: str, definition: str, rules: list(rule), review })),
 });
 
 /** Every quantity the document holds, settings included. */
@@ -251,6 +256,7 @@ export function decode(value: unknown): Decoded {
   if (found !== t.SUPPORTED_VERSION) return { ok: false, found: typeof found === "string" ? found : null, problems: [`view model version ${JSON.stringify(found) ?? "missing"} is not the expected ${t.SUPPORTED_VERSION}`] };
   const problems: string[] = [];
   if (!viewModel(value, "document", problems)) return { ok: false, found, problems };
-  const unresolved = references(value);
+  const left = value.omitted.map((item) => `the document leaves out ${item.section}, which a page does not allow. Stated reason: ${item.reason}`);
+  const unresolved = [...left, ...references(value)];
   return unresolved.length > 0 ? { ok: false, found, problems: unresolved } : { ok: true, document: value };
 }

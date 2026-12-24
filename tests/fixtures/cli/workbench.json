@@ -1,0 +1,129 @@
+[
+ {
+  "name": "workbench: ui",
+  "argv": [
+   "ui"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "<workspace>/runs/workbench/index.html\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/index.html"
+   ],
+   "removed": [],
+   "opened": [
+    "file://<workspace>/runs/workbench/index.html"
+   ]
+  }
+ },
+ {
+  "name": "workbench: ui --no-open",
+  "argv": [
+   "ui",
+   "--no-open"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "runs/workbench/index.html\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "workbench: ui on a terminal",
+  "argv": [
+   "ui"
+  ],
+  "terminal": [
+   "stdin",
+   "stdout",
+   "stderr"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "<workspace>/runs/workbench/index.html\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/index.html"
+   ],
+   "removed": [],
+   "opened": [
+    "file://<workspace>/runs/workbench/index.html"
+   ]
+  }
+ },
+ {
+  "name": "workbench: ui with CI set",
+  "argv": [
+   "ui"
+  ],
+  "environment": {
+   "CI": "1"
+  },
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "<workspace>/runs/workbench/index.html\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/index.html"
+   ],
+   "removed": [],
+   "opened": [
+    "file://<workspace>/runs/workbench/index.html"
+   ]
+  }
+ },
+ {
+  "name": "workbench: ui behind a link",
+  "argv": [
+   "ui",
+   "--no-open"
+  ],
+  "prepare": [
+   "linked runs"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "ui: workbench output path must not be a symbolic link\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ }
+]

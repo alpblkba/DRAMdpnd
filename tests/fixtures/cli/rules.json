@@ -1,0 +1,164 @@
+[
+ {
+  "name": "rules: check",
+  "argv": [
+   "rules",
+   "check"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Rule register rules/prac.toml version 2: 36 rules (derived 4, pending 24, verified 8), 14 parameters; PASS\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "rules: check --pending",
+  "argv": [
+   "rules",
+   "check",
+   "--pending"
+  ],
+  "prepare": [
+   "one invented contract"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "pending prac.counter.counted_event (jedec): not cited\n",
+    "pending prac.counter.update_point (jedec): not cited\n",
+    "pending prac.counter.initialization (jedec): not cited\n",
+    "pending prac.alert.threshold (jedec): docs/contracts/invented.md:1\n",
+    "pending prac.alert.assertion (jedec): not cited\n",
+    "pending prac.abo.act_window (jedec): not cited\n",
+    "pending prac.abo.commands_in_window (jedec): not cited\n",
+    "pending prac.abo.recovery_sequence (jedec): not cited\n",
+    "pending prac.abo.rfm_per_abo (jedec): not cited\n",
+    "pending prac.abo.post_recovery_delay (jedec): not cited\n",
+    "pending prac.abo.refresh_ordering (jedec): not cited\n",
+    "pending prac.rfm.target_selection (jedec): scripts/abo_analysis.py:<line>\n",
+    "pending prac.rfm.victim_refresh (jedec): not cited\n",
+    "pending prac.rfm.counter_effect (jedec): not cited\n",
+    "pending prac.brc (jedec): not cited\n",
+    "pending prac.timing.core_modifications (jedec): not cited\n",
+    "pending ddr5.rfm.duration_and_spacing (jedec): not cited\n",
+    "pending ddr5.prea.to_rfm (jedec): not cited\n",
+    "pending ddr5.rank.parallelism (jedec): not cited\n",
+    "pending ddr5.refresh.timing (jedec): not cited\n",
+    "pending ddr5.refresh.flexibility (jedec): not cited\n",
+    "pending ddr5.timing.rounding (jedec): not cited\n",
+    "pending prac.deadlines (jedec): not cited\n",
+    "pending dramdpnd.prac.early_tolerance (analysis): not cited\n",
+    "Rule register rules/prac.toml version 2: 36 rules (derived 4, pending 24, verified 8), 14 parameters; PASS\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "rules: check an unregistered citation",
+  "argv": [
+   "rules",
+   "check"
+  ],
+  "prepare": [
+   "unregistered citation"
+  ],
+  "result": {
+   "exit_code": 1,
+   "stdout": [
+    "FAIL: docs/contracts/invented.md:1: rule:invented.rule is not registered\n",
+    "Rule register rules/prac.toml version 2: 36 rules (derived 4, pending 24, verified 8), 14 parameters; FAIL\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "rules: check with an unknown flag",
+  "argv": [
+   "rules",
+   "check",
+   "--unknown"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "Usage: dramdpnd rules check [--pending]\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "rules: check --help is refused",
+  "argv": [
+   "rules",
+   "check",
+   "--help"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "Usage: dramdpnd rules check [--pending]\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "rules: check a malformed register",
+  "argv": [
+   "rules",
+   "check"
+  ],
+  "prepare": [
+   "malformed register"
+  ],
+  "result": {
+   "exit_code": 1,
+   "stdout": [],
+   "stderr": [
+    "Traceback (most recent call last):\n",
+    "tomllib.TOMLDecodeError: Invalid statement (at line 1, column 1)\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "rules: check on a terminal",
+  "argv": [
+   "rules",
+   "check"
+  ],
+  "terminal": [
+   "stdin",
+   "stdout",
+   "stderr"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Rule register rules/prac.toml version 2: 36 rules (derived 4, pending 24, verified 8), 14 parameters; PASS\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ }
+]

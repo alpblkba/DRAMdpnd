@@ -119,10 +119,15 @@ def write(folder, result, output=None, directory=WORKBENCH, **target):
         raise PageError("the page path must not contain a symbolic link")
     renderer, stale = renderer_source(directory)
     document = view_model.build(folder, check=result, renderer=renderer, page_directory=output.parent)
+    return output, save(document, output, directory, **target), stale
+
+
+def save(document, output, directory=WORKBENCH, **target):
+    """Write the page of a document that is already checked and return the address of the requested view."""
     fragment = route(document, **target)
     text = assemble(document, directory)
     output.parent.mkdir(parents=True, exist_ok=True)
     partial = output.with_name(output.name + ".partial")
     partial.write_text(text)
     os.replace(partial, output)
-    return output, fragment, stale
+    return fragment

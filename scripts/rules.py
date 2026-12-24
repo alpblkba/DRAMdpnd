@@ -134,6 +134,15 @@ def check(register, files=(), e1=None):
     return problems
 
 
+def bindings(register, experiment, configuration, revision=None):
+    """(parameter, binding) for every binding of an experiment's configuration; with a revision, only those of the source tree it names."""
+    for parameter in register.get("parameter", []):
+        for binding in parameter.get("binding", []):
+            tree = binding.get("tree", "").partition("@")[2]
+            if binding.get("experiment") == experiment and configuration in binding.get("configurations", []) and (revision is None or tree and revision.startswith(tree)):
+                yield parameter, binding
+
+
 def cycles(rules):
     """A problem for every rule that reaches itself through depends_on."""
     out = []

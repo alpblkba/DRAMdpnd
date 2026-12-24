@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 import test_suite_isolation  # noqa: E402,F401  the suite uses a temporary event cache
+from test_tiers import needs  # noqa: E402
 import abo_analysis  # noqa: E402
 
 E_RUN = ROOT / "runs/wmb/20261210T014625Z-41cf6d"
@@ -66,7 +67,7 @@ class AboAnalysisTests(unittest.TestCase):
         self.assertEqual(abo_analysis.refresh_class(e, {0: [529]}, 471), "none")
         self.assertEqual(abo_analysis.refresh_class(e, {1: [1100]}, 471), "issued_before_delay_end")
 
-    @unittest.skipUnless(E_RUN.is_dir(), "E1 E_abo_debug run with the 180 s timeout is not present")
+    @needs("evidence", E_RUN.is_dir(), "the E1 E_abo_debug run with the 180 s timeout is not present")
     def test_e1_late_prea_table_and_accounting(self):
         # Observation of the E1 run in this environment, kept as a regression value; run E (20261210T014625Z-41cf6d), PRACLeak c4809a8, abo_recovery 0.2.
         result = abo_analysis.summary(E_RUN)
@@ -81,7 +82,7 @@ class AboAnalysisTests(unittest.TestCase):
         self.assertEqual(result["periodicity"]["storms"]["count"], len(result["storms"]["storms"]))
 
 
-    @unittest.skipUnless(Z_RUN.is_dir() and A_RUN.is_dir() and E_RUN.is_dir(), "E1 Z, A and E runs with the 180 s timeout are not present")
+    @needs("evidence", Z_RUN.is_dir() and A_RUN.is_dir() and E_RUN.is_dir(), "the E1 Z, A and E runs with the 180 s timeout are not present")
     def test_e1_probe_alignment_and_tail(self):
         alignment = abo_analysis.probe_alignment(Z_RUN, A_RUN)
         d = alignment["difference_b_minus_a"]
@@ -95,7 +96,7 @@ class AboAnalysisTests(unittest.TestCase):
         self.assertEqual(max(len(row["abo"]) for row in tail["rows"]), 4)
 
 
-    @unittest.skipUnless(E_RUN.is_dir(), "E1 E_abo_debug run is not present")
+    @needs("evidence", E_RUN.is_dir(), "the E1 E_abo_debug run is not present")
     def test_e1_summary_is_identical_with_and_without_the_cache(self):
         import json
         saved = abo_analysis.evidence.EVENT_CACHE, dict(abo_analysis.evidence.CACHE)

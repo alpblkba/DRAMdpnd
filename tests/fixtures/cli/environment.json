@@ -1,0 +1,122 @@
+[
+ {
+  "name": "environment: status",
+  "argv": [
+   "status"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "artifact  source       build        ready        valid  unverified  invalid  incomplete  trace       RamViz launch Perfetto export\n",
+    "ramulator unavailable  unavailable  unavailable      1           0        0           0  RAM2BIN     unavailable  available\n",
+    "chronus   unavailable  unavailable  unavailable      1           0        0           0  text        unavailable  unverified\n",
+    "qprac     unavailable  unavailable  unavailable      1           0        0           0  text        unavailable  available\n",
+    "wmb       unavailable  unavailable  unavailable      3           2        2           1  text        unavailable  available\n",
+    "All four native trace parsers and statistics readers are available at the pinned revisions; viewer interaction is checked separately.\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "environment: doctor",
+  "argv": [
+   "doctor"
+  ],
+  "mask": [
+   "Host",
+   "Python",
+   "Disk free"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Host: <masked>\n",
+    "Python: <masked>\n",
+    "Disk free: <masked>\n",
+    "Event cache: 0 entries, 0.0 MiB of a 1024 MiB budget, least recently used entries evicted first; DRAMDPND_EVENT_CACHE_BYTES overrides (runs/event-cache)\n",
+    "git: git version 0.0.0\n",
+    "cmake: cmake version 0.0.0\n",
+    "c++: c++ 0.0.0\n",
+    "node: v0.0.0\n",
+    "npm: 0.0.0\n",
+    "Docker ARM64 image: unavailable (ramulator2-ramulator2:latest)\n",
+    "ramulator: source unavailable or wrong revision (expected 7bead6cb7c4b03e095c6d4769ae3181a8e0bf6da, found none)\n",
+    "chronus: source unavailable or wrong revision (expected 881a097a4c10f58953011c3ecf737e8f66d30bc0, found none)\n",
+    "qprac: source unavailable or wrong revision (expected 6fd217e102c01e21fd2ba1ff300c3e0460b91c41, found none)\n",
+    "wmb: source unavailable or wrong revision (expected c4809a89299f47d7f02b7f922453cd8f7647e479, found none)\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "environment: doctor with an invalid cache budget",
+  "argv": [
+   "doctor"
+  ],
+  "environment": {
+   "DRAMDPND_EVENT_CACHE_BYTES": "invented"
+  },
+  "mask": [
+   "Host",
+   "Python",
+   "Disk free"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Host: <masked>\n",
+    "Python: <masked>\n",
+    "Disk free: <masked>\n",
+    "Event cache: 0 entries, 0.0 MiB of a invalid (DRAMDPND_EVENT_CACHE_BYTES must be a byte count, not 'invented') budget, least recently used entries evicted first; DRAMDPND_EVENT_CACHE_BYTES overrides (runs/event-cache)\n",
+    "git: git version 0.0.0\n",
+    "cmake: cmake version 0.0.0\n",
+    "c++: c++ 0.0.0\n",
+    "node: v0.0.0\n",
+    "npm: 0.0.0\n",
+    "Docker ARM64 image: unavailable (ramulator2-ramulator2:latest)\n",
+    "ramulator: source unavailable or wrong revision (expected 7bead6cb7c4b03e095c6d4769ae3181a8e0bf6da, found none)\n",
+    "chronus: source unavailable or wrong revision (expected 881a097a4c10f58953011c3ecf737e8f66d30bc0, found none)\n",
+    "qprac: source unavailable or wrong revision (expected 6fd217e102c01e21fd2ba1ff300c3e0460b91c41, found none)\n",
+    "wmb: source unavailable or wrong revision (expected c4809a89299f47d7f02b7f922453cd8f7647e479, found none)\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "environment: status without runs",
+  "argv": [
+   "status"
+  ],
+  "prepare": [
+   "linked runs"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "artifact  source       build        ready        valid  unverified  invalid  incomplete  trace       RamViz launch Perfetto export\n",
+    "ramulator unavailable  unavailable  unavailable      0           0        0           0  RAM2BIN     unavailable  unverified\n",
+    "chronus   unavailable  unavailable  unavailable      0           0        0           0  text        unavailable  unverified\n",
+    "qprac     unavailable  unavailable  unavailable      0           0        0           0  text        unavailable  unverified\n",
+    "wmb       unavailable  unavailable  unavailable      0           0        0           0  text        unavailable  unverified\n",
+    "All four native trace parsers and statistics readers are available at the pinned revisions; viewer interaction is checked separately.\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ }
+]

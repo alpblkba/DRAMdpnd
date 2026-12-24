@@ -18,7 +18,10 @@ from evidence import EvidenceError
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
-VIEW_MODEL_VERSION = "0.2"
+VIEW_MODEL_VERSION = "0.3"
+# What a caller lets a document leave out. The caller names the profile, and the document's own `omitted` list only describes what is missing.
+PROFILES = {"page": (), "terminal_report": ("episodes",)}
+NOT_RECONSTRUCTED = "The episodes are recomputed from native evidence, which a terminal report does not do."
 
 
 class ViewModelError(EvidenceError):
@@ -134,12 +137,8 @@ def setting_key(config, path):
 
 def register_binding(register, run, setting):
     """The registered parameter bound to a setting for this run's tree, experiment and configuration, or None."""
-    for parameter in register.get("parameter", []):
-        for binding in parameter.get("binding", []):
-            tree = binding.get("tree", "").partition("@")[2]
-            if str(binding.get("locator", "")).endswith(setting) and tree and run["simulator_revision"].startswith(tree) and binding.get("experiment") == run["experiment"]["name"] and run["experiment"]["configuration"] in binding.get("configurations", []):
-                return {"parameter": parameter["id"], "value": binding["value"]}
-    return None
+    import rules
+    return next(({"parameter": parameter["id"], "value": binding["value"]} for parameter, binding in rules.bindings(register, run["experiment"]["name"], run["experiment"]["configuration"], run["simulator_revision"]) if str(binding.get("locator", "")).endswith(setting)), None)
 
 
 def quantity(manifest_sha, run_id, source_file, output_key, instance_sha, field, value, unit, kind, population, window, resource, label, status="observed", why=None, n=None, excluded=(), tck_ps=None, evidence_class="simulation", parameter_class=None):
@@ -281,8 +280,8 @@ def chart(shown, runs, coverage, vocabulary):
             "caption": ["Each panel shows the stored shortest, median, mean and longest value of one run; the values between them are not stored.", "One run per configuration, so no spread between runs is shown.", *(item["statement"] for item in coverage["pairs"] if item["comparison"] is None)]}
 
 
-def build(folder, check=None, content=None, renderer=None, page_directory=None, now=None):
-    """The view model of a capsule that checks VALID; raises on any problem and returns only a document that passes both validation layers."""
+def build(folder, check=None, content=None, renderer=None, page_directory=None, now=None, profile="page"):
+    """The view model of a capsule that checks VALID; raises on any problem and returns only a document that passes both validation layers under the caller's profile."""
     import atlas
     import compare
     import episodes
@@ -362,8 +361,11 @@ def build(folder, check=None, content=None, renderer=None, page_directory=None, 
     commands = [{"command": f"dramdpnd capsule check {reference}", "purpose": "Checks every sealed file and every run's original output again", "run_id": None}]
     commands += [{"command": f"dramdpnd {verb} {run['run_id']}", "purpose": purpose, "run_id": run["run_id"]} for run in runs for verb, purpose in (("inspect", "Shows the run's recorded identity and files"), ("verify", "Checks the run's recorded files against their hashes"))]
     commands.append({"command": f"dramdpnd open capsule {reference}", "purpose": "Makes this page again", "run_id": None})
+    recomputes, found = "episodes" not in PROFILES[profile], {}
     try:
-        episode_section = reconstruction.section(manifest, check["native_verification"], entries, current)
+        if recomputes:
+            found = reconstruction.established(manifest, check["native_verification"], entries, {run["run_id"]: read(f"configuration/{run['run_id']}.json") for run in runs}, current)
+        episode_section = reconstruction.section(manifest, check["native_verification"], entries, current, register, found) if recomputes else None
     except EvidenceError as error:
         raise ViewModelError(f"the episodes could not be recomputed: {error}") from error
     state = capsule.repository_state()
@@ -380,15 +382,15 @@ def build(folder, check=None, content=None, renderer=None, page_directory=None, 
         "check": {"origin": "generation_check", "status": check["status"], "documentation": check["documentation"], "native_verification": [{"run_id": run, "state": value} for run, value in check["native_verification"].items()], "limitations": check["limitations"],
                   "checked_at": checked_at, "platform": f"{platform.system()} {platform.machine()}"},
         "annotations": {"origin": "author_annotation", "present": notes["annotations_sha256"] is not None, "documentation": notes["documentation"], "sha256": notes["annotations_sha256"], "intent": written.get("intent") or None, "findings": written.get("findings") or None},
-        "runs": runs, "comparisons": comparisons, "coverage": coverage, "measures": measures, "charts": [chart(charted, runs, coverage, vocabulary)] if charted else [], "episodes": episode_section, "outputs": inventory, "statements": statements,
+        "runs": runs, "comparisons": comparisons, "coverage": coverage, "measures": measures, "charts": [chart(charted, runs, coverage, vocabulary)] if charted else [], "episodes": episode_section, "omitted": [] if recomputes or not reconstruction.applies(entries) else [{"section": "episodes", "reason": NOT_RECONSTRUCTED}], "outputs": inventory, "statements": statements,
         "expectations": {"message": "No expectation evaluations exist for this capsule yet", "command": f"dramdpnd atlas check RECORD --capsule {reference}"},
         "handoff": {"commands": commands, "legacy_page": "../../index.html" if legacy.is_file() and page.parent.parent == legacy.parent else None},
         "vocabulary": vocabulary,
         "glossary": [{"id": name, "technical": item["technical"], "plain": item["plain"], "definition": item["definition"], "rules": [{"rule": rule, "verification": verification[rule]} for rule in item["rules"]], "review": item["review"]} for name, item in package["glossary"]["term"].items()],
     }
-    found = problems(document) + binding_problems(document, folder, page)
-    if found:
-        raise ViewModelError("the view model is not valid: " + "; ".join(found))
+    wrong = problems(document, profile) + binding_problems(document, folder, page, check, found, profile)
+    if wrong:
+        raise ViewModelError("the view model is not valid: " + "; ".join(wrong))
     return document
 
 
@@ -420,6 +422,7 @@ EPISODE = {"id": "str", "index": "int", "group": "@episode_group", "start": "int
            "boundaries": [{"id": "str", "boundary": "str", "relation": "@relation", "provisional": "bool", "text": "str", "lane": "str", "cycle": "int", "command": "str?", "command_link": "@command_link?"} | RECONSTRUCTED],
            "overlaps": [{"id": "str", "kind": "str", "relation": "@relation", "lane": "str", "start": "int", "end": "int", "command": "str?"} | RECONSTRUCTED],
            "commands": {"total": "int", "rows": [{"id": "str", "cycle": "int", "command": "str", "lane": "str", "address": ["str"], "source_file": "str", "source_line": "int"} | RECONSTRUCTED]}} | RECONSTRUCTED
+DURATION = {"name": "str", "cycles": "int", "evidence_class": "@evidence_class", "source": "str", "printed_by_run": "int?", "register_binding": Maybe({"value": "int", "unit": "str", "tree": "str"}), "rule": Maybe({"rule": "str", "verification": "@verification"}), "note": "str?"}
 SCHEMA = {
     "view_model_version": "str", "generated_at": "str", "generator": {"revision": "str?", "working_tree_differs": "bool"},
     "sources": {"capsule": {"origin": "@origin", "name": "str", "capsule_id": "str", "format_version": "str", "manifest_sha256": "str", "created_at": "str", "directory": "str"},
@@ -442,7 +445,8 @@ SCHEMA = {
     "charts": [{"id": "str", "measure": "str", "title": "str", "setting_label": "str?", "unit": "str", "series": [{"run_id": "str", "configuration": "str", "setting": "str?", "statistics": [{"statistic": "@statistic", "quantity": "str"}]}],
                 "claim_level": "@claim_level?", "comparisons": ["str"], "caption": ["str"]}],
     "episodes": Maybe({"episode_type": "str", "version": "str", "classification": "str", "rule": "str", "per_group": "int", "address_levels": ["str"], "terms": ["str"],
-                       "runs": [{"run_id": "str", "configuration": "str", "state": "@reconstruction", "differing_definitions": ["str"], "durations": [{"name": "str", "cycles": "int", "evidence_class": "@evidence_class", "source": "str"}], "episodes": [EPISODE]}]} | RECONSTRUCTED),
+                       "runs": [{"run_id": "str", "configuration": "str", "state": "@reconstruction", "differing_definitions": ["str"], "durations": [DURATION], "episodes": [EPISODE]}]} | RECONSTRUCTED),
+    "omitted": [{"section": "str", "reason": "str"}],
     "outputs": [{"run_id": "str", "output_key": "str", "definition": "str", "version": "str", "instance_sha256": "str", "status": "@status", "reason": REASON, "detail": "bool", "source": SOURCE}],
     "statements": [{"kind": "@statement_kind", "text": "str", "scope": "@scope", "runs": ["str"], "source": SOURCE}],
     "expectations": {"message": "str", "command": "str"}, "handoff": {"commands": [{"command": "str", "purpose": "str", "run_id": "str?"}], "legacy_page": "str?"},
@@ -534,6 +538,11 @@ def episode_problems(document):
             indices = [item["index"] for item in row["episodes"] if item["group"] == group]
             if len(indices) > section["per_group"] or indices != sorted(set(indices)):
                 out.append(f"episodes of {row['run_id']}: the {group} episodes do not follow the stated rule")
+        for item in row["durations"]:
+            if (item["register_binding"] is None) != (item["note"] is not None):
+                out.append(f"episodes of {row['run_id']}: {item['name']} has neither a register binding nor the statement that there is none, or both")
+            if any(other is not None and other != item["cycles"] for other in (item["printed_by_run"], (item["register_binding"] or {"value": None})["value"])):
+                out.append(f"episodes of {row['run_id']}: {item['name']} disagrees with its register binding or with the value the run printed")
         lengths = {item["cycles"] for item in row["durations"]}
         for item in row["episodes"]:
             name, commands = f"episode {item['id']}", {command["id"]: command for command in item["commands"]["rows"]}
@@ -558,6 +567,16 @@ def episode_problems(document):
                     out.append(f"{name}: {part['id']} does not fit its command and duration")
     marked = [("the section", section), *((part.get("id", ""), part) for _, item in all_episodes(document) for part in [item, *item["boundaries"], *item["overlaps"], *item["commands"]["rows"]])]
     return out + [f"reconstructed episodes: {name} is marked {part['provenance']}" for name, part in marked if part["provenance"] != "reconstructed_native"]
+
+
+def omission_problems(document, profile):
+    """What the document leaves out, against what it says and what the caller's profile allows. A capsule without the stored classification has no episodes to leave out."""
+    allowed = PROFILES[profile]
+    classified = {row["run_id"] for row in document["outputs"] if row["output_key"] == reconstruction.CLASSIFICATION and row["status"] == "observed"}
+    missing = ["episodes"] if document["episodes"] is None and classified >= {run["run_id"] for run in document["runs"]} else []
+    stated = [item["section"] for item in document["omitted"]]
+    out = [f"the document leaves out {name}, which the {profile} profile does not allow" for name in dict.fromkeys(missing + stated) if name not in allowed]
+    return out + ([] if stated == missing else [f"the document leaves out {', '.join(missing) or 'nothing'} and states that it leaves out {', '.join(stated) or 'nothing'}"])
 
 
 CAUSAL = re.compile(r"\b(caus(?:e|es|ed|ing)|delayed by|because of|due to|led to|leads to|results? in)\b", re.I)
@@ -593,8 +612,8 @@ def privacy_problems(document):
     return [f"{path}: contains {what}" for path, text in strings(document) for what, pattern in patterns.items() if re.search(pattern, text, re.I)]
 
 
-def problems(document):
-    """Every problem a document shows on its own: structure, then references, then the contract's invariants."""
+def problems(document, profile="page"):
+    """Every problem a document shows on its own: structure, then references, then the contract's invariants. The caller's profile says what the document may leave out."""
     if not isinstance(document, dict):
         return ["the document is not an object"]
     if document.get("view_model_version") != VIEW_MODEL_VERSION:
@@ -664,7 +683,7 @@ def problems(document):
             out.append(f"chart {item['id']}: its claim level is not the weakest of its pairs")
         drawn = {row["run_id"] for row in item["series"]}
         out += [f"chart {item['id']}: its caption leaves out: {pair['statement']}" for pair in covered if pair["comparison"] is None and {pair["a"], pair["b"]} <= drawn and pair["statement"] not in item["caption"]]
-    out += episode_problems(document) + [f"reconstructed episodes: term {term} is not in the glossary" for term in (document["episodes"] or {"terms": []})["terms"] if term not in terms]
+    out += omission_problems(document, profile) + episode_problems(document) + [f"reconstructed episodes: term {term} is not in the glossary" for term in (document["episodes"] or {"terms": []})["terms"] if term not in terms]
     sources = document["sources"]
     expected = [(sources["capsule"], "sealed_observation"), (sources["register_at_capsule_time"], "sealed_observation"), (sources["register_current"], "presentation_content"), (document["check"], "generation_check"), (document["annotations"], "author_annotation"), *((item, "presentation_content") for item in sources["content"])]
     expected += [(sources["renderer"], "presentation_content")] if sources["renderer"] else []
@@ -695,8 +714,9 @@ def same(a, b):
     return type(a) is type(b) and a == b
 
 
-def binding_problems(document, folder, page_directory):
-    """Every place where a document differs from the capsule it cites, and every source reference that does not resolve."""
+def binding_problems(document, folder, page_directory, check, recomputed, profile="page"):
+    """Every place where a document differs from the capsule it cites, and every source reference that does not resolve. The capsule check, the recomputed episodes and the profile come from the caller, never from the document."""
+    import rules
     folder, out, files = Path(folder), [], {}
     manifest = capsule.load_manifest(folder)
 
@@ -715,6 +735,9 @@ def binding_problems(document, folder, page_directory):
     sources = document["sources"]
     differ("capsule identity", [sources["capsule"][key] for key in ("name", "capsule_id", "format_version", "created_at", "manifest_sha256")], [manifest["name"], manifest["capsule_id"], manifest["format_version"], manifest["created_at"], capsule.manifest_hash(folder)])
     differ("register at capsule time", {key: sources["register_at_capsule_time"][key] for key in ("file", "version", "sha256")}, {key: manifest["register"][key] for key in ("file", "version", "sha256")})
+    differ("the recorded check", [document["check"][key] for key in ("status", "documentation", "limitations")] + [{row["run_id"]: row["state"] for row in document["check"]["native_verification"]}], [check[key] for key in ("status", "documentation", "limitations", "native_verification")])
+    if sources["register_current"]["sha256"] != evidence.sha256(rules.REGISTER):
+        out.append("the current register is not the one the document names")
     if [run["run_id"] for run in document["runs"]] != [run["run_id"] for run in manifest["runs"]]:
         return out + ["the runs differ from the capsule"]
     for run, item in zip(document["runs"], manifest["runs"]):
@@ -771,9 +794,8 @@ def binding_problems(document, folder, page_directory):
     outputs = {run["run_id"]: read(f"outputs/{run['run_id']}.json") or {} for run in manifest["runs"]}
     if document["episodes"] is not None:
         import compare
-        native = {row["run_id"]: row["state"] for row in document["check"]["native_verification"]}
-        out += reconstruction.binding_problems(document["episodes"], manifest, native, outputs, compare.definitions())
-    elif reconstruction.applies(outputs):
+        out += reconstruction.binding_problems(document["episodes"], manifest, check["native_verification"], outputs, compare.definitions(), rules.load(), recomputed)
+    elif reconstruction.applies(outputs) and "episodes" not in PROFILES[profile]:
         out.append("the reconstructed episodes are left out")
     notes = read("limitations.json") or {}
     differ("the limitation statements", [(item["source"]["key"], item["text"]) for item in document["statements"]], [(f"{scope}.{index}", text) for scope, texts in notes.items() for index, text in enumerate(texts)])

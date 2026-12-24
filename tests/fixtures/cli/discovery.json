@@ -1,0 +1,196 @@
+[
+ {
+  "name": "discovery: no arguments",
+  "argv": [],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Usage: dramdpnd {chronus|qprac|wmb|ramulator|status|doctor|runs|ui|help}\n",
+    "       dramdpnd {inspect|verify|analyze|perfetto|figures} RUN_ID\n",
+    "       dramdpnd ARTIFACT --experiment EXPERIMENT/CONFIGURATION [--relative] [--registration SNAPSHOT]\n",
+    "       dramdpnd atlas register RECORD\n",
+    "       dramdpnd atlas check RECORD... --capsule NAME[/CAPSULE_ID] [--json]\n",
+    "       dramdpnd capsule build NAME --runs RUN... [--pairs A:B...] [--intervention PATH] [--storm-gap CYCLES] [--window CYCLES]\n",
+    "       dramdpnd capsule check NAME[/CAPSULE_ID] [--json]\n",
+    "       dramdpnd compare RUN_A RUN_B [--json] [--intervention PATH] [--warmup CYCLES] [--context N] [--episodes] [--no-cache]\n",
+    "       dramdpnd analyze RUN_ID --summary; dramdpnd ARTIFACT --relative\n",
+    "       dramdpnd abo RUN_ID [--tail BASE_RUN] [--requests RUN_ID] [--storm-gap CYCLES] [--window CYCLES] [--json] [--no-cache]; dramdpnd align RUN_A RUN_B [--core NAME] [--json] [--no-cache]\n",
+    "       dramdpnd rules check [--pending]\n",
+    "       dramdpnd ui --no-open\n",
+    "       dramdpnd ramulator ramviz\n",
+    "       dramdpnd open capsule NAME[/CAPSULE_ID] [--view VIEW] [--pair RUN_A:RUN_B] [--measure OUTPUT_KEY] [--print]\n",
+    "Artifact commands run one bounded ordinary workload. Existing runs are never overwritten.\n",
+    "Example: dramdpnd runs; dramdpnd inspect 20261125T015002Z-8747a8\n",
+    "ramulator ramviz opens an existing validated upstream RAM2BIN recording.\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "discovery: help",
+  "argv": [
+   "help"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Usage: dramdpnd {chronus|qprac|wmb|ramulator|status|doctor|runs|ui|help}\n",
+    "       dramdpnd {inspect|verify|analyze|perfetto|figures} RUN_ID\n",
+    "       dramdpnd ARTIFACT --experiment EXPERIMENT/CONFIGURATION [--relative] [--registration SNAPSHOT]\n",
+    "       dramdpnd atlas register RECORD\n",
+    "       dramdpnd atlas check RECORD... --capsule NAME[/CAPSULE_ID] [--json]\n",
+    "       dramdpnd capsule build NAME --runs RUN... [--pairs A:B...] [--intervention PATH] [--storm-gap CYCLES] [--window CYCLES]\n",
+    "       dramdpnd capsule check NAME[/CAPSULE_ID] [--json]\n",
+    "       dramdpnd compare RUN_A RUN_B [--json] [--intervention PATH] [--warmup CYCLES] [--context N] [--episodes] [--no-cache]\n",
+    "       dramdpnd analyze RUN_ID --summary; dramdpnd ARTIFACT --relative\n",
+    "       dramdpnd abo RUN_ID [--tail BASE_RUN] [--requests RUN_ID] [--storm-gap CYCLES] [--window CYCLES] [--json] [--no-cache]; dramdpnd align RUN_A RUN_B [--core NAME] [--json] [--no-cache]\n",
+    "       dramdpnd rules check [--pending]\n",
+    "       dramdpnd ui --no-open\n",
+    "       dramdpnd ramulator ramviz\n",
+    "       dramdpnd open capsule NAME[/CAPSULE_ID] [--view VIEW] [--pair RUN_A:RUN_B] [--measure OUTPUT_KEY] [--print]\n",
+    "Artifact commands run one bounded ordinary workload. Existing runs are never overwritten.\n",
+    "Example: dramdpnd runs; dramdpnd inspect 20261125T015002Z-8747a8\n",
+    "ramulator ramviz opens an existing validated upstream RAM2BIN recording.\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "discovery: --help",
+  "argv": [
+   "--help"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Usage: dramdpnd {chronus|qprac|wmb|ramulator|status|doctor|runs|ui|help}\n",
+    "       dramdpnd {inspect|verify|analyze|perfetto|figures} RUN_ID\n",
+    "       dramdpnd ARTIFACT --experiment EXPERIMENT/CONFIGURATION [--relative] [--registration SNAPSHOT]\n",
+    "       dramdpnd atlas register RECORD\n",
+    "       dramdpnd atlas check RECORD... --capsule NAME[/CAPSULE_ID] [--json]\n",
+    "       dramdpnd capsule build NAME --runs RUN... [--pairs A:B...] [--intervention PATH] [--storm-gap CYCLES] [--window CYCLES]\n",
+    "       dramdpnd capsule check NAME[/CAPSULE_ID] [--json]\n",
+    "       dramdpnd compare RUN_A RUN_B [--json] [--intervention PATH] [--warmup CYCLES] [--context N] [--episodes] [--no-cache]\n",
+    "       dramdpnd analyze RUN_ID --summary; dramdpnd ARTIFACT --relative\n",
+    "       dramdpnd abo RUN_ID [--tail BASE_RUN] [--requests RUN_ID] [--storm-gap CYCLES] [--window CYCLES] [--json] [--no-cache]; dramdpnd align RUN_A RUN_B [--core NAME] [--json] [--no-cache]\n",
+    "       dramdpnd rules check [--pending]\n",
+    "       dramdpnd ui --no-open\n",
+    "       dramdpnd ramulator ramviz\n",
+    "       dramdpnd open capsule NAME[/CAPSULE_ID] [--view VIEW] [--pair RUN_A:RUN_B] [--measure OUTPUT_KEY] [--print]\n",
+    "Artifact commands run one bounded ordinary workload. Existing runs are never overwritten.\n",
+    "Example: dramdpnd runs; dramdpnd inspect 20261125T015002Z-8747a8\n",
+    "ramulator ramviz opens an existing validated upstream RAM2BIN recording.\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "discovery: an unknown command",
+  "argv": [
+   "not-a-command"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [
+    "Usage: dramdpnd {chronus|qprac|wmb|ramulator|status|doctor|runs|ui|help}\n",
+    "       dramdpnd {inspect|verify|analyze|perfetto|figures} RUN_ID\n",
+    "       dramdpnd ARTIFACT --experiment EXPERIMENT/CONFIGURATION [--relative] [--registration SNAPSHOT]\n",
+    "       dramdpnd atlas register RECORD\n",
+    "       dramdpnd atlas check RECORD... --capsule NAME[/CAPSULE_ID] [--json]\n",
+    "       dramdpnd capsule build NAME --runs RUN... [--pairs A:B...] [--intervention PATH] [--storm-gap CYCLES] [--window CYCLES]\n",
+    "       dramdpnd capsule check NAME[/CAPSULE_ID] [--json]\n",
+    "       dramdpnd compare RUN_A RUN_B [--json] [--intervention PATH] [--warmup CYCLES] [--context N] [--episodes] [--no-cache]\n",
+    "       dramdpnd analyze RUN_ID --summary; dramdpnd ARTIFACT --relative\n",
+    "       dramdpnd abo RUN_ID [--tail BASE_RUN] [--requests RUN_ID] [--storm-gap CYCLES] [--window CYCLES] [--json] [--no-cache]; dramdpnd align RUN_A RUN_B [--core NAME] [--json] [--no-cache]\n",
+    "       dramdpnd rules check [--pending]\n",
+    "       dramdpnd ui --no-open\n",
+    "       dramdpnd ramulator ramviz\n",
+    "       dramdpnd open capsule NAME[/CAPSULE_ID] [--view VIEW] [--pair RUN_A:RUN_B] [--measure OUTPUT_KEY] [--print]\n",
+    "Artifact commands run one bounded ordinary workload. Existing runs are never overwritten.\n",
+    "Example: dramdpnd runs; dramdpnd inspect 20261125T015002Z-8747a8\n",
+    "ramulator ramviz opens an existing validated upstream RAM2BIN recording.\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "discovery: an artifact with an unknown argument",
+  "argv": [
+   "wmb",
+   "unknown"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [
+    "Usage: dramdpnd {chronus|qprac|wmb|ramulator|status|doctor|runs|ui|help}\n",
+    "       dramdpnd {inspect|verify|analyze|perfetto|figures} RUN_ID\n",
+    "       dramdpnd ARTIFACT --experiment EXPERIMENT/CONFIGURATION [--relative] [--registration SNAPSHOT]\n",
+    "       dramdpnd atlas register RECORD\n",
+    "       dramdpnd atlas check RECORD... --capsule NAME[/CAPSULE_ID] [--json]\n",
+    "       dramdpnd capsule build NAME --runs RUN... [--pairs A:B...] [--intervention PATH] [--storm-gap CYCLES] [--window CYCLES]\n",
+    "       dramdpnd capsule check NAME[/CAPSULE_ID] [--json]\n",
+    "       dramdpnd compare RUN_A RUN_B [--json] [--intervention PATH] [--warmup CYCLES] [--context N] [--episodes] [--no-cache]\n",
+    "       dramdpnd analyze RUN_ID --summary; dramdpnd ARTIFACT --relative\n",
+    "       dramdpnd abo RUN_ID [--tail BASE_RUN] [--requests RUN_ID] [--storm-gap CYCLES] [--window CYCLES] [--json] [--no-cache]; dramdpnd align RUN_A RUN_B [--core NAME] [--json] [--no-cache]\n",
+    "       dramdpnd rules check [--pending]\n",
+    "       dramdpnd ui --no-open\n",
+    "       dramdpnd ramulator ramviz\n",
+    "       dramdpnd open capsule NAME[/CAPSULE_ID] [--view VIEW] [--pair RUN_A:RUN_B] [--measure OUTPUT_KEY] [--print]\n",
+    "Artifact commands run one bounded ordinary workload. Existing runs are never overwritten.\n",
+    "Example: dramdpnd runs; dramdpnd inspect 20261125T015002Z-8747a8\n",
+    "ramulator ramviz opens an existing validated upstream RAM2BIN recording.\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "discovery: no arguments on a terminal",
+  "argv": [],
+  "terminal": [
+   "stdin",
+   "stdout",
+   "stderr"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Usage: dramdpnd {chronus|qprac|wmb|ramulator|status|doctor|runs|ui|help}\n",
+    "       dramdpnd {inspect|verify|analyze|perfetto|figures} RUN_ID\n",
+    "       dramdpnd ARTIFACT --experiment EXPERIMENT/CONFIGURATION [--relative] [--registration SNAPSHOT]\n",
+    "       dramdpnd atlas register RECORD\n",
+    "       dramdpnd atlas check RECORD... --capsule NAME[/CAPSULE_ID] [--json]\n",
+    "       dramdpnd capsule build NAME --runs RUN... [--pairs A:B...] [--intervention PATH] [--storm-gap CYCLES] [--window CYCLES]\n",
+    "       dramdpnd capsule check NAME[/CAPSULE_ID] [--json]\n",
+    "       dramdpnd compare RUN_A RUN_B [--json] [--intervention PATH] [--warmup CYCLES] [--context N] [--episodes] [--no-cache]\n",
+    "       dramdpnd analyze RUN_ID --summary; dramdpnd ARTIFACT --relative\n",
+    "       dramdpnd abo RUN_ID [--tail BASE_RUN] [--requests RUN_ID] [--storm-gap CYCLES] [--window CYCLES] [--json] [--no-cache]; dramdpnd align RUN_A RUN_B [--core NAME] [--json] [--no-cache]\n",
+    "       dramdpnd rules check [--pending]\n",
+    "       dramdpnd ui --no-open\n",
+    "       dramdpnd ramulator ramviz\n",
+    "       dramdpnd open capsule NAME[/CAPSULE_ID] [--view VIEW] [--pair RUN_A:RUN_B] [--measure OUTPUT_KEY] [--print]\n",
+    "Artifact commands run one bounded ordinary workload. Existing runs are never overwritten.\n",
+    "Example: dramdpnd runs; dramdpnd inspect 20261125T015002Z-8747a8\n",
+    "ramulator ramviz opens an existing validated upstream RAM2BIN recording.\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ }
+]

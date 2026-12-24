@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 import test_suite_isolation  # noqa: E402,F401  the suite uses a temporary event cache
+from test_tiers import needs  # noqa: E402
 import capsule  # noqa: E402
 import reconstruction  # noqa: E402
 import rules  # noqa: E402
@@ -129,6 +130,30 @@ class DocumentValidation(unittest.TestCase):
         document = edited(fixture("synthetic"), [{"path": ["extra"], "set": 1}, {"path": ["generated_at"], "set": 5}, {"path": ["runs", 0, "artifact"], "remove": True}])
         self.assertEqual(len(view_model.problems(document)), 3)
 
+    def test_the_caller_s_profile_decides_what_a_document_may_leave_out(self):
+        whole, stated = fixture("synthetic"), [{"section": "episodes", "reason": "Synthetic reason."}]
+        left, silent = whole | {"episodes": None, "omitted": stated}, whole | {"episodes": None}
+        judge = lambda document, profile: [problem for problem in view_model.problems(document, profile) if "leaves out" in problem]
+        self.assertEqual((judge(whole, "page"), judge(whole, "terminal_report"), judge(left, "terminal_report")), ([], [], []))
+        refused = "the document leaves out episodes, which the page profile does not allow"
+        self.assertEqual((judge(left, "page"), judge(silent, "page")[0]), ([refused], refused))
+        self.assertEqual(judge(silent, "terminal_report"), ["the document leaves out episodes and states that it leaves out nothing"])
+        self.assertEqual(judge(whole | {"omitted": stated}, "terminal_report"), ["the document leaves out nothing and states that it leaves out episodes"])
+        with self.assertRaises(KeyError):
+            view_model.problems(whole, "everything")
+
+    def test_no_statement_lets_another_section_be_left_out(self):
+        document = fixture("synthetic")
+        for section in set(view_model.SCHEMA) - {"episodes", "omitted", "view_model_version"}:
+            for omitted in ([{"section": section, "reason": "Synthetic reason."}], [{"section": "episodes", "reason": "Synthetic reason."}, {"section": section, "reason": "Synthetic reason."}]):
+                for changed in (document | {"omitted": omitted}, document | {"omitted": omitted, section: None}, {key: value for key, value in (document | {"omitted": omitted}).items() if key != section}):
+                    for profile in view_model.PROFILES:
+                        self.assertTrue(view_model.problems(changed, profile), (section, profile))
+
+    def test_no_omission_metadata_opens_a_profile_that_forbids_the_omission(self):
+        for omitted in ([], [{"section": "episodes", "reason": ""}], [{"section": "episodes", "reason": "allowed by the page profile"}] * 2, [{"section": "", "reason": ""}], [{"section": "terminal_report", "reason": "terminal_report"}]):
+            self.assertTrue(view_model.problems(fixture("synthetic") | {"episodes": None, "omitted": omitted}), omitted)
+
     def test_non_documents_are_problems(self):
         for value in (None, [], "text", 3):
             self.assertTrue(view_model.problems(value))
@@ -157,7 +182,7 @@ class Display(unittest.TestCase):
         self.assertIsNone(view_model.reason("storms", "observed", None))
 
 
-@unittest.skipUnless(CAPSULE.is_dir(), "the e1-refs-sweep capsule is not on this machine")
+@needs("evidence", CAPSULE.is_dir(), "the e1-refs-sweep capsule is not on this machine")
 class RealCapsule(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -167,7 +192,7 @@ class RealCapsule(unittest.TestCase):
         cls.outputs = {run["run_id"]: json.loads((CAPSULE / f"outputs/{run['run_id']}.json").read_text()) for run in cls.document["runs"]}
 
     def test_it_passes_both_layers_and_keeps_every_sealed_value(self):
-        self.assertEqual(view_model.problems(self.document) + view_model.binding_problems(self.document, CAPSULE, PAGE), [])
+        self.assertEqual(view_model.problems(self.document) + view_model.binding_problems(self.document, CAPSULE, PAGE, self.check, {}), [])
         checked = 0
         for item in view_model.all_quantities(self.document):
             if item["kind"] == "setting" or item["status"] != "observed":
@@ -221,10 +246,13 @@ class RealCapsule(unittest.TestCase):
         cases = {"value differs": [place + ["value"], 626], "a whole number turned into a float": [place + ["value"], 625.0], "instance, status or reason": [place + ["key", "instance_sha256"], "0" * 64], "exclusions differ": [place + ["scope", "excluded"], []], "displayed form": [place + ["display", "secondary"], "390.7 ns"],
                  "is not a sealed file": [place + ["source", "file"], "outputs/none.json"], "source key does not exist": [place + ["source", "key"], "none"], "sealed configuration": [["runs", 0, "settings", 0, "value"], 2], "register at capsule time differs": [["sources", "register_at_capsule_time", "version"], 9],
                  "limitation statements differ": [["statements", 0, "text"], "reworded"], "comparison": [["comparisons", 0, "fields", 0, "note"], "reworded"], "directory does not exist": [["runs", 0, "directory"], "runs/none"], "run-level page": [["handoff", "legacy_page"], "javascript:void"],
-                 "records differ": [["measures", 7, "per_run", 0, "records", "rows", 0, 0], 99], "author's notes record": [["annotations", "documentation"], "complete"], "output list": [["outputs", 0, "status"], "not_observed"], "capsule identity": [["sources", "capsule", "manifest_sha256"], "0" * 64]}
+                 "records differ": [["measures", 7, "per_run", 0, "records", "rows", 0, 0], 99], "author's notes record": [["annotations", "documentation"], "complete"], "output list": [["outputs", 0, "status"], "not_observed"], "capsule identity": [["sources", "capsule", "manifest_sha256"], "0" * 64],
+                 f"none of {self.document['runs'][0]['run_id']} is not a sealed output": [["outputs"], [*self.document["outputs"], self.document["outputs"][0] | {"output_key": "none"}]], "the set of pairs differs": [["comparisons"], self.document["comparisons"][:-1]], "statement source none.json is not a sealed file": [["statements", 0, "source", "file"], "none.json"],
+                 "the current register is not the one": [["sources", "register_current", "sha256"], "0" * 64], "the runs differ from the capsule": [["runs"], self.document["runs"][:-1]], f"run {self.document['runs'][0]['run_id']} differs from the capsule": [["runs", 0, "evidence_status"], "UNVERIFIED"],
+                 "its source does not match its key": [place + ["key", "output_key"], "none"], f"in {self.document['runs'][0]['run_id']}: status differs from the sealed output": [["measures", 0, "per_run", 0, "status"], "not_observed"], "field value.none does not exist": [place + ["key", "field"], "value.none"]}
         for expected, (path, value) in cases.items():
             with self.subTest(case=expected):
-                found = view_model.binding_problems(edited(self.document, [{"path": path, "set": value}]), CAPSULE, PAGE)
+                found = view_model.binding_problems(edited(self.document, [{"path": path, "set": value}]), CAPSULE, PAGE, self.check, {})
                 self.assertTrue(found)
                 if expected != "a whole number turned into a float":
                     self.assertTrue(any(expected in problem for problem in found), found[:3])

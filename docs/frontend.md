@@ -44,7 +44,7 @@ The first command needs no Node. It compares the bundle with its manifest, which
 
 `--frontend` reinstalls the packages, checks the types, rebuilds into a temporary directory, compares the bytes and runs the Node and browser tests. The reinstall needs the npm registry or a filled npm cache. A missing Node, Playwright or browser is a failure and never a skip. A renderer change is ready for release only after this command passes.
 
-The browser tests use the project-local Playwright described in [development verification](development.md#recording-dependencies). `DRAMDPD_CHROMIUM` can name another Chromium executable, and the output states the version that ran. The check also needs the stored `e1-refs-sweep` capsule. Without it the synthetic documents are still tested, but the check fails, because the page of a real capsule and the render time were not tested. The third command runs the same steps and also writes a screenshot of every view in both themes.
+The browser tests use the project-local Playwright described in [development verification](development.md#recording-dependencies). `DRAMDPND_CHROMIUM` can name another Chromium executable (the older name `DRAMDPD_CHROMIUM` is still read), and the output states the version that ran. The check also needs the stored `e1-refs-sweep` capsule. Without it the synthetic documents are still tested, but the check fails, because the page of a real capsule and the render time were not tested. The third command runs the same steps and also writes a screenshot of every view in both themes.
 
 ## Engineering contract
 

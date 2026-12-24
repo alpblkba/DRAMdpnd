@@ -2,7 +2,7 @@ import { timeline } from "../charts/timeline.ts";
 import { draw, element, link } from "../dom/element.ts";
 import type { Child } from "../dom/element.ts";
 import { href } from "../model/routes.ts";
-import type { Command, Episode, EpisodeBoundary, EpisodeRun, Episodes, Overlap, ViewModel } from "../model/types.ts";
+import type { Command, Duration, Episode, EpisodeBoundary, EpisodeRun, Episodes, Overlap, ViewModel } from "../model/types.ts";
 import { disclosure, facts, measureLink, section, table, terms } from "./blocks.ts";
 import { code, draftMark, small, word } from "./words.ts";
 
@@ -58,6 +58,16 @@ function index(document: ViewModel, data: Episodes): HTMLElement[] {
   ];
 }
 
+/** How a duration was established: the value itself, the register's binding and the verification of its rule are stated apart. */
+function established(document: ViewModel, part: Duration): HTMLElement {
+  const { register_binding: bound, printed_by_run: printed, rule } = part;
+  return element("ul", { class: "plain" },
+    element("li", {}, "Derived from the configuration recorded with the run."),
+    element("li", {}, printed === null ? "The run did not print this value." : `The run printed ${printed}, the same value.`),
+    element("li", {}, bound === null ? part.note ?? "The register holds no binding." : `The register binds ${bound.value} ${bound.unit} for ${bound.tree}, the same value.`),
+    rule === null ? null : element("li", {}, "The rule behind it, ", code(rule.rule), `, is a separate matter. Its verification: ${word(document, "verification", rule.verification).plain}.`));
+}
+
 function figure(document: ViewModel, data: Episodes, row: EpisodeRun, item: Episode, drawing: SVGElement, title: string): HTMLElement {
   const describe = (part: EpisodeBoundary): HTMLElement => element("span", {}, relationText(document, part), small(part.text));
   return element("figure", { class: "frame frame-none" },
@@ -68,7 +78,7 @@ function figure(document: ViewModel, data: Episodes, row: EpisodeRun, item: Epis
       disclosure("View as table",
         table(`${title}: boundaries`, ["Number", "Boundary", "Cycle", "Lane", "How it is known"], item.boundaries.map((part, at) => [String(at + 1), element("span", {}, word(document, "boundary", part.boundary).plain, small(part.boundary)), String(part.cycle), laneName(item, part.lane), describe(part)])),
         item.overlaps.length === 0 ? element("p", {}, "No interval overlaps this episode.") : table(`${title}: overlapping intervals`, ["Interval", "From cycle", "To cycle", "Lane", "How it is known"], item.overlaps.map((part) => [overlapText(document, part), String(part.start), String(part.end), laneName(item, part.lane), word(document, "relation", part.relation).explanation])),
-        table(`Durations used for ${row.configuration}`, ["Name", "Controller cycles", "Kind of evidence", "Source"], row.durations.map((part) => [code(part.name), String(part.cycles), word(document, "evidence_class", part.evidence_class).plain, part.source])),
+        table(`Durations used for ${row.configuration}`, ["Name", "Controller cycles", "Kind of evidence", "How it was established", "Source"], row.durations.map((part) => [code(part.name), String(part.cycles), word(document, "evidence_class", part.evidence_class).plain, established(document, part), part.source])),
         element("p", { class: "small" }, `Episode definition: ${data.episode_type}, version ${data.version}.`))));
 }
 

@@ -44,6 +44,8 @@ The four backends have been run on macOS ARM64 using a Linux ARM64 Docker enviro
 ./bin/dramdpnd ui
 ```
 
+The [command line reference](docs/cli.md) lists every command.
+
 Replace `RUN_ID` with the identifier printed by a run. Use `qprac`, `chronus` or `ramulator` in place of `wmb` to select another backend. Each command runs a small ordinary workload and saves its own configuration, statistics, trace and execution metadata under `runs/`.
 
 ![Running a WMB experiment](docs/assets/execution.gif)

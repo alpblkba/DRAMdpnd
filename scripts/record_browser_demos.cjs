@@ -13,7 +13,8 @@ if (!stage || !fs.statSync(stage, { throwIfNoEntry: false })?.isDirectory()) {
 const { chromium } = require(path.join(root, '.venv/playwright/node_modules/playwright'));
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const browserOptions = { headless: true };
-if (process.env.DRAMDPD_CHROMIUM) browserOptions.executablePath = process.env.DRAMDPD_CHROMIUM;
+const chosen = process.env.DRAMDPND_CHROMIUM || process.env.DRAMDPD_CHROMIUM; // the second is an older name
+if (chosen) browserOptions.executablePath = chosen;
 
 async function record(name, action) {
   console.log(`${name}: opening headless Chromium`);

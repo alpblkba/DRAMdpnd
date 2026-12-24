@@ -1,0 +1,864 @@
+[
+ {
+  "name": "open: --print",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic",
+   "--print"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/overview\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: without a terminal",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/overview\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: on a terminal",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic"
+  ],
+  "terminal": [
+   "stdin",
+   "stdout",
+   "stderr"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/overview\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/overview"
+   ]
+  }
+ },
+ {
+  "name": "open: --print on a terminal",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic",
+   "--print"
+  ],
+  "terminal": [
+   "stdin",
+   "stdout",
+   "stderr"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/overview\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: on a terminal with CI set",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic"
+  ],
+  "environment": {
+   "CI": "1"
+  },
+  "terminal": [
+   "stdin",
+   "stdout",
+   "stderr"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/overview\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: on a terminal with an empty CI",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic"
+  ],
+  "environment": {
+   "CI": ""
+  },
+  "terminal": [
+   "stdin",
+   "stdout",
+   "stderr"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/overview\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: only stdout is a terminal",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic"
+  ],
+  "terminal": [
+   "stdout"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/overview\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/overview"
+   ]
+  }
+ },
+ {
+  "name": "open: only stderr is a terminal",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic"
+  ],
+  "terminal": [
+   "stderr"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/overview\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: one identity",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic/<id of synthetic 1>",
+   "--print"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/overview\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: --view overview",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic",
+   "--view",
+   "overview",
+   "--print"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/overview\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: --view comparison",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic",
+   "--view",
+   "comparison",
+   "--print"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/comparison\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: --view measure",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic",
+   "--view",
+   "measure",
+   "--print"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/measure\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: --view evidence",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic",
+   "--view",
+   "evidence",
+   "--print"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/evidence\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: --pair",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic",
+   "--pair",
+   "20260101T000000Z-aaaaa0:20260101T000001Z-aaaaa1",
+   "--print"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/comparison/20260101T000000Z-aaaaa0:20260101T000001Z-aaaaa1\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: --measure",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic",
+   "--measure",
+   "recovery_latency.derived_end",
+   "--print"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/measure/recovery_latency.derived_end\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: an unknown pair",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic",
+   "--pair",
+   "a:b"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n",
+    "open: no pair a:b in this capsule's page; it has 20260101T000000Z-aaaaa0:20260101T000001Z-aaaaa1\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: an unknown measure",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic",
+   "--measure",
+   "missing"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n",
+    "open: no measure missing in this capsule's page; it has recovery_latency.derived_end, recovery_latency.backoff_end, recovery_latency.derived_end_rank0, recovery_latency.derived_end_rank1, alert_latency.alert_to_delay_end, alert_latency.alert_to_derived_end, recovery_classification.derived_end, mitigation_work.per_storm\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: a pair with another view",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic",
+   "--pair",
+   "20260101T000000Z-aaaaa0:20260101T000001Z-aaaaa1",
+   "--view",
+   "evidence"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n",
+    "open: --pair belongs to --view comparison and --measure to --view measure\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: an unknown view",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic",
+   "--view",
+   "missing"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "usage: dramdpnd open capsule [-h]\n",
+    "                             [--view {overview,comparison,measure,evidence}]\n",
+    "                             [--pair RUN_A:RUN_B] [--measure OUTPUT_KEY]\n",
+    "                             [--print]\n",
+    "                             name\n",
+    "dramdpnd open capsule: error: argument --view: invalid choice: 'missing' (choose from 'overview', 'comparison', 'measure', 'evidence')\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "open: an unknown capsule",
+  "argv": [
+   "open",
+   "capsule",
+   "missing"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "open: no capsule named missing\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: an unsafe name",
+  "argv": [
+   "open",
+   "capsule",
+   "../synthetic"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "open: capsule reference '../synthetic' is not NAME or NAME/CAPSULE_ID\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: a name with two capsules",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic"
+  ],
+  "prepare": [
+   "second capsule"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "open: 2 valid capsules under synthetic; name one as NAME/CAPSULE_ID\n",
+    "candidate synthetic/<id of synthetic 1>\n",
+    "candidate synthetic/<id of synthetic 2>\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: a name with one valid capsule",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic",
+   "--print"
+  ],
+  "prepare": [
+   "second capsule",
+   "altered capsule"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 2>/index.html#/capsule/synthetic/<id of synthetic 2>/overview\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 2>\n",
+    "open: excluded synthetic/<id of synthetic 1>: outputs/20260101T000001Z-aaaaa1.json: hash differs from the manifest\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 2>/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: a name without a valid capsule",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic"
+  ],
+  "prepare": [
+   "altered capsule"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "open: 0 valid capsules under synthetic; name one as NAME/CAPSULE_ID\n",
+    "excluded synthetic/<id of synthetic 1>: outputs/20260101T000001Z-aaaaa1.json: hash differs from the manifest\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: an altered capsule",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic/<id of synthetic 1>"
+  ],
+  "prepare": [
+   "altered capsule"
+  ],
+  "result": {
+   "exit_code": 1,
+   "stdout": [],
+   "stderr": [
+    "open: synthetic/<id of synthetic 1> is INVALID: outputs/20260101T000001Z-aaaaa1.json: hash differs from the manifest\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: an altered bundle",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic"
+  ],
+  "prepare": [
+   "altered bundle"
+  ],
+  "result": {
+   "exit_code": 1,
+   "stdout": [],
+   "stderr": [
+    "open: the renderer bundle does not match its provenance manifest: renderer.css differs from the hash recorded when it was built\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: a changed renderer source",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic",
+   "--print"
+  ],
+  "prepare": [
+   "changed renderer source"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/overview\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n",
+    "open: warning: the renderer bundle is older than its sources (src/main.ts changed after the bundle was built); the page says so\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>",
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: without the native runs",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic",
+   "--print"
+  ],
+  "prepare": [
+   "no native runs"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "file://<workspace>/runs/workbench/capsules/<id of synthetic 1>/index.html#/capsule/synthetic/<id of synthetic 1>/overview\n"
+   ],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n"
+   ],
+   "files": [
+    "runs/workbench/capsules/<id of synthetic 1>/index.html"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: notes with a private path",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic"
+  ],
+  "prepare": [
+   "private path in the notes"
+  ],
+  "result": {
+   "exit_code": 1,
+   "stdout": [],
+   "stderr": [
+    "open: selected synthetic/<id of synthetic 1>\n",
+    "open: the view model is not valid: document.annotations.intent: contains an absolute path\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>",
+    "runs/event-cache/<entry>"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: behind a link",
+  "argv": [
+   "open",
+   "capsule",
+   "synthetic"
+  ],
+  "prepare": [
+   "linked runs"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "open: 0 valid capsules under synthetic; name one as NAME/CAPSULE_ID\n",
+    "excluded synthetic/<id of synthetic 1>: run 20260101T000000Z-aaaaa0: runs directory must not be a symbolic link; run 20260101T000001Z-aaaaa1: runs directory must not be a symbolic link\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "open: no action",
+  "argv": [
+   "open"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "usage: dramdpnd open [-h] {capsule} ...\n",
+    "dramdpnd open: error: the following arguments are required: action\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "open: --help",
+  "argv": [
+   "open",
+   "--help"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "usage: dramdpnd open [-h] {capsule} ...\n",
+    "\n",
+    "Make the offline page of a sealed capsule and open it (docs/frontend.md). The\n",
+    "capsule is checked first and is never changed.\n",
+    "\n",
+    "positional arguments:\n",
+    "  {capsule}\n",
+    "    capsule   show one capsule\n",
+    "\n",
+    "options:\n",
+    "  -h, --help  show this help message and exit\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "open: capsule --help",
+  "argv": [
+   "open",
+   "capsule",
+   "--help"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "usage: dramdpnd open capsule [-h]\n",
+    "                             [--view {overview,comparison,measure,evidence}]\n",
+    "                             [--pair RUN_A:RUN_B] [--measure OUTPUT_KEY]\n",
+    "                             [--print]\n",
+    "                             name\n",
+    "\n",
+    "Check one capsule, write runs/workbench/capsules/CAPSULE_ID/index.html and open it in the default browser.\n",
+    "\n",
+    "positional arguments:\n",
+    "  name                  NAME (its only valid capsule) or NAME/CAPSULE_ID\n",
+    "\n",
+    "options:\n",
+    "  -h, --help            show this help message and exit\n",
+    "  --view {overview,comparison,measure,evidence}\n",
+    "                        the view to open first (default: overview, or the one\n",
+    "                        --pair or --measure belongs to)\n",
+    "  --pair RUN_A:RUN_B    a stored pair, for the comparison view\n",
+    "  --measure OUTPUT_KEY  a measure shown in detail, for the measure view\n",
+    "  --print               print the page's address without opening a browser;\n",
+    "                        also the behaviour when stdout is not a terminal or CI\n",
+    "                        is set\n",
+    "\n",
+    "Examples:\n",
+    "  dramdpnd open capsule e1-refs-sweep\n",
+    "  dramdpnd open capsule e1-refs-sweep --view evidence --print\n",
+    "  dramdpnd open capsule e1-refs-sweep --measure recovery_latency.derived_end\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ }
+]

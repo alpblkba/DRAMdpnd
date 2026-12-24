@@ -682,7 +682,7 @@
    ]
   },
   {
-   "name": "no reconstructed episodes",
+   "name": "no reconstructed episodes for a capsule without the stored classification",
    "valid": true,
    "edits": [
     {
@@ -690,6 +690,34 @@
       "episodes"
      ],
      "set": null
+    },
+    {
+     "path": [
+      "outputs",
+      16
+     ],
+     "remove": true
+    },
+    {
+     "path": [
+      "outputs",
+      16
+     ],
+     "remove": true
+    },
+    {
+     "path": [
+      "outputs",
+      16
+     ],
+     "remove": true
+    },
+    {
+     "path": [
+      "outputs",
+      16
+     ],
+     "remove": true
     }
    ]
   },
@@ -939,6 +967,115 @@
      "set": [
       "0"
      ]
+    }
+   ]
+  },
+  {
+   "name": "a section left out with a statement",
+   "valid": false,
+   "expect": "leaves out episodes",
+   "edits": [
+    {
+     "path": [
+      "episodes"
+     ],
+     "set": null
+    },
+    {
+     "path": [
+      "omitted"
+     ],
+     "set": [
+      {
+       "section": "episodes",
+       "reason": "Synthetic reason."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a statement about a section that is shown",
+   "valid": false,
+   "expect": "leaves out episodes",
+   "edits": [
+    {
+     "path": [
+      "omitted"
+     ],
+     "set": [
+      {
+       "section": "episodes",
+       "reason": "Synthetic reason."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "no list of omissions",
+   "valid": false,
+   "expect": "is missing",
+   "edits": [
+    {
+     "path": [
+      "omitted"
+     ],
+     "remove": true
+    }
+   ]
+  },
+  {
+   "name": "an omission without its reason",
+   "valid": false,
+   "expect": "is missing",
+   "edits": [
+    {
+     "path": [
+      "omitted"
+     ],
+     "set": [
+      {
+       "section": "episodes"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a duration without its register part",
+   "valid": false,
+   "expect": "is missing",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "durations",
+      0,
+      "register_binding"
+     ],
+     "remove": true
+    }
+   ]
+  },
+  {
+   "name": "a rule with an unknown verification",
+   "valid": false,
+   "expect": "not a known verification",
+   "edits": [
+    {
+     "path": [
+      "episodes",
+      "runs",
+      0,
+      "durations",
+      0,
+      "rule",
+      "verification"
+     ],
+     "set": "matching"
     }
    ]
   }

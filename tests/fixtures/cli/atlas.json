@@ -1,0 +1,598 @@
+[
+ {
+  "name": "atlas: register",
+  "argv": [
+   "atlas",
+   "register",
+   "atlas/example.toml"
+  ],
+  "prepare": [
+   "experiment workloads",
+   "simulator binary",
+   "atlas record"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "registered synthetic.example version 1: snapshot <snapshot sha256 of example.v1.snapshot.json> in atlas/example.v1.snapshot.json\n"
+   ],
+   "stderr": [],
+   "files": [
+    "atlas/example.v1.snapshot.json"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "atlas: register twice",
+  "argv": [
+   "atlas",
+   "register",
+   "atlas/example.toml"
+  ],
+  "prepare": [
+   "experiment workloads",
+   "simulator binary",
+   "atlas record",
+   "registered record"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "atlas: example.v1.snapshot.json exists; a registration is never overwritten, so increment the record version\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "atlas: register without a simulator",
+  "argv": [
+   "atlas",
+   "register",
+   "atlas/example.toml"
+  ],
+  "prepare": [
+   "atlas record"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "atlas: snapshot inputs of experiment e1 are unreadable: [Errno 2] No such file or directory: '<workspace>/experiments/e1/traces/observer.trace'\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "atlas: register an unknown record",
+  "argv": [
+   "atlas",
+   "register",
+   "atlas/missing.toml"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "atlas: missing.toml: unreadable record: [Errno 2] No such file or directory: 'atlas/missing.toml'\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "atlas: register a malformed record",
+  "argv": [
+   "atlas",
+   "register",
+   "atlas/bad.toml"
+  ],
+  "prepare": [
+   "malformed record"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "atlas: bad.toml: id is missing or not a str; version is missing or not a int; statement is missing or not a str; diagnostic is missing or not a bool; registration is missing or not a str; experiment is missing or not a str; configurations is missing or not a list; rests_on is missing or not a list; measure is missing or not a list; predicate is missing or not a str; tolerance is missing or not a dict; failure_interpretation is missing or not a str\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "atlas: register without a record",
+  "argv": [
+   "atlas",
+   "register"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "usage: dramdpnd atlas register [-h] record\n",
+    "dramdpnd atlas register: error: the following arguments are required: record\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "atlas: check",
+  "argv": [
+   "atlas",
+   "check",
+   "atlas/example.toml",
+   "--capsule",
+   "synthetic"
+  ],
+  "prepare": [
+   "experiment workloads",
+   "simulator binary",
+   "atlas record",
+   "registered record"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "synthetic.example v1: satisfied_in_scope (predicate); class independent; registration retrospective; claim level controlled; retrospective\n",
+    "  no rests_on entry, closure rule, bound parameter or run rests on a tree in the capsule\n",
+    "  stored as <workspace>/runs/evaluations/synthetic.example/20260102T030405+0000-<short manifest sha256 of synthetic 1>.json\n",
+    "Summary: confirmatory satisfied_in_scope 0, violated_in_run 0, inconclusive 0, not_supported 0; retrospective satisfied_in_scope 1, violated_in_run 0, inconclusive 0, not_supported 0; exploratory satisfied_in_scope 0, violated_in_run 0, inconclusive 0, not_supported 0; diagnostic residual 0, stopped 0\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/evaluations/synthetic.example/20260102T030405+0000-<short manifest sha256 of synthetic 1>.json"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "atlas: check an unregistered record",
+  "argv": [
+   "atlas",
+   "check",
+   "atlas/example.toml",
+   "--capsule",
+   "synthetic"
+  ],
+  "prepare": [
+   "atlas record"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "synthetic.example v1: satisfied_in_scope (predicate); class independent; registration retrospective; claim level controlled; retrospective\n",
+    "  no registration snapshot beside the record\n",
+    "  snapshot not recomputed: snapshot inputs of experiment e1 are unreadable: [Errno 2] No such file or directory: '<workspace>/experiments/e1/traces/observer.trace'\n",
+    "  no rests_on entry, closure rule, bound parameter or run rests on a tree in the capsule\n",
+    "  stored as <workspace>/runs/evaluations/synthetic.example/20260102T030405+0000-<short manifest sha256 of synthetic 1>.json\n",
+    "Summary: confirmatory satisfied_in_scope 0, violated_in_run 0, inconclusive 0, not_supported 0; retrospective satisfied_in_scope 1, violated_in_run 0, inconclusive 0, not_supported 0; exploratory satisfied_in_scope 0, violated_in_run 0, inconclusive 0, not_supported 0; diagnostic residual 0, stopped 0\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/evaluations/synthetic.example/20260102T030405+0000-<short manifest sha256 of synthetic 1>.json"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "atlas: check --json",
+  "argv": [
+   "atlas",
+   "check",
+   "atlas/example.toml",
+   "--capsule",
+   "synthetic",
+   "--json"
+  ],
+  "prepare": [
+   "atlas record"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "{\n",
+    "  \"evaluations\": [\n",
+    "    {\n",
+    "      \"record\": \"synthetic.example\",\n",
+    "      \"record_version\": 1,\n",
+    "      \"statement\": \"an invented statement\",\n",
+    "      \"diagnostic\": false,\n",
+    "      \"verdict\": \"satisfied_in_scope\",\n",
+    "      \"reason\": \"predicate\",\n",
+    "      \"detail\": [],\n",
+    "      \"registration\": \"retrospective\",\n",
+    "      \"registration_notes\": [\n",
+    "        \"no registration snapshot beside the record\",\n",
+    "        \"snapshot not recomputed: snapshot inputs of experiment e1 are unreadable: [Errno 2] No such file or directory: '<workspace>/experiments/e1/traces/observer.trace'\"\n",
+    "      ],\n",
+    "      \"exploratory\": false,\n",
+    "      \"confirmatory\": false,\n",
+    "      \"claim_level\": \"controlled\",\n",
+    "      \"limitations\": [],\n",
+    "      \"assumed_answers\": [\n",
+    "        {\n",
+    "          \"rule\": \"analysis.abo_storm\",\n",
+    "          \"answer\": \"invented answer\",\n",
+    "          \"basis\": \"derived\",\n",
+    "          \"verification\": \"derived\",\n",
+    "          \"presented_as\": \"assumed\"\n",
+    "        }\n",
+    "      ],\n",
+    "      \"capsule\": {\n",
+    "        \"status\": \"VALID\",\n",
+    "        \"capsule_id\": \"<id of synthetic 1>\",\n",
+    "        \"manifest_sha256\": \"<manifest sha256 of synthetic 1>\",\n",
+    "        \"documentation\": \"incomplete\",\n",
+    "        \"annotations_sha256\": null,\n",
+    "        \"native_verification\": {\n",
+    "          \"20260101T000000Z-aaaaa0\": \"verified\",\n",
+    "          \"20260101T000001Z-aaaaa1\": \"verified\"\n",
+    "        }\n",
+    "      },\n",
+    "      \"register\": {\n",
+    "        \"capsule\": {\n",
+    "          \"sha256\": \"<sha256 of rules/prac.toml>\",\n",
+    "          \"version\": 2,\n",
+    "          \"contract\": \"0.3\"\n",
+    "        },\n",
+    "        \"evaluation\": {\n",
+    "          \"sha256\": \"<sha256 of rules/prac.toml>\",\n",
+    "          \"version\": 2,\n",
+    "          \"contract\": \"0.3\"\n",
+    "        },\n",
+    "        \"same\": true,\n",
+    "        \"rule_versions_changed\": []\n",
+    "      },\n",
+    "      \"expectation_class\": \"independent\",\n",
+    "      \"class_reasons\": [\n",
+    "        \"no rests_on entry, closure rule, bound parameter or run rests on a tree in the capsule\"\n",
+    "      ],\n",
+    "      \"would_be_class\": \"independent\",\n",
+    "      \"qualifiers\": [],\n",
+    "      \"jedec_rules\": {},\n",
+    "      \"parameters\": {\n",
+    "        \"E_abo_debug\": {},\n",
+    "        \"E4_abo_debug\": {}\n",
+    "      },\n",
+    "      \"registered_snapshot_sha256\": null,\n",
+    "      \"snapshot_sha256\": null,\n",
+    "      \"registration_checked\": true,\n",
+    "      \"applicability\": [],\n",
+    "      \"stored_as\": \"<workspace>/runs/evaluations/synthetic.example/20260102T030405+0000-<short manifest sha256 of synthetic 1>.json\"\n",
+    "    }\n",
+    "  ],\n",
+    "  \"summary\": {\n",
+    "    \"confirmatory\": {\n",
+    "      \"satisfied_in_scope\": 0,\n",
+    "      \"violated_in_run\": 0,\n",
+    "      \"inconclusive\": 0,\n",
+    "      \"not_supported\": 0\n",
+    "    },\n",
+    "    \"retrospective\": {\n",
+    "      \"satisfied_in_scope\": 1,\n",
+    "      \"violated_in_run\": 0,\n",
+    "      \"inconclusive\": 0,\n",
+    "      \"not_supported\": 0\n",
+    "    },\n",
+    "    \"exploratory\": {\n",
+    "      \"satisfied_in_scope\": 0,\n",
+    "      \"violated_in_run\": 0,\n",
+    "      \"inconclusive\": 0,\n",
+    "      \"not_supported\": 0\n",
+    "    },\n",
+    "    \"diagnostic\": {\n",
+    "      \"residual\": 0,\n",
+    "      \"stopped\": 0\n",
+    "    }\n",
+    "  }\n",
+    "}\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/evaluations/synthetic.example/20260102T030405+0000-<short manifest sha256 of synthetic 1>.json"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "atlas: check a violated record",
+  "argv": [
+   "atlas",
+   "check",
+   "atlas/example.toml",
+   "--capsule",
+   "synthetic"
+  ],
+  "prepare": [
+   "atlas record that fails"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "synthetic.example v1: violated_in_run (predicate); class independent; registration retrospective; claim level controlled; retrospective\n",
+    "  no registration snapshot beside the record\n",
+    "  snapshot not recomputed: snapshot inputs of experiment e1 are unreadable: [Errno 2] No such file or directory: '<workspace>/experiments/e1/traces/observer.trace'\n",
+    "  no rests_on entry, closure rule, bound parameter or run rests on a tree in the capsule\n",
+    "  stored as <workspace>/runs/evaluations/synthetic.example/20260102T030405+0000-<short manifest sha256 of synthetic 1>.json\n",
+    "Summary: confirmatory satisfied_in_scope 0, violated_in_run 0, inconclusive 0, not_supported 0; retrospective satisfied_in_scope 0, violated_in_run 1, inconclusive 0, not_supported 0; exploratory satisfied_in_scope 0, violated_in_run 0, inconclusive 0, not_supported 0; diagnostic residual 0, stopped 0\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/evaluations/synthetic.example/20260102T030405+0000-<short manifest sha256 of synthetic 1>.json"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "atlas: check a record without a window",
+  "argv": [
+   "atlas",
+   "check",
+   "atlas/example.toml",
+   "--capsule",
+   "synthetic"
+  ],
+  "prepare": [
+   "atlas record without a window"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "atlas: example.toml: measure phase: refresh_collision depends on W, which the record does not declare\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "atlas: check an altered capsule",
+  "argv": [
+   "atlas",
+   "check",
+   "atlas/example.toml",
+   "--capsule",
+   "synthetic"
+  ],
+  "prepare": [
+   "atlas record",
+   "altered capsule"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "synthetic.example v1: not_supported (capsule_invalid); class None; registration retrospective; claim level controlled; retrospective\n",
+    "  outputs/20260101T000001Z-aaaaa1.json: hash differs from the manifest\n",
+    "  stored as <workspace>/runs/evaluations/synthetic.example/20260102T030405+0000-<short manifest sha256 of synthetic 1>.json\n",
+    "Summary: confirmatory satisfied_in_scope 0, violated_in_run 0, inconclusive 0, not_supported 0; retrospective satisfied_in_scope 0, violated_in_run 0, inconclusive 0, not_supported 1; exploratory satisfied_in_scope 0, violated_in_run 0, inconclusive 0, not_supported 0; diagnostic residual 0, stopped 0\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/evaluations/synthetic.example/20260102T030405+0000-<short manifest sha256 of synthetic 1>.json"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "atlas: check an unknown capsule",
+  "argv": [
+   "atlas",
+   "check",
+   "atlas/example.toml",
+   "--capsule",
+   "missing"
+  ],
+  "prepare": [
+   "atlas record"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "atlas: no capsule named missing\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "atlas: check a malformed record",
+  "argv": [
+   "atlas",
+   "check",
+   "atlas/bad.toml",
+   "--capsule",
+   "synthetic"
+  ],
+  "prepare": [
+   "malformed record"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "atlas: bad.toml: id is missing or not a str; version is missing or not a int; statement is missing or not a str; diagnostic is missing or not a bool; registration is missing or not a str; experiment is missing or not a str; configurations is missing or not a list; rests_on is missing or not a list; measure is missing or not a list; predicate is missing or not a str; tolerance is missing or not a dict; failure_interpretation is missing or not a str\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "atlas: check without a capsule",
+  "argv": [
+   "atlas",
+   "check",
+   "atlas/example.toml"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "usage: dramdpnd atlas check [-h] --capsule NAME[/CAPSULE_ID] [--json]\n",
+    "                            RECORD [RECORD ...]\n",
+    "dramdpnd atlas check: error: the following arguments are required: --capsule\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "atlas: no action",
+  "argv": [
+   "atlas"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "usage: dramdpnd atlas [-h] {register,check} ...\n",
+    "dramdpnd atlas: error: the following arguments are required: action\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "atlas: --help",
+  "argv": [
+   "atlas",
+   "--help"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "usage: dramdpnd atlas [-h] {register,check} ...\n",
+    "\n",
+    "Register an expectation record or evaluate it against a capsule\n",
+    "(docs/contracts/capsules.md).\n",
+    "\n",
+    "positional arguments:\n",
+    "  {register,check}\n",
+    "    register        write the registration snapshot beside RECORD; never\n",
+    "                    overwrites one\n",
+    "    check           evaluate records against a capsule and store each\n",
+    "                    evaluation under runs/evaluations/\n",
+    "\n",
+    "options:\n",
+    "  -h, --help        show this help message and exit\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "atlas: check --help",
+  "argv": [
+   "atlas",
+   "check",
+   "--help"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "usage: dramdpnd atlas check [-h] --capsule NAME[/CAPSULE_ID] [--json]\n",
+    "                            RECORD [RECORD ...]\n",
+    "\n",
+    "positional arguments:\n",
+    "  RECORD\n",
+    "\n",
+    "options:\n",
+    "  -h, --help            show this help message and exit\n",
+    "  --capsule NAME[/CAPSULE_ID]\n",
+    "  --json\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "atlas: register --help",
+  "argv": [
+   "atlas",
+   "register",
+   "--help"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "usage: dramdpnd atlas register [-h] record\n",
+    "\n",
+    "positional arguments:\n",
+    "  record\n",
+    "\n",
+    "options:\n",
+    "  -h, --help  show this help message and exit\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": [],
+   "interpreter": "3.14"
+  }
+ },
+ {
+  "name": "atlas: check on a terminal",
+  "argv": [
+   "atlas",
+   "check",
+   "atlas/example.toml",
+   "--capsule",
+   "synthetic"
+  ],
+  "prepare": [
+   "atlas record"
+  ],
+  "terminal": [
+   "stdin",
+   "stdout",
+   "stderr"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "synthetic.example v1: satisfied_in_scope (predicate); class independent; registration retrospective; claim level controlled; retrospective\n",
+    "  no registration snapshot beside the record\n",
+    "  snapshot not recomputed: snapshot inputs of experiment e1 are unreadable: [Errno 2] No such file or directory: '<workspace>/experiments/e1/traces/observer.trace'\n",
+    "  no rests_on entry, closure rule, bound parameter or run rests on a tree in the capsule\n",
+    "  stored as <workspace>/runs/evaluations/synthetic.example/20260102T030405+0000-<short manifest sha256 of synthetic 1>.json\n",
+    "Summary: confirmatory satisfied_in_scope 0, violated_in_run 0, inconclusive 0, not_supported 0; retrospective satisfied_in_scope 1, violated_in_run 0, inconclusive 0, not_supported 0; exploratory satisfied_in_scope 0, violated_in_run 0, inconclusive 0, not_supported 0; diagnostic residual 0, stopped 0\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/evaluations/synthetic.example/20260102T030405+0000-<short manifest sha256 of synthetic 1>.json"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ }
+]

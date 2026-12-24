@@ -16,13 +16,13 @@
     "src/charts/timeline.ts": "274e1ba4550ac72cebdb21bf6acead8f4b5d78a6df77b6144e6b16e6dafc8ab2",
     "src/dom/element.ts": "87f0ea53c9db9ce31a99ced4f0370d088f493519f9d20dd0aebf818fefa7679c",
     "src/main.ts": "555107a47752cf02269b268cbe4b8174c2da85ee069963ea6ed4ca2105845157",
-    "src/model/decode.ts": "0051d275132707d3b68239fe19e3b7ec61fbe2783ba462291c0555842cc55fd2",
+    "src/model/decode.ts": "95b6e7244e1d057f20b36cad68970d5ffd4b95d9330d155fa2256c8ab50b14c8",
     "src/model/mark.ts": "2893974a4ebdf4d890da331b1ab5c3fcb0c94b9e554b711b4b8123e3fe584665",
     "src/model/routes.ts": "1fb6f3b1ae9494a52576dbb54b4ef3c8557b50ff75057c67b2884ab31eac4a7c",
-    "src/model/types.ts": "3859ba076e0d8b4e9c9a16ed353e8685d357c1dde757ff65548e99997084d895",
+    "src/model/types.ts": "e4c83066ef0ebc75509e217613e13d5970801519872bc84051e4386276597172",
     "src/screens/blocks.ts": "026d12cb7371774098b6b2132e1d51b58854dd4cec02c71f5320105eedc4740e",
     "src/screens/comparison.ts": "55e4a4f3a78f47c793bab594510459161cd8526fd774cc43a028bd7ce30cb8c9",
-    "src/screens/episode.ts": "629ecc0382e5ea42cc682cf7f48ee99dc2df236edfa1aa393f2b61e9898b3d75",
+    "src/screens/episode.ts": "46e90efd0673bcacd0b9a41d53b75684e024f5a85f2c48e44ef7d94f7d1d1d04",
     "src/screens/evidence.ts": "93aae720dfd64606da4fc170e09cbe8a3c6e3d7d535adc39c434723eb7fc0237",
     "src/screens/evidence_bar.ts": "34bfa1614190717df61f49582c6193f9f4ec1879fc1b992d4157593c70b4aebf",
     "src/screens/measure.ts": "39a410b2edd447e440c957a8696bfa7a3dca9178d1539eb9f629dbf4910a7b9e",
@@ -36,7 +36,7 @@
     "tsconfig.json": "32b19167eaf3235d7f52b8f779b95239008f2a27d284f0d0c4a9b0e89b9f7563"
   },
   "outputs": {
-    "renderer.js": "28cce47a42690e4307d4297de40c6dad8e277f5df1d90845c637265fa82f2066",
+    "renderer.js": "9336e55c8af55147b160b34bfb3eaa0d64e804155e542934651f5f193be2d993",
     "renderer.css": "836c0c658cddd65aca5e17e4018e561ca6246e4eb2838a2dfdb77269a69f59ea"
   }
 }

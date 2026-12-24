@@ -1,0 +1,1915 @@
+[
+ {
+  "name": "runs: runs",
+  "argv": [
+   "runs"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "artifact  run ID                       execution    evidence     started UTC\n",
+    "wmb       plain                        SUCCESS      VALID        2026-01-01T00:00:00Z\n",
+    "wmb       other-revision               SUCCESS      UNSUPPORTED  2026-01-01T00:00:00Z\n",
+    "wmb       no-metadata                  UNKNOWN      UNVERIFIED   -\n",
+    "wmb       legacy                       SUCCESS      UNVERIFIED   2026-01-01T00:00:00Z\n",
+    "wmb       incomplete                   INCOMPLETE   INCOMPLETE   2026-01-01T00:00:00Z\n",
+    "wmb       failed                       FAILED       INVALID      2026-01-01T00:00:00Z\n",
+    "wmb       altered                      SUCCESS      INVALID      2026-01-01T00:00:00Z\n",
+    "wmb       20260101T000001Z-aaaaa1      SUCCESS      VALID        2026-01-01T00:00:00Z\n",
+    "wmb       20260101T000000Z-aaaaa0      SUCCESS      VALID        2026-01-01T00:00:00Z\n",
+    "ramulator binary                       SUCCESS      VALID        2026-01-01T00:00:00Z\n",
+    "qprac     other-tree                   SUCCESS      VALID        2026-01-01T00:00:00Z\n",
+    "chronus   no-clock                     SUCCESS      VALID        2026-01-01T00:00:00Z\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: runs on a terminal",
+  "argv": [
+   "runs"
+  ],
+  "terminal": [
+   "stdin",
+   "stdout",
+   "stderr"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "artifact  run ID                       execution    evidence     started UTC\n",
+    "wmb       plain                        SUCCESS      VALID        2026-01-01T00:00:00Z\n",
+    "wmb       other-revision               SUCCESS      UNSUPPORTED  2026-01-01T00:00:00Z\n",
+    "wmb       no-metadata                  UNKNOWN      UNVERIFIED   -\n",
+    "wmb       legacy                       SUCCESS      UNVERIFIED   2026-01-01T00:00:00Z\n",
+    "wmb       incomplete                   INCOMPLETE   INCOMPLETE   2026-01-01T00:00:00Z\n",
+    "wmb       failed                       FAILED       INVALID      2026-01-01T00:00:00Z\n",
+    "wmb       altered                      SUCCESS      INVALID      2026-01-01T00:00:00Z\n",
+    "wmb       20260101T000001Z-aaaaa1      SUCCESS      VALID        2026-01-01T00:00:00Z\n",
+    "wmb       20260101T000000Z-aaaaa0      SUCCESS      VALID        2026-01-01T00:00:00Z\n",
+    "ramulator binary                       SUCCESS      VALID        2026-01-01T00:00:00Z\n",
+    "qprac     other-tree                   SUCCESS      VALID        2026-01-01T00:00:00Z\n",
+    "chronus   no-clock                     SUCCESS      VALID        2026-01-01T00:00:00Z\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: runs behind a link",
+  "argv": [
+   "runs"
+  ],
+  "prepare": [
+   "linked runs"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "artifact  run ID                       execution    evidence     started UTC\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: inspect 20260101T000000Z-aaaaa0",
+  "argv": [
+   "inspect",
+   "20260101T000000Z-aaaaa0"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Run: 20260101T000000Z-aaaaa0 (wmb)\n",
+    "Execution: SUCCESS; evidence: VALID; schema: 2\n",
+    "Source: https://example.invalid/wmb @ c4809a89299f47d7f02b7f922453cd8f7647e479\n",
+    "Executable: synthetic sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "Environment: test image=sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
+    "Configuration: config.yaml; resolved runtime configuration: unavailable\n",
+    "Host wall time: 2.0 s; process exit: 0\n",
+    "Native files:\n",
+    "  commands/trace.ch0 (11987 bytes)\n",
+    "  latency.txt (585 bytes)\n",
+    "  stderr.txt (0 bytes)\n",
+    "  stdout.txt (35699 bytes)\n",
+    "Native statistics: 9 keys in stdout.txt\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: verify 20260101T000000Z-aaaaa0",
+  "argv": [
+   "verify",
+   "20260101T000000Z-aaaaa0"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "wmb/20260101T000000Z-aaaaa0: VALID\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: inspect plain",
+  "argv": [
+   "inspect",
+   "plain"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Run: plain (wmb)\n",
+    "Execution: SUCCESS; evidence: VALID; schema: 2\n",
+    "Source: https://example.invalid/wmb @ c4809a89299f47d7f02b7f922453cd8f7647e479\n",
+    "Executable: synthetic sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "Environment: test image=sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
+    "Configuration: config.yaml; resolved runtime configuration: unavailable\n",
+    "Host wall time: 2.0 s; process exit: 0\n",
+    "Native files:\n",
+    "  commands/trace.ch0 (95 bytes)\n",
+    "  stdout.txt (139 bytes)\n",
+    "Native statistics: 4 keys in stdout.txt\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: verify plain",
+  "argv": [
+   "verify",
+   "plain"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "wmb/plain: VALID\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: inspect legacy",
+  "argv": [
+   "inspect",
+   "legacy"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Run: legacy (wmb)\n",
+    "Execution: LEGACY; evidence: UNVERIFIED; schema: 1\n",
+    "Source: https://example.invalid/wmb @ c4809a89299f47d7f02b7f922453cd8f7647e479\n",
+    "Executable: synthetic sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "Environment: unavailable image=unavailable\n",
+    "Configuration: config.yaml; resolved runtime configuration: unavailable\n",
+    "Host wall time: 2.0 s; process exit: 0\n",
+    "Native files:\n",
+    "  commands/trace.ch0 (95 bytes)\n",
+    "  stdout.txt (139 bytes)\n",
+    "Native statistics: 4 keys in stdout.txt\n",
+    "Evidence issue: legacy metadata has no output hashes\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: verify legacy",
+  "argv": [
+   "verify",
+   "legacy"
+  ],
+  "result": {
+   "exit_code": 1,
+   "stdout": [
+    "wmb/legacy: UNVERIFIED\n",
+    "  legacy metadata has no output hashes\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: inspect failed",
+  "argv": [
+   "inspect",
+   "failed"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Run: failed (wmb)\n",
+    "Execution: FAILED; evidence: INVALID; schema: 2\n",
+    "Source: https://example.invalid/wmb @ c4809a89299f47d7f02b7f922453cd8f7647e479\n",
+    "Executable: synthetic sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "Environment: test image=sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
+    "Configuration: config.yaml; resolved runtime configuration: unavailable\n",
+    "Host wall time: 2.0 s; process exit: 124\n",
+    "Native files:\n",
+    "  commands/trace.ch0 (95 bytes)\n",
+    "  stderr.txt (29 bytes)\n",
+    "  stdout.txt (139 bytes)\n",
+    "Native statistics: 4 keys in stdout.txt\n",
+    "Evidence issue: simulator exited 124\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: verify failed",
+  "argv": [
+   "verify",
+   "failed"
+  ],
+  "result": {
+   "exit_code": 1,
+   "stdout": [
+    "wmb/failed: INVALID\n",
+    "  simulator exited 124\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: inspect incomplete",
+  "argv": [
+   "inspect",
+   "incomplete"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Run: incomplete (wmb)\n",
+    "Execution: INCOMPLETE; evidence: INCOMPLETE; schema: 2\n",
+    "Source: https://example.invalid/wmb @ c4809a89299f47d7f02b7f922453cd8f7647e479\n",
+    "Executable: synthetic sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "Environment: test image=sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
+    "Configuration: config.yaml; resolved runtime configuration: unavailable\n",
+    "Host wall time: 2.0 s; process exit: None\n",
+    "Native files:\n",
+    "  commands/trace.ch0 (95 bytes)\n",
+    "  stdout.txt (139 bytes)\n",
+    "Native statistics: 4 keys in stdout.txt\n",
+    "Evidence issue: execution did not finalize its evidence\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: verify incomplete",
+  "argv": [
+   "verify",
+   "incomplete"
+  ],
+  "result": {
+   "exit_code": 1,
+   "stdout": [
+    "wmb/incomplete: INCOMPLETE\n",
+    "  execution did not finalize its evidence\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: inspect altered",
+  "argv": [
+   "inspect",
+   "altered"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Run: altered (wmb)\n",
+    "Execution: SUCCESS; evidence: INVALID; schema: 2\n",
+    "Source: https://example.invalid/wmb @ c4809a89299f47d7f02b7f922453cd8f7647e479\n",
+    "Executable: synthetic sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "Environment: test image=sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
+    "Configuration: config.yaml; resolved runtime configuration: unavailable\n",
+    "Host wall time: 2.0 s; process exit: 0\n",
+    "Native files:\n",
+    "  commands/trace.ch0 (95 bytes)\n",
+    "  stdout.txt (150 bytes)\n",
+    "Native statistics: 5 keys in stdout.txt\n",
+    "Evidence issue: output hash mismatch: stdout.txt\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: verify altered",
+  "argv": [
+   "verify",
+   "altered"
+  ],
+  "result": {
+   "exit_code": 1,
+   "stdout": [
+    "wmb/altered: INVALID\n",
+    "  output hash mismatch: stdout.txt\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: inspect no-metadata",
+  "argv": [
+   "inspect",
+   "no-metadata"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Run: no-metadata (wmb)\n",
+    "Execution: UNKNOWN; evidence: UNVERIFIED; schema: absent\n",
+    "Source: unavailable @ unavailable\n",
+    "Executable: unavailable sha256=unavailable\n",
+    "Environment: unavailable image=unavailable\n",
+    "Configuration: unavailable; resolved runtime configuration: unavailable\n",
+    "Host wall time: unavailable s; process exit: unavailable\n",
+    "Native files:\n",
+    "Native statistics: unavailable (missing or unsafe evidence file: stdout.txt)\n",
+    "Evidence issue: metadata.json is absent\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: verify no-metadata",
+  "argv": [
+   "verify",
+   "no-metadata"
+  ],
+  "result": {
+   "exit_code": 1,
+   "stdout": [
+    "wmb/no-metadata: UNVERIFIED\n",
+    "  metadata.json is absent\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: inspect other-revision",
+  "argv": [
+   "inspect",
+   "other-revision"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Run: other-revision (wmb)\n",
+    "Execution: SUCCESS; evidence: UNSUPPORTED; schema: 2\n",
+    "Source: https://example.invalid/wmb @ 0000000000000000000000000000000000000000\n",
+    "Executable: synthetic sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "Environment: test image=sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
+    "Configuration: config.yaml; resolved runtime configuration: unavailable\n",
+    "Host wall time: 2.0 s; process exit: 0\n",
+    "Native files:\n",
+    "  commands/trace.ch0 (95 bytes)\n",
+    "  stdout.txt (139 bytes)\n",
+    "Native statistics: 4 keys in stdout.txt\n",
+    "Evidence issue: source revision is not a validated trace format pin\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: verify other-revision",
+  "argv": [
+   "verify",
+   "other-revision"
+  ],
+  "result": {
+   "exit_code": 1,
+   "stdout": [
+    "wmb/other-revision: UNSUPPORTED\n",
+    "  source revision is not a validated trace format pin\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: inspect binary",
+  "argv": [
+   "inspect",
+   "binary"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "Run: binary (ramulator)\n",
+    "Execution: SUCCESS; evidence: VALID; schema: 2\n",
+    "Source: https://example.invalid/ramulator @ 7bead6cb7c4b03e095c6d4769ae3181a8e0bf6da\n",
+    "Executable: synthetic sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "Environment: test image=sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
+    "Configuration: config.py; resolved runtime configuration: unavailable\n",
+    "Host wall time: 2.0 s; process exit: 0\n",
+    "Native files:\n",
+    "  commands.ram2bin (192 bytes)\n",
+    "  stats.json (49 bytes)\n",
+    "Native statistics: 2 keys in stats.json\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: verify binary",
+  "argv": [
+   "verify",
+   "binary"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "ramulator/binary: VALID\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: analyze",
+  "argv": [
+   "analyze",
+   "plain"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "{\n",
+    "  \"run_id\": \"plain\",\n",
+    "  \"artifact\": \"wmb\",\n",
+    "  \"evidence_status\": \"VALID\",\n",
+    "  \"trace_format\": \"native text\",\n",
+    "  \"clock_domain\": \"controller cycles\",\n",
+    "  \"tCK_ps\": 625,\n",
+    "  \"event_count\": 3,\n",
+    "  \"first_cycle\": 10,\n",
+    "  \"last_cycle\": 30,\n",
+    "  \"span_cycles\": 20,\n",
+    "  \"bank_addressed_commands\": 3,\n",
+    "  \"command_counts\": {\n",
+    "    \"ACT\": 1,\n",
+    "    \"PRE\": 1,\n",
+    "    \"RD\": 1\n",
+    "  },\n",
+    "  \"logical_bank_counts\": {\n",
+    "    \"0/0/0/1\": 3\n",
+    "  },\n",
+    "  \"measurements\": {\n",
+    "    \"recorded_commands\": 3,\n",
+    "    \"recorded_activations\": 1,\n",
+    "    \"observed_span_cycles\": 20,\n",
+    "    \"observed_span_ns\": 12.5,\n",
+    "    \"logical_bank_activity\": {\n",
+    "      \"0/0/0/1\": 3\n",
+    "    },\n",
+    "    \"logical_bank_command_share\": {\n",
+    "      \"0/0/0/1\": 100.0\n",
+    "    }\n",
+    "  },\n",
+    "  \"measurement_definitions\": {\n",
+    "    \"recorded_commands\": {\n",
+    "      \"meaning\": \"Number of parsed command records in the native trace\",\n",
+    "      \"unit\": \"commands\",\n",
+    "      \"method\": \"count every validated native record\",\n",
+    "      \"clock_domain\": null,\n",
+    "      \"limitation\": \"Not a request count or full service count\"\n",
+    "    },\n",
+    "    \"recorded_activations\": {\n",
+    "      \"meaning\": \"Number of native ACT command records\",\n",
+    "      \"unit\": \"commands\",\n",
+    "      \"method\": \"count records whose native command is exactly ACT\",\n",
+    "      \"clock_domain\": null,\n",
+    "      \"limitation\": \"No physical activation or fault probability is inferred\"\n",
+    "    },\n",
+    "    \"observed_span_cycles\": {\n",
+    "      \"meaning\": \"Difference between the last and first recorded command clocks\",\n",
+    "      \"unit\": \"controller cycles\",\n",
+    "      \"method\": \"last recorded cycle minus first recorded cycle\",\n",
+    "      \"clock_domain\": \"controller\",\n",
+    "      \"limitation\": \"Not total simulation time or unavailable service time\"\n",
+    "    },\n",
+    "    \"observed_span_ns\": {\n",
+    "      \"meaning\": \"Physical-time span between the first and last recorded commands under the validated model clock\",\n",
+    "      \"unit\": \"ns\",\n",
+    "      \"method\": \"observed_span_cycles times model tCK_ps divided by 1000\",\n",
+    "      \"clock_domain\": \"controller/DRAM\",\n",
+    "      \"limitation\": \"Available only for a recognized speed preset in the hashed run input or native RAM2BIN timing\"\n",
+    "    },\n",
+    "    \"logical_bank_activity\": {\n",
+    "      \"meaning\": \"Recorded commands with complete logical channel, rank, bank-group, and bank coordinates\",\n",
+    "      \"unit\": \"commands per logical bank\",\n",
+    "      \"method\": \"group validated command records by their first four address components\",\n",
+    "      \"clock_domain\": null,\n",
+    "      \"limitation\": \"Not physical die layout; commands without a bank coordinate are excluded\"\n",
+    "    },\n",
+    "    \"logical_bank_command_share\": {\n",
+    "      \"meaning\": \"Share of bank-addressed issued commands recorded for each observed logical bank\",\n",
+    "      \"unit\": \"% of bank-addressed commands\",\n",
+    "      \"method\": \"divide each logical bank's command count by the sum of command counts with complete bank coordinates\",\n",
+    "      \"clock_domain\": null,\n",
+    "      \"limitation\": \"Not bank-time utilization; observed means at least one bank-addressed command in this trace\"\n",
+    "    }\n",
+    "  },\n",
+    "  \"native_statistics\": [\n",
+    "    {\n",
+    "      \"scope\": \"Frontend\",\n",
+    "      \"key\": \"insts_recorded_core_0\",\n",
+    "      \"value\": 512,\n",
+    "      \"line\": 2\n",
+    "    },\n",
+    "    {\n",
+    "      \"scope\": \"MemorySystem\",\n",
+    "      \"key\": \"total_num_read_requests\",\n",
+    "      \"value\": 1,\n",
+    "      \"line\": 4\n",
+    "    },\n",
+    "    {\n",
+    "      \"scope\": \"MemorySystem\",\n",
+    "      \"key\": \"total_num_write_requests\",\n",
+    "      \"value\": 0,\n",
+    "      \"line\": 5\n",
+    "    },\n",
+    "    {\n",
+    "      \"scope\": \"MemorySystem\",\n",
+    "      \"key\": \"memory_system_cycles\",\n",
+    "      \"value\": 40,\n",
+    "      \"line\": 6\n",
+    "    }\n",
+    "  ],\n",
+    "  \"statistics_source\": \"stdout.txt\",\n",
+    "  \"sample_events\": [\n",
+    "    {\n",
+    "      \"cycle\": 10,\n",
+    "      \"command\": \"ACT\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        0,\n",
+    "        1,\n",
+    "        7,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 4096,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 1\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 20,\n",
+    "      \"command\": \"RD\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        0,\n",
+    "        1,\n",
+    "        7,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 4096,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 2\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 30,\n",
+    "      \"command\": \"PRE\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        0,\n",
+    "        1,\n",
+    "        7,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 4096,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 3\n",
+    "    }\n",
+    "  ],\n",
+    "  \"limitations\": [\n",
+    "    \"Issued commands do not represent every accepted or completed memory request.\",\n",
+    "    \"Logical resource identifiers do not establish physical die positions.\"\n",
+    "  ]\n",
+    "}\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/event-cache/<entry>"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: analyze a run with recoveries",
+  "argv": [
+   "analyze",
+   "20260101T000000Z-aaaaa0"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "{\n",
+    "  \"run_id\": \"20260101T000000Z-aaaaa0\",\n",
+    "  \"artifact\": \"wmb\",\n",
+    "  \"evidence_status\": \"VALID\",\n",
+    "  \"trace_format\": \"native text\",\n",
+    "  \"clock_domain\": \"controller cycles\",\n",
+    "  \"tCK_ps\": 625,\n",
+    "  \"event_count\": 294,\n",
+    "  \"first_cycle\": 1000,\n",
+    "  \"last_cycle\": 87918,\n",
+    "  \"span_cycles\": 86918,\n",
+    "  \"bank_addressed_commands\": 218,\n",
+    "  \"command_counts\": {\n",
+    "    \"ACT\": 109,\n",
+    "    \"PREA\": 24,\n",
+    "    \"RD\": 109,\n",
+    "    \"REFab\": 28,\n",
+    "    \"RFMab\": 24\n",
+    "  },\n",
+    "  \"logical_bank_counts\": {\n",
+    "    \"0/0/4/3\": 218\n",
+    "  },\n",
+    "  \"measurements\": {\n",
+    "    \"recorded_commands\": 294,\n",
+    "    \"recorded_activations\": 109,\n",
+    "    \"observed_span_cycles\": 86918,\n",
+    "    \"observed_span_ns\": 54323.75,\n",
+    "    \"logical_bank_activity\": {\n",
+    "      \"0/0/4/3\": 218\n",
+    "    },\n",
+    "    \"logical_bank_command_share\": {\n",
+    "      \"0/0/4/3\": 100.0\n",
+    "    }\n",
+    "  },\n",
+    "  \"measurement_definitions\": {\n",
+    "    \"recorded_commands\": {\n",
+    "      \"meaning\": \"Number of parsed command records in the native trace\",\n",
+    "      \"unit\": \"commands\",\n",
+    "      \"method\": \"count every validated native record\",\n",
+    "      \"clock_domain\": null,\n",
+    "      \"limitation\": \"Not a request count or full service count\"\n",
+    "    },\n",
+    "    \"recorded_activations\": {\n",
+    "      \"meaning\": \"Number of native ACT command records\",\n",
+    "      \"unit\": \"commands\",\n",
+    "      \"method\": \"count records whose native command is exactly ACT\",\n",
+    "      \"clock_domain\": null,\n",
+    "      \"limitation\": \"No physical activation or fault probability is inferred\"\n",
+    "    },\n",
+    "    \"observed_span_cycles\": {\n",
+    "      \"meaning\": \"Difference between the last and first recorded command clocks\",\n",
+    "      \"unit\": \"controller cycles\",\n",
+    "      \"method\": \"last recorded cycle minus first recorded cycle\",\n",
+    "      \"clock_domain\": \"controller\",\n",
+    "      \"limitation\": \"Not total simulation time or unavailable service time\"\n",
+    "    },\n",
+    "    \"observed_span_ns\": {\n",
+    "      \"meaning\": \"Physical-time span between the first and last recorded commands under the validated model clock\",\n",
+    "      \"unit\": \"ns\",\n",
+    "      \"method\": \"observed_span_cycles times model tCK_ps divided by 1000\",\n",
+    "      \"clock_domain\": \"controller/DRAM\",\n",
+    "      \"limitation\": \"Available only for a recognized speed preset in the hashed run input or native RAM2BIN timing\"\n",
+    "    },\n",
+    "    \"logical_bank_activity\": {\n",
+    "      \"meaning\": \"Recorded commands with complete logical channel, rank, bank-group, and bank coordinates\",\n",
+    "      \"unit\": \"commands per logical bank\",\n",
+    "      \"method\": \"group validated command records by their first four address components\",\n",
+    "      \"clock_domain\": null,\n",
+    "      \"limitation\": \"Not physical die layout; commands without a bank coordinate are excluded\"\n",
+    "    },\n",
+    "    \"logical_bank_command_share\": {\n",
+    "      \"meaning\": \"Share of bank-addressed issued commands recorded for each observed logical bank\",\n",
+    "      \"unit\": \"% of bank-addressed commands\",\n",
+    "      \"method\": \"divide each logical bank's command count by the sum of command counts with complete bank coordinates\",\n",
+    "      \"clock_domain\": null,\n",
+    "      \"limitation\": \"Not bank-time utilization; observed means at least one bank-addressed command in this trace\"\n",
+    "    }\n",
+    "  },\n",
+    "  \"native_statistics\": [\n",
+    "    {\n",
+    "      \"scope\": \"Frontend\",\n",
+    "      \"key\": \"insts_recorded_core_0\",\n",
+    "      \"value\": 160,\n",
+    "      \"line\": 965\n",
+    "    },\n",
+    "    {\n",
+    "      \"scope\": \"Frontend\",\n",
+    "      \"key\": \"cycles_recorded_core_0\",\n",
+    "      \"value\": 40000,\n",
+    "      \"line\": 966\n",
+    "    },\n",
+    "    {\n",
+    "      \"scope\": \"Frontend\",\n",
+    "      \"key\": \"insts_recorded_core_1\",\n",
+    "      \"value\": 64,\n",
+    "      \"line\": 967\n",
+    "    },\n",
+    "    {\n",
+    "      \"scope\": \"Frontend\",\n",
+    "      \"key\": \"cycles_recorded_core_1\",\n",
+    "      \"value\": 40000,\n",
+    "      \"line\": 968\n",
+    "    },\n",
+    "    {\n",
+    "      \"scope\": \"Frontend\",\n",
+    "      \"key\": \"insts_recorded_core_2\",\n",
+    "      \"value\": 30,\n",
+    "      \"line\": 969\n",
+    "    },\n",
+    "    {\n",
+    "      \"scope\": \"Frontend\",\n",
+    "      \"key\": \"cycles_recorded_core_2\",\n",
+    "      \"value\": 40000,\n",
+    "      \"line\": 970\n",
+    "    },\n",
+    "    {\n",
+    "      \"scope\": \"MemorySystem\",\n",
+    "      \"key\": \"total_num_read_requests\",\n",
+    "      \"value\": 147,\n",
+    "      \"line\": 972\n",
+    "    },\n",
+    "    {\n",
+    "      \"scope\": \"MemorySystem\",\n",
+    "      \"key\": \"total_num_write_requests\",\n",
+    "      \"value\": 0,\n",
+    "      \"line\": 973\n",
+    "    },\n",
+    "    {\n",
+    "      \"scope\": \"MemorySystem\",\n",
+    "      \"key\": \"memory_system_cycles\",\n",
+    "      \"value\": 94993,\n",
+    "      \"line\": 974\n",
+    "    }\n",
+    "  ],\n",
+    "  \"statistics_source\": \"stdout.txt\",\n",
+    "  \"sample_events\": [\n",
+    "    {\n",
+    "      \"cycle\": 1000,\n",
+    "      \"command\": \"ACT\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1000,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262145216,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 1\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1025,\n",
+    "      \"command\": \"RD\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1000,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262145216,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 2\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1100,\n",
+    "      \"command\": \"ACT\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1001,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262407360,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 3\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1125,\n",
+    "      \"command\": \"RD\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1001,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262407360,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 4\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1200,\n",
+    "      \"command\": \"ACT\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1002,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262669504,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 5\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1225,\n",
+    "      \"command\": \"RD\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1002,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262669504,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 6\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1300,\n",
+    "      \"command\": \"ACT\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1003,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262931648,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 7\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1325,\n",
+    "      \"command\": \"RD\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1003,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262931648,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 8\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1400,\n",
+    "      \"command\": \"ACT\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1000,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262145216,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 9\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1425,\n",
+    "      \"command\": \"RD\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1000,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262145216,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 10\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1500,\n",
+    "      \"command\": \"ACT\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1001,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262407360,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 11\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1525,\n",
+    "      \"command\": \"RD\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1001,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262407360,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 12\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1600,\n",
+    "      \"command\": \"ACT\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1002,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262669504,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 13\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1625,\n",
+    "      \"command\": \"RD\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1002,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262669504,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 14\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1700,\n",
+    "      \"command\": \"ACT\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1003,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262931648,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 15\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1725,\n",
+    "      \"command\": \"RD\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1003,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262931648,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 16\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1800,\n",
+    "      \"command\": \"ACT\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1000,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262145216,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 17\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1825,\n",
+    "      \"command\": \"RD\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1000,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262145216,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 18\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1900,\n",
+    "      \"command\": \"ACT\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1001,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262407360,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 19\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 1925,\n",
+    "      \"command\": \"RD\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1001,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262407360,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 20\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 2000,\n",
+    "      \"command\": \"ACT\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1002,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262669504,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 21\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 2025,\n",
+    "      \"command\": \"RD\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1002,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262669504,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 22\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 2100,\n",
+    "      \"command\": \"ACT\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1003,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262931648,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 23\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 2125,\n",
+    "      \"command\": \"RD\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        4,\n",
+    "        3,\n",
+    "        1003,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 262931648,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 24\n",
+    "    }\n",
+    "  ],\n",
+    "  \"limitations\": [\n",
+    "    \"Issued commands do not represent every accepted or completed memory request.\",\n",
+    "    \"Logical resource identifiers do not establish physical die positions.\"\n",
+    "  ]\n",
+    "}\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/event-cache/<entry>"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: analyze --summary",
+  "argv": [
+   "analyze",
+   "20260101T000000Z-aaaaa0",
+   "--summary"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "wmb/20260101T000000Z-aaaaa0: evidence VALID (native text)\n",
+    "Recorded commands: 294; ACT: 109; observed span: 86918 controller cycles\n",
+    "Model period: 625 ps; span: 54323.75 ns\n",
+    "Native commands: ACT=109, PREA=24, RD=109, REFab=28, RFMab=24\n",
+    "Native statistics: 9 entries from stdout.txt\n",
+    "Source evidence: commands/trace.ch0\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/event-cache/<entry>"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: analyze without a clock --summary",
+  "argv": [
+   "analyze",
+   "no-clock",
+   "--summary"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "chronus/no-clock: evidence VALID (native text)\n",
+    "Recorded commands: 3; ACT: 1; observed span: 20 controller cycles\n",
+    "Model period: unavailable ps; span: unavailable ns\n",
+    "Native commands: ACT=1, PRE=1, RD=1\n",
+    "Native statistics: 4 entries from stdout.txt\n",
+    "Source evidence: commands/trace.ch0\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/event-cache/<entry>"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: analyze a binary trace",
+  "argv": [
+   "analyze",
+   "binary"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "{\n",
+    "  \"run_id\": \"binary\",\n",
+    "  \"artifact\": \"ramulator\",\n",
+    "  \"evidence_status\": \"VALID\",\n",
+    "  \"trace_format\": \"RAM2BIN 1.2\",\n",
+    "  \"clock_domain\": \"controller cycles\",\n",
+    "  \"tCK_ps\": 625,\n",
+    "  \"event_count\": 2,\n",
+    "  \"first_cycle\": 10,\n",
+    "  \"last_cycle\": 20,\n",
+    "  \"span_cycles\": 10,\n",
+    "  \"bank_addressed_commands\": 0,\n",
+    "  \"command_counts\": {\n",
+    "    \"ACT\": 1,\n",
+    "    \"RD\": 1\n",
+    "  },\n",
+    "  \"logical_bank_counts\": {},\n",
+    "  \"measurements\": {\n",
+    "    \"recorded_commands\": 2,\n",
+    "    \"recorded_activations\": 1,\n",
+    "    \"observed_span_cycles\": 10,\n",
+    "    \"observed_span_ns\": 6.25,\n",
+    "    \"logical_bank_activity\": {},\n",
+    "    \"logical_bank_command_share\": {}\n",
+    "  },\n",
+    "  \"measurement_definitions\": {\n",
+    "    \"recorded_commands\": {\n",
+    "      \"meaning\": \"Number of parsed command records in the native trace\",\n",
+    "      \"unit\": \"commands\",\n",
+    "      \"method\": \"count every validated native record\",\n",
+    "      \"clock_domain\": null,\n",
+    "      \"limitation\": \"Not a request count or full service count\"\n",
+    "    },\n",
+    "    \"recorded_activations\": {\n",
+    "      \"meaning\": \"Number of native ACT command records\",\n",
+    "      \"unit\": \"commands\",\n",
+    "      \"method\": \"count records whose native command is exactly ACT\",\n",
+    "      \"clock_domain\": null,\n",
+    "      \"limitation\": \"No physical activation or fault probability is inferred\"\n",
+    "    },\n",
+    "    \"observed_span_cycles\": {\n",
+    "      \"meaning\": \"Difference between the last and first recorded command clocks\",\n",
+    "      \"unit\": \"controller cycles\",\n",
+    "      \"method\": \"last recorded cycle minus first recorded cycle\",\n",
+    "      \"clock_domain\": \"controller\",\n",
+    "      \"limitation\": \"Not total simulation time or unavailable service time\"\n",
+    "    },\n",
+    "    \"observed_span_ns\": {\n",
+    "      \"meaning\": \"Physical-time span between the first and last recorded commands under the validated model clock\",\n",
+    "      \"unit\": \"ns\",\n",
+    "      \"method\": \"observed_span_cycles times model tCK_ps divided by 1000\",\n",
+    "      \"clock_domain\": \"controller/DRAM\",\n",
+    "      \"limitation\": \"Available only for a recognized speed preset in the hashed run input or native RAM2BIN timing\"\n",
+    "    },\n",
+    "    \"logical_bank_activity\": {\n",
+    "      \"meaning\": \"Recorded commands with complete logical channel, rank, bank-group, and bank coordinates\",\n",
+    "      \"unit\": \"commands per logical bank\",\n",
+    "      \"method\": \"group validated command records by their first four address components\",\n",
+    "      \"clock_domain\": null,\n",
+    "      \"limitation\": \"Not physical die layout; commands without a bank coordinate are excluded\"\n",
+    "    },\n",
+    "    \"logical_bank_command_share\": {\n",
+    "      \"meaning\": \"Share of bank-addressed issued commands recorded for each observed logical bank\",\n",
+    "      \"unit\": \"% of bank-addressed commands\",\n",
+    "      \"method\": \"divide each logical bank's command count by the sum of command counts with complete bank coordinates\",\n",
+    "      \"clock_domain\": null,\n",
+    "      \"limitation\": \"Not bank-time utilization; observed means at least one bank-addressed command in this trace\"\n",
+    "    }\n",
+    "  },\n",
+    "  \"native_statistics\": {\n",
+    "    \"frontend\": {},\n",
+    "    \"memory_system\": {\n",
+    "      \"cycles\": 40\n",
+    "    }\n",
+    "  },\n",
+    "  \"statistics_source\": \"stats.json\",\n",
+    "  \"sample_events\": [\n",
+    "    {\n",
+    "      \"cycle\": 10,\n",
+    "      \"command\": \"ACT\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        1\n",
+    "      ],\n",
+    "      \"levels\": [\n",
+    "        \"channel\",\n",
+    "        \"rank\"\n",
+    "      ],\n",
+    "      \"tCK_ps\": 625,\n",
+    "      \"source\": \"commands.ram2bin\",\n",
+    "      \"entry_index\": 1,\n",
+    "      \"channel_id\": 0\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 20,\n",
+    "      \"command\": \"RD\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        1\n",
+    "      ],\n",
+    "      \"levels\": [\n",
+    "        \"channel\",\n",
+    "        \"rank\"\n",
+    "      ],\n",
+    "      \"tCK_ps\": 625,\n",
+    "      \"source\": \"commands.ram2bin\",\n",
+    "      \"entry_index\": 2,\n",
+    "      \"channel_id\": 0\n",
+    "    }\n",
+    "  ],\n",
+    "  \"limitations\": [\n",
+    "    \"Issued commands do not represent every accepted or completed memory request.\",\n",
+    "    \"Logical resource identifiers do not establish physical die positions.\"\n",
+    "  ]\n",
+    "}\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: analyze on a terminal",
+  "argv": [
+   "analyze",
+   "plain"
+  ],
+  "terminal": [
+   "stdin",
+   "stdout",
+   "stderr"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "{\n",
+    "  \"run_id\": \"plain\",\n",
+    "  \"artifact\": \"wmb\",\n",
+    "  \"evidence_status\": \"VALID\",\n",
+    "  \"trace_format\": \"native text\",\n",
+    "  \"clock_domain\": \"controller cycles\",\n",
+    "  \"tCK_ps\": 625,\n",
+    "  \"event_count\": 3,\n",
+    "  \"first_cycle\": 10,\n",
+    "  \"last_cycle\": 30,\n",
+    "  \"span_cycles\": 20,\n",
+    "  \"bank_addressed_commands\": 3,\n",
+    "  \"command_counts\": {\n",
+    "    \"ACT\": 1,\n",
+    "    \"PRE\": 1,\n",
+    "    \"RD\": 1\n",
+    "  },\n",
+    "  \"logical_bank_counts\": {\n",
+    "    \"0/0/0/1\": 3\n",
+    "  },\n",
+    "  \"measurements\": {\n",
+    "    \"recorded_commands\": 3,\n",
+    "    \"recorded_activations\": 1,\n",
+    "    \"observed_span_cycles\": 20,\n",
+    "    \"observed_span_ns\": 12.5,\n",
+    "    \"logical_bank_activity\": {\n",
+    "      \"0/0/0/1\": 3\n",
+    "    },\n",
+    "    \"logical_bank_command_share\": {\n",
+    "      \"0/0/0/1\": 100.0\n",
+    "    }\n",
+    "  },\n",
+    "  \"measurement_definitions\": {\n",
+    "    \"recorded_commands\": {\n",
+    "      \"meaning\": \"Number of parsed command records in the native trace\",\n",
+    "      \"unit\": \"commands\",\n",
+    "      \"method\": \"count every validated native record\",\n",
+    "      \"clock_domain\": null,\n",
+    "      \"limitation\": \"Not a request count or full service count\"\n",
+    "    },\n",
+    "    \"recorded_activations\": {\n",
+    "      \"meaning\": \"Number of native ACT command records\",\n",
+    "      \"unit\": \"commands\",\n",
+    "      \"method\": \"count records whose native command is exactly ACT\",\n",
+    "      \"clock_domain\": null,\n",
+    "      \"limitation\": \"No physical activation or fault probability is inferred\"\n",
+    "    },\n",
+    "    \"observed_span_cycles\": {\n",
+    "      \"meaning\": \"Difference between the last and first recorded command clocks\",\n",
+    "      \"unit\": \"controller cycles\",\n",
+    "      \"method\": \"last recorded cycle minus first recorded cycle\",\n",
+    "      \"clock_domain\": \"controller\",\n",
+    "      \"limitation\": \"Not total simulation time or unavailable service time\"\n",
+    "    },\n",
+    "    \"observed_span_ns\": {\n",
+    "      \"meaning\": \"Physical-time span between the first and last recorded commands under the validated model clock\",\n",
+    "      \"unit\": \"ns\",\n",
+    "      \"method\": \"observed_span_cycles times model tCK_ps divided by 1000\",\n",
+    "      \"clock_domain\": \"controller/DRAM\",\n",
+    "      \"limitation\": \"Available only for a recognized speed preset in the hashed run input or native RAM2BIN timing\"\n",
+    "    },\n",
+    "    \"logical_bank_activity\": {\n",
+    "      \"meaning\": \"Recorded commands with complete logical channel, rank, bank-group, and bank coordinates\",\n",
+    "      \"unit\": \"commands per logical bank\",\n",
+    "      \"method\": \"group validated command records by their first four address components\",\n",
+    "      \"clock_domain\": null,\n",
+    "      \"limitation\": \"Not physical die layout; commands without a bank coordinate are excluded\"\n",
+    "    },\n",
+    "    \"logical_bank_command_share\": {\n",
+    "      \"meaning\": \"Share of bank-addressed issued commands recorded for each observed logical bank\",\n",
+    "      \"unit\": \"% of bank-addressed commands\",\n",
+    "      \"method\": \"divide each logical bank's command count by the sum of command counts with complete bank coordinates\",\n",
+    "      \"clock_domain\": null,\n",
+    "      \"limitation\": \"Not bank-time utilization; observed means at least one bank-addressed command in this trace\"\n",
+    "    }\n",
+    "  },\n",
+    "  \"native_statistics\": [\n",
+    "    {\n",
+    "      \"scope\": \"Frontend\",\n",
+    "      \"key\": \"insts_recorded_core_0\",\n",
+    "      \"value\": 512,\n",
+    "      \"line\": 2\n",
+    "    },\n",
+    "    {\n",
+    "      \"scope\": \"MemorySystem\",\n",
+    "      \"key\": \"total_num_read_requests\",\n",
+    "      \"value\": 1,\n",
+    "      \"line\": 4\n",
+    "    },\n",
+    "    {\n",
+    "      \"scope\": \"MemorySystem\",\n",
+    "      \"key\": \"total_num_write_requests\",\n",
+    "      \"value\": 0,\n",
+    "      \"line\": 5\n",
+    "    },\n",
+    "    {\n",
+    "      \"scope\": \"MemorySystem\",\n",
+    "      \"key\": \"memory_system_cycles\",\n",
+    "      \"value\": 40,\n",
+    "      \"line\": 6\n",
+    "    }\n",
+    "  ],\n",
+    "  \"statistics_source\": \"stdout.txt\",\n",
+    "  \"sample_events\": [\n",
+    "    {\n",
+    "      \"cycle\": 10,\n",
+    "      \"command\": \"ACT\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        0,\n",
+    "        1,\n",
+    "        7,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 4096,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 1\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 20,\n",
+    "      \"command\": \"RD\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        0,\n",
+    "        1,\n",
+    "        7,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 4096,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 2\n",
+    "    },\n",
+    "    {\n",
+    "      \"cycle\": 30,\n",
+    "      \"command\": \"PRE\",\n",
+    "      \"address\": [\n",
+    "        0,\n",
+    "        0,\n",
+    "        0,\n",
+    "        1,\n",
+    "        7,\n",
+    "        0\n",
+    "      ],\n",
+    "      \"reconstructed_address\": 4096,\n",
+    "      \"source\": \"commands/trace.ch0\",\n",
+    "      \"source_line\": 3\n",
+    "    }\n",
+    "  ],\n",
+    "  \"limitations\": [\n",
+    "    \"Issued commands do not represent every accepted or completed memory request.\",\n",
+    "    \"Logical resource identifiers do not establish physical die positions.\"\n",
+    "  ]\n",
+    "}\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/event-cache/<entry>"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: analyze invalid evidence",
+  "argv": [
+   "analyze",
+   "altered"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "analyze: run evidence is invalid or missing: output hash mismatch: stdout.txt\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: analyze prac is a run name",
+  "argv": [
+   "analyze",
+   "prac"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "analyze: run ID is not found: prac\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: analyze prac --summary is a run name",
+  "argv": [
+   "analyze",
+   "prac",
+   "--summary"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "analyze: run ID is not found: prac\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: inspect an unknown run",
+  "argv": [
+   "inspect",
+   "missing"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "inspect: run ID is not found: missing\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: inspect an unsafe name",
+  "argv": [
+   "inspect",
+   "../plain"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "inspect: run ID must contain only letters, digits, underscore, or hyphen\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: verify an unknown run",
+  "argv": [
+   "verify",
+   "missing"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "verify: run ID is not found: missing\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: verify an unsafe name",
+  "argv": [
+   "verify",
+   "../plain"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "verify: run ID must contain only letters, digits, underscore, or hyphen\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: analyze an unknown run",
+  "argv": [
+   "analyze",
+   "missing"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "analyze: run ID is not found: missing\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: analyze an unsafe name",
+  "argv": [
+   "analyze",
+   "../plain"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "analyze: run ID must contain only letters, digits, underscore, or hyphen\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: perfetto an unknown run",
+  "argv": [
+   "perfetto",
+   "missing"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "perfetto: run ID is not found: missing\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: perfetto an unsafe name",
+  "argv": [
+   "perfetto",
+   "../plain"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "perfetto: run ID must contain only letters, digits, underscore, or hyphen\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: figures an unknown run",
+  "argv": [
+   "figures",
+   "missing"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "figures: run ID is not found: missing\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: figures an unsafe name",
+  "argv": [
+   "figures",
+   "../plain"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "figures: run ID must contain only letters, digits, underscore, or hyphen\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: inspect an ambiguous name",
+  "argv": [
+   "inspect",
+   "plain"
+  ],
+  "prepare": [
+   "one name in two trees"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "inspect: run ID is ambiguous: plain\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: inspect behind a link",
+  "argv": [
+   "inspect",
+   "plain"
+  ],
+  "prepare": [
+   "linked runs"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "inspect: runs directory must not be a symbolic link\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: perfetto",
+  "argv": [
+   "perfetto",
+   "plain"
+  ],
+  "result": {
+   "exit_code": 0,
+   "stdout": [
+    "<workspace>/runs/derived/plain/commands-20260102T030405Z-123456.perfetto.json\n"
+   ],
+   "stderr": [],
+   "files": [
+    "runs/derived/plain/commands-20260102T030405Z-123456.perfetto.json",
+    "runs/event-cache/<entry>"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: perfetto without a clock",
+  "argv": [
+   "perfetto",
+   "no-clock"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "perfetto: model clock period is unverified; no timestamp conversion is possible\n"
+   ],
+   "files": [
+    "runs/event-cache/<entry>"
+   ],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: perfetto of invalid evidence",
+  "argv": [
+   "perfetto",
+   "altered"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "perfetto: Perfetto export requires a version 2 run with valid evidence\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: perfetto of a legacy run",
+  "argv": [
+   "perfetto",
+   "legacy"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "perfetto: Perfetto export requires a version 2 run with valid evidence\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: figures without the plotting environment",
+  "argv": [
+   "figures",
+   "plain"
+  ],
+  "result": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "figures: project-local Matplotlib environment missing; see docs/figures.md\n"
+   ],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ },
+ {
+  "name": "runs: figures passes the exit code on",
+  "argv": [
+   "figures",
+   "plain"
+  ],
+  "prepare": [
+   "plotting stand-in"
+  ],
+  "result": {
+   "exit_code": 3,
+   "stdout": [
+    "figures of plain\n"
+   ],
+   "stderr": [],
+   "files": [],
+   "removed": [],
+   "opened": []
+  }
+ }
+]

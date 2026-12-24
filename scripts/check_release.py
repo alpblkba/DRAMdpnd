@@ -8,10 +8,13 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
+import run_tests
 from evidence import PINS, ROOT, discover
 from workbench import verified_figures
+import cli_reference
 from workbench_page import bundle_problems
 
 
@@ -36,18 +39,34 @@ def run(*args, env=None):
         raise RuntimeError(f"{' '.join(map(str, args))} exited {result.returncode}")
 
 
+def tests_by_tier(problems, *options, env=None):
+    """Run the tests in a process of their own, so their temporary event cache stays theirs, and return the counts of every tier."""
+    with tempfile.TemporaryDirectory() as folder:
+        report = Path(folder) / "tiers.json"
+        code = subprocess.run([sys.executable, str(ROOT / "scripts/run_tests.py"), "--report", str(report), *options], cwd=ROOT, check=False, env=env).returncode
+        if not report.is_file():
+            raise RuntimeError(f"the tests stopped without a report (exit {code})")
+        counted = json.loads(report.read_text())
+    problems += [f"tests: {problem}" for problem in counted["problems"]] + [f"tests: {row['failed']} failed in the {name} tier" for name, row in counted["tiers"].items() if row["failed"]]
+    if code and not problems:
+        problems.append(f"the tests exited {code}")
+    return counted["tiers"]
+
+
 def main():
     parser = argparse.ArgumentParser(description="Check public files and local evidence without rebuilding simulators")
     parser.add_argument("--integration", action="store_true", help="run four bounded Docker integration tests")
     parser.add_argument("--demos", action="store_true", help="regenerate terminal and browser demonstration GIFs")
     parser.add_argument("--frontend", action="store_true", help="reinstall, type-check, rebuild and test the renderer; needs Node and the project-local Playwright")
+    parser.add_argument("--maintainer", action="store_true", help="everything --frontend runs, and no skip in the evidence and browser tiers; needs the recorded runs and capsules")
     args = parser.parse_args()
+    args.frontend |= args.maintainer
     problems = []
     # The whole suite, as `python3 -m unittest discover -s tests` runs it; the Docker harness tests skip unless --integration sets DRAMDPND_INTEGRATION.
-    run(sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q")
+    tiers = tests_by_tier(problems)
     for command in (("help",), ("doctor",), ("status",), ("rules", "check")):
-        run(ROOT / "bin/dramdpnd", *command)
-    invalid = subprocess.run([ROOT / "bin/dramdpnd", "not-a-command"], cwd=ROOT, capture_output=True, text=True, check=False)
+        run(sys.executable, ROOT / "bin/dramdpnd", *command)
+    invalid = subprocess.run([sys.executable, ROOT / "bin/dramdpnd", "not-a-command"], cwd=ROOT, capture_output=True, text=True, check=False)
     if invalid.returncode == 0 or "Usage:" not in invalid.stdout:
         problems.append("invalid CLI command lacked a nonzero usage diagnostic")
     if shutil.which("node"):
@@ -60,6 +79,13 @@ def main():
             problems.append("browser recorder JavaScript syntax failed: " + browser_syntax.stderr.strip())
     else:
         print("Workbench JavaScript syntax: NOT_TESTED (Node unavailable)")
+    problems += [f"{name} differs from the command model; run scripts/cli_reference.py" for name in cli_reference.stale()]
+    lint = ["mandoc", "-T", "lint", "-W", "warning"] if shutil.which("mandoc") else ["groff", "-man", "-ww", "-z"] if shutil.which("groff") else None
+    if lint:
+        page = subprocess.run([*lint, str(ROOT / "docs/dramdpnd.1")], capture_output=True, text=True, check=False)
+        if page.returncode or page.stdout or page.stderr:
+            problems.append("manual page: " + (page.stdout + page.stderr).strip())
+    print(f"Manual page syntax: {'checked with ' + lint[0] if lint else 'NOT_TESTED (needs mandoc or groff)'}")
     integrity, stale = bundle_problems()
     problems += [f"renderer bundle integrity: {item}" for item in integrity] + [f"renderer bundle is stale: {item}" for item in stale]
     print(f"Renderer bundle against its provenance manifest: {'FAIL' if integrity or stale else 'consistent'} (a consistency check, not build evidence)")
@@ -89,7 +115,7 @@ def main():
     license_file = ROOT / "LICENSE"
     if not license_file.is_file() or not license_file.read_text().startswith("MIT License\n\nCopyright (c) 2026 Alp Bolukbasi\n"):
         problems.append("root MIT license or verified copyright holder is missing")
-    public = [ROOT / "README.md", ROOT / "THIRD_PARTY.md", ROOT / "CITATION.cff", license_file, ROOT / ".gitignore", *docs, *(ROOT / "bin").glob("*"), *(ROOT / "scripts").glob("*.py"), *(ROOT / "scripts").glob("*.sh"), *(ROOT / "scripts").glob("*.html"), *(ROOT / "scripts").glob("*.cjs"), *(ROOT / "tests").glob("*.py"), *(ROOT / "demos").glob("*.tape"), *(ROOT / "content").glob("*.toml"), *(ROOT / "tests/fixtures/view-model").glob("*.json"), *(ROOT / "workbench").glob("*.*"), *(ROOT / "workbench/src").rglob("*.*"), *(ROOT / "workbench/test").glob("*"), *(ROOT / "workbench/bundle").glob("*")]
+    public = [ROOT / "README.md", ROOT / "THIRD_PARTY.md", ROOT / "CITATION.cff", license_file, ROOT / ".gitignore", *docs, *(ROOT / "bin").glob("*"), *(ROOT / "scripts").glob("*.py"), *(ROOT / "scripts").glob("*.sh"), *(ROOT / "scripts").glob("*.html"), *(ROOT / "scripts").glob("*.cjs"), *(ROOT / "tests").glob("*.py"), *(ROOT / "demos").glob("*.tape"), *(ROOT / "content").glob("*.toml"), *(ROOT / "tests/fixtures").rglob("*.json"), ROOT / "docs/dramdpnd.1", *(ROOT / "workbench").glob("*.*"), *(ROOT / "workbench/src").rglob("*.*"), *(ROOT / "workbench/test").glob("*"), *(ROOT / "workbench/bundle").glob("*")]
     for path in (item for item in public if item.is_file()):
         if ("/" + "Users/") in path.read_text() or ("/home/" + "alp") in path.read_text():
             problems.append(f"machine-specific path in public candidate: {path.relative_to(ROOT)}")
@@ -116,15 +142,15 @@ def main():
                 problems.append(f"figure manifest malformed: {folder.relative_to(ROOT)} ({error})")
     print(f"Figure manifests: {checked} checked, {legacy} older records without hashes")
     if args.integration:
-        result = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_harness.py", "-v"], cwd=ROOT, capture_output=True, text=True, check=False, env=os.environ | {"DRAMDPND_INTEGRATION": "1"})
-        print(result.stdout + result.stderr)
-        if result.returncode or "skipped=" in result.stderr:
+        failed = []
+        tiers["docker"] = tests_by_tier(failed, "--tier", "docker", env=os.environ | {"DRAMDPND_INTEGRATION": "1"})["docker"]
+        if failed or tiers["docker"]["skipped"] or not tiers["docker"]["executed"]:
             problems.append("Docker integration failed or skipped; see test output")
     else:
         print("Docker integration: NOT_TESTED (use --integration)")
     if args.frontend:
         from check_frontend import check
-        problems += check()
+        problems += check(tiers=tiers)
     else:
         print("Frontend tests: NOT_TESTED (use --frontend)")
     if args.demos:
@@ -134,6 +160,10 @@ def main():
                 problems.append(f"regenerated demo failed validation: {name}")
     else:
         print("Demonstration regeneration: NOT_TESTED (use --demos)")
+    if args.maintainer:
+        problems += [f"--maintainer needs the whole {name} tier: executed {tiers[name]['executed']}, skipped {tiers[name]['skipped']}" for name in ("evidence", "browser") if tiers[name]["skipped"] or not tiers[name]["executed"]]
+    for name, row in tiers.items():
+        print(run_tests.line(name, row))
     for problem in problems:
         print("FAIL:", problem, file=sys.stderr)
     print(f"Requested checks: {'FAIL' if problems else 'PASS'}; main Git repository: {'present' if (ROOT / '.git').exists() else 'not initialized'}")

@@ -1,0 +1,213 @@
+{
+ "commands": [
+  {
+   "name": "discovery: no arguments",
+   "after": {
+    "exit_code": 0,
+    "stdout": [
+     "DRAMdpnd runs published DRAM simulators, keeps the evidence of each run and compares their recorded behaviour.\n",
+     "\n",
+     "Common commands:\n",
+     "  dramdpnd env status    Show sources, builds, readiness and evidence per artifact\n",
+     "  dramdpnd run           Run one experiment configuration in Docker and record it\n",
+     "  dramdpnd runs list     List the recorded runs with their execution and evidence status\n",
+     "  dramdpnd capsule list  List the capsules under each name\n",
+     "  dramdpnd open capsule  Make the offline page of a capsule and open it\n",
+     "\n",
+     "This workspace, not verified: runs 12, capsules 1, experiments 1\n",
+     "Help: dramdpnd help, or dramdpnd help COMMAND\n"
+    ],
+    "stderr": [],
+    "files": [],
+    "removed": [],
+    "opened": []
+   }
+  },
+  {
+   "name": "discovery: help",
+   "after": {
+    "exit_code": 0,
+    "stdout": [
+     "Usage: dramdpnd COMMAND [ARGUMENTS] [OPTIONS]\n",
+     "       dramdpnd help COMMAND\n",
+     "       dramdpnd --version\n",
+     "\n",
+     "Commands:\n",
+     "  runs        list, show, verify and analyze recorded runs\n",
+     "  analyze     mechanism analyses of recorded runs\n",
+     "  compare     compare two runs under the comparison contract\n",
+     "  figures     make the figures of a run\n",
+     "  export      convert a run for another tool\n",
+     "  capsule     build, check, list and show sealed capsules\n",
+     "  open        open the page of a capsule in a browser\n",
+     "  ui          open the page of all runs in a browser\n",
+     "  atlas       register and evaluate expectation records\n",
+     "  rules       show and check the rule register\n",
+     "  glossary    explain the terms used in reports and pages\n",
+     "  experiment  list, show and check experiment definitions\n",
+     "  run         run one experiment configuration in Docker\n",
+     "  env         the state of sources, builds and tools\n",
+     "  completion  print the shell completion\n",
+     "  help        this help, or the help of one command\n",
+     "\n",
+     "Compatibility forms, which keep their behaviour:\n",
+     "  runs, inspect, verify, analyze, perfetto, abo, align, atlas check, status, doctor, ARTIFACT\n",
+     "  ARTIFACT is one of ramulator, chronus, qprac, wmb.\n",
+     "\n",
+     "Artifact commands and `run` start a simulation in Docker. Existing runs are never overwritten.\n",
+     "The full reference is docs/cli.md.\n"
+    ],
+    "stderr": [],
+    "files": [],
+    "removed": [],
+    "opened": []
+   }
+  },
+  {
+   "name": "discovery: --help",
+   "after": {
+    "exit_code": 0,
+    "stdout": [
+     "Usage: dramdpnd COMMAND [ARGUMENTS] [OPTIONS]\n",
+     "       dramdpnd help COMMAND\n",
+     "       dramdpnd --version\n",
+     "\n",
+     "Commands:\n",
+     "  runs        list, show, verify and analyze recorded runs\n",
+     "  analyze     mechanism analyses of recorded runs\n",
+     "  compare     compare two runs under the comparison contract\n",
+     "  figures     make the figures of a run\n",
+     "  export      convert a run for another tool\n",
+     "  capsule     build, check, list and show sealed capsules\n",
+     "  open        open the page of a capsule in a browser\n",
+     "  ui          open the page of all runs in a browser\n",
+     "  atlas       register and evaluate expectation records\n",
+     "  rules       show and check the rule register\n",
+     "  glossary    explain the terms used in reports and pages\n",
+     "  experiment  list, show and check experiment definitions\n",
+     "  run         run one experiment configuration in Docker\n",
+     "  env         the state of sources, builds and tools\n",
+     "  completion  print the shell completion\n",
+     "  help        this help, or the help of one command\n",
+     "\n",
+     "Compatibility forms, which keep their behaviour:\n",
+     "  runs, inspect, verify, analyze, perfetto, abo, align, atlas check, status, doctor, ARTIFACT\n",
+     "  ARTIFACT is one of ramulator, chronus, qprac, wmb.\n",
+     "\n",
+     "Artifact commands and `run` start a simulation in Docker. Existing runs are never overwritten.\n",
+     "The full reference is docs/cli.md.\n"
+    ],
+    "stderr": [],
+    "files": [],
+    "removed": [],
+    "opened": []
+   }
+  },
+  {
+   "name": "discovery: an unknown command",
+   "after": {
+    "exit_code": 2,
+    "stdout": [
+     "Usage: dramdpnd COMMAND [ARGUMENTS] [OPTIONS]\n",
+     "       dramdpnd help COMMAND\n",
+     "       dramdpnd --version\n",
+     "\n",
+     "Commands:\n",
+     "  runs        list, show, verify and analyze recorded runs\n",
+     "  analyze     mechanism analyses of recorded runs\n",
+     "  compare     compare two runs under the comparison contract\n",
+     "  figures     make the figures of a run\n",
+     "  export      convert a run for another tool\n",
+     "  capsule     build, check, list and show sealed capsules\n",
+     "  open        open the page of a capsule in a browser\n",
+     "  ui          open the page of all runs in a browser\n",
+     "  atlas       register and evaluate expectation records\n",
+     "  rules       show and check the rule register\n",
+     "  glossary    explain the terms used in reports and pages\n",
+     "  experiment  list, show and check experiment definitions\n",
+     "  run         run one experiment configuration in Docker\n",
+     "  env         the state of sources, builds and tools\n",
+     "  completion  print the shell completion\n",
+     "  help        this help, or the help of one command\n",
+     "\n",
+     "Compatibility forms, which keep their behaviour:\n",
+     "  runs, inspect, verify, analyze, perfetto, abo, align, atlas check, status, doctor, ARTIFACT\n",
+     "  ARTIFACT is one of ramulator, chronus, qprac, wmb.\n",
+     "\n",
+     "Artifact commands and `run` start a simulation in Docker. Existing runs are never overwritten.\n",
+     "The full reference is docs/cli.md.\n"
+    ],
+    "stderr": [
+     "unknown command 'not-a-command'\n"
+    ],
+    "files": [],
+    "removed": [],
+    "opened": []
+   }
+  },
+  {
+   "name": "discovery: an artifact with an unknown argument",
+   "after": {
+    "exit_code": 2,
+    "stdout": [],
+    "stderr": [
+     "usage: no command dramdpnd wmb unknown\n",
+     "  Reason: it is called as `dramdpnd ARTIFACT [--experiment EXPERIMENT/CONFIGURATION] [--relative] [--registration SNAPSHOT]`\n",
+     "  Next: dramdpnd help wmb\n"
+    ],
+    "files": [],
+    "removed": [],
+    "opened": []
+   }
+  },
+  {
+   "name": "discovery: no arguments on a terminal",
+   "after": {
+    "exit_code": 0,
+    "stdout": [
+     "DRAMdpnd runs published DRAM simulators, keeps the evidence of each run and compares their recorded behaviour.\n",
+     "\n",
+     "Common commands:\n",
+     "  dramdpnd env status    Show sources, builds, readiness and evidence per artifact\n",
+     "  dramdpnd run           Run one experiment configuration in Docker and record it\n",
+     "  dramdpnd runs list     List the recorded runs with their execution and evidence status\n",
+     "  dramdpnd capsule list  List the capsules under each name\n",
+     "  dramdpnd open capsule  Make the offline page of a capsule and open it\n",
+     "\n",
+     "This workspace, not verified: runs 12, capsules 1, experiments 1\n",
+     "Help: dramdpnd help, or dramdpnd help COMMAND\n"
+    ],
+    "stderr": [],
+    "files": [],
+    "removed": [],
+    "opened": []
+   }
+  }
+ ],
+ "interpreter": {
+  "version": [
+   3,
+   9,
+   6
+  ],
+  "argv": [
+   "rules",
+   "check"
+  ],
+  "before": {
+   "exit_code": 1,
+   "stdout": [],
+   "stderr": [
+    "Traceback (most recent call last):\n",
+    "ModuleNotFoundError: No module named 'tomllib'\n"
+   ]
+  },
+  "after": {
+   "exit_code": 2,
+   "stdout": [],
+   "stderr": [
+    "dramdpnd: Python 3.11 or later is required; this is Python 3.9.6\n"
+   ]
+  }
+ }
+}

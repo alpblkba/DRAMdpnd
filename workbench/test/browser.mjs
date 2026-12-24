@@ -8,7 +8,8 @@ import { root } from "./load.mjs";
 
 const [pages, shots] = process.argv.slice(2);
 const { chromium } = createRequire(import.meta.url)(path.join(root, "../.venv/playwright/node_modules/playwright"));
-const browser = await chromium.launch(process.env.DRAMDPD_CHROMIUM ? { executablePath: process.env.DRAMDPD_CHROMIUM } : {});
+const executablePath = process.env.DRAMDPND_CHROMIUM || process.env.DRAMDPD_CHROMIUM; // the second is an older name
+const browser = await chromium.launch(executablePath ? { executablePath } : {});
 console.log(`browser ${browser.version()}`);
 const cases = JSON.parse(readFileSync(path.join(root, "../tests/fixtures/view-model/adversarial.json"), "utf8")).cases;
 const failures = [];
@@ -286,7 +287,7 @@ await check("a stale renderer shows its banner and a current one does not", asyn
 await check("a document of another version is refused with both versions named", async () => {
   const { page, close } = await open("other-version");
   const text = await page.textContent("main");
-  assert.ok(text.includes("This page cannot be shown") && text.includes("9.9") && text.includes("0.2"), text);
+  assert.ok(text.includes("This page cannot be shown") && text.includes("9.9") && text.includes("0.3"), text);
   assert.equal(await page.locator("nav").count(), 0);
   await close();
 });

@@ -54,8 +54,9 @@ def make_pages(folder):
         workbench_page.write(stored, capsule.check(stored), output=Path(folder) / "real.html")
 
 
-def check(screenshots=None):
-    """Problems found by the frontend checks; a missing tool is a problem and never a skip."""
+def check(screenshots=None, tiers=None):
+    """Problems found by the frontend checks; a missing tool is a problem and never a skip. `tiers` receives the counts of the Node tests and the browser tests."""
+    tiers = {} if tiers is None else tiers
     missing = [f"frontend: {name} is missing" for name in ("node", "npm") if not shutil.which(name)] + ([] if PLAYWRIGHT.is_dir() else ["frontend: the project-local Playwright installation in .venv/playwright is missing"])
     if missing:
         return missing
@@ -75,10 +76,15 @@ def check(screenshots=None):
             problems += [f"rebuilt {name} differs from the bundle" for name in different]
     tests = step(problems, "Node tests", "npm", "test")
     print("  " + ", ".join(re.findall(r"\b((?:tests|pass|fail|skipped) \d+)$", tests.stdout, re.M)))
+    found = {name: int(number) for name, number in re.findall(r"\b(pass|fail|skipped) (\d+)$", tests.stdout, re.M)}
+    if found:
+        tiers["frontend"] = {"executed": found["pass"] + found["fail"], "passed": found["pass"], "failed": found["fail"], "skipped": found["skipped"], "reasons": {"frontend: see the Node test output": found["skipped"]} if found["skipped"] else {}}
     with tempfile.TemporaryDirectory() as folder:
         make_pages(folder)
         browser = step(problems, "browser tests", "node", "test/browser.mjs", folder, *([str(Path(screenshots).resolve())] if screenshots else []))
     print("".join(f"  {line}\n" for line in browser.stdout.splitlines()), end="")
+    passed, failed = (len(re.findall(rf"^{word} ", browser.stdout, re.M)) for word in ("PASS", "FAIL"))
+    tiers["browser"] = {"executed": passed + failed, "passed": passed, "failed": failed, "skipped": 0, "reasons": {}}
     return problems
 
 

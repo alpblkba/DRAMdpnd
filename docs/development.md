@@ -24,6 +24,47 @@ After changing the renderer in `workbench/`, also run:
 
 It rebuilds the renderer bundle, compares it with the committed bytes and runs the Node and browser tests. [Capsule pages](frontend.md) describes the build, the tests and the rules for renderer code.
 
+## Test tiers
+
+Every test belongs to one tier. A test that needs more than the repository and Python declares its tier with `needs` from `tests/test_tiers.py`, and the reason of a skipped test starts with the name of its tier. The release check prints one line per tier with the number of tests that were executed, passed, failed and skipped. A tier whose tests did not execute is `NOT_TESTED`, never `PASS`, and its line names what stays unverified.
+
+| Tier | Needs | How to supply it |
+| --- | --- | --- |
+| `portable` | The repository and Python 3.11 or later | Nothing else |
+| `evidence` | The recorded E1 runs, the stored `e1-refs-sweep` capsule and the transcripts in `runs/transcripts/` | These records are local and are not published. New runs of the same configurations have other identifiers and do not replace them |
+| `docker` | The ARM64 workbench image and the built simulators | `check_release.py --integration` |
+| `frontend` | Node and the locked packages in `workbench/` | `check_release.py --frontend` |
+| `browser` | The project-local Playwright browser and the stored capsule | `check_release.py --frontend` |
+
+A fresh clone therefore verifies the portable tier: the contracts, the analyses and the command line on invented evidence. It does not verify any recorded run, the binding of a page to a stored capsule, a simulator or the behaviour of a page in a browser. One tier runs alone with:
+
+```bash
+python3 scripts/run_tests.py --tier portable
+```
+
+On a machine that holds the recorded runs and the stored capsule, this command runs everything that `--frontend` runs and also fails when a test of the evidence or browser tier is skipped:
+
+```bash
+python3 scripts/check_release.py --maintainer
+```
+
+### Command line transcripts
+
+`tests/fixtures/cli/*.json` records what the command line prints and writes for invented runs. The replay runs each command in a temporary workspace with stand-ins for Git, Docker, the simulators and the browser, and compares the bytes, the exit code and the files. A recorded result is never edited. A change made on purpose is listed in `tests/fixtures/cli/migrations.json` with the result that replaces it. The recorder below fills in the cases without a `result` and makes the results of the declared migrations again, since every new command changes the help text. The old results stay as they are:
+
+```bash
+python3 tests/test_cli_transcripts.py --record
+```
+
+### Command model and generated references
+
+`scripts/cli_model.py` describes every command. After a change there, write `docs/cli.md` and `docs/dramdpnd.1` again and record the changed help texts. The release check fails while either reference is stale.
+
+```bash
+python3 scripts/cli_reference.py
+python3 tests/test_cli_transcripts.py --record
+```
+
 ## Recording dependencies
 
 The tested host uses VHS 0.12.1, ttyd 1.7.7-unknown, FFmpeg 9.0.2, Node 26.3.0 and Playwright 1.64.0, with cached Chromium revision 1248 and Playwright FFmpeg revision 1013. A fresh Playwright installation has not been verified end to end. These dependencies are only needed for recording, not ordinary simulation or offline tests.

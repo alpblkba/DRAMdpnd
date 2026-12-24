@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 import test_suite_isolation  # noqa: E402,F401  the suite uses a temporary event cache
+from test_tiers import needs  # noqa: E402
 import compare
 import measures
 import evidence
@@ -230,7 +231,7 @@ class CompareTests(unittest.TestCase):
     def test_experiment_reference_is_validated_before_any_run(self):
         import subprocess
         for args, message in ((("qprac", "--experiment", "../e1"), "EXPERIMENT/CONFIGURATION"), (("qprac", "--experiment", "e1/A_abo"), "runs on wmb"), (("wmb", "--experiment", "e1/NOPE"), "not part of experiment")):
-            result = subprocess.run([str(ROOT / "bin/dramdpnd"), *args], capture_output=True, text=True, check=False)
+            result = subprocess.run([sys.executable, str(ROOT / "bin/dramdpnd"), *args], capture_output=True, text=True, check=False)
             self.assertEqual(result.returncode, 2)
             self.assertIn(message, result.stderr)
 
@@ -433,7 +434,7 @@ class CompareTests(unittest.TestCase):
         self.assertFalse(compare.explained(order, ["config/M/plugins/PRAC/P/debug"]))
         self.assertEqual(compare.plugin_keys({"M/plugins/[0]/P/impl": "X", "M/plugins/[1]/P/impl": "X"})["M/plugins/order"], "X, X#2")
 
-    @unittest.skipUnless(any(evidence.load_metadata(run)[0] for run in evidence.discover()), "no recorded runs in this checkout")
+    @needs("evidence", any(evidence.load_metadata(run)[0] for run in evidence.discover()), "no recorded runs in this checkout")
     def test_existing_run_records_compare_with_themselves(self):
         for run in evidence.discover():
             # shortcut: large experiment traces (E1, ~860k records) are skipped to keep the offline check fast.

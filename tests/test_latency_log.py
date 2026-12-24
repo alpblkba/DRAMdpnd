@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 import test_suite_isolation  # noqa: E402,F401  the suite uses a temporary event cache
+from test_tiers import needs  # noqa: E402
 import latency_log  # noqa: E402
 from evidence import EvidenceError  # noqa: E402
 
@@ -48,7 +49,7 @@ class LatencyLogTests(unittest.TestCase):
         with self.assertRaises(EvidenceError):
             latency_log.core_names(["x/probe.trace", "y/probe.trace", "t/flush.trace"])
 
-    @unittest.skipUnless(LOGGED.is_dir(), "E1 A_abo run with latency_path is not present")
+    @needs("evidence", LOGGED.is_dir(), "the E1 A_abo run with latency_path is not present")
     def test_real_run_attribution_and_coverage(self):
         log = latency_log.run_log(LOGGED)
         probe, aggressor = log["cores"]["probe.trace"], log["cores"]["aggressor.trace"]
