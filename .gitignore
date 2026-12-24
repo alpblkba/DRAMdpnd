@@ -151,3 +151,12 @@ __pycache__/
 
 # Renderer engineering guide
 !/docs/frontend.md
+
+
+# Command-line reference and manual page generated from the command model
+!/docs/cli.md
+!/docs/dramdpnd.1
+
+# Recorded command-line transcripts
+!/tests/fixtures/cli/
+!/tests/fixtures/cli/*.json
